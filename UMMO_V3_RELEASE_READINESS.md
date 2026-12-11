@@ -1,11 +1,11 @@
 # UMMO V3 — RELEASE READINESS & FOUNDER DECISION HANDOFF
 
 ## 1. Final Release Verdict
-**VERDICT: `CONDITIONAL GO` (Ready on isolated branch `feature/ummo-enterprise-commerce-v3`; Production Promotion Hold respected)**
+**VERDICT: `PREVIEW QA CERTIFIED — PRODUCTION HOLD (AWAITING EXPLICIT FOUNDER AUTHORIZATION)`**
 
-All local, serverless-compatible V3 engineering gates (**Gates 23–34**) are **IMPLEMENTED** and **TESTED** (`0` lint errors, clean Vite production build, `37/37` Node security/integration tests [`6` V3 + `26` baseline security/MongoDB + `5` demo RBAC], and `21/21` Playwright browser E2E assertions across `320–1440px` and EN/BN) with **zero destructive writes to production `ummo_ecommerce`** and **`$0.00` unapproved external API spend**.
+All local, serverless-compatible V3 engineering gates (**Gates 23–34**) and strict Preview database isolation safeguards are **IMPLEMENTED** and **TESTED** (`0` lint errors, clean Vite production build, `42/42` Node security/integration/transaction tests [`7` V3 + `26` baseline security/MongoDB + `5` demo RBAC + `4` MongoDB order transaction], `18/18` real-browser Preview CRUD & E2E assertions against live MongoDB Atlas `ummo_ecommerce_preview`, `21/21` responsive V3 Playwright checks across `320–1440px` and EN/BN, and `100` Accessibility / `100` SEO across all 6 Lighthouse Mobile & Desktop runs) with **zero mutations to production `ummo_ecommerce`** and **`$0.00` external API spend**.
 
-In addition, **hard runtime Vercel Preview isolation (`PREVIEW_PROD_DB_PROTECTED`)** guarantees that pushing `feature/ummo-enterprise-commerce-v3` to GitHub cannot mutate production `ummo_ecommerce` or trigger paid WhatsApp/AI calls in Vercel Preview deployments unless an isolated `MONGODB_PREVIEW_URI` or `MONGODB_PREVIEW_DB_NAME` is explicitly configured.
+In addition, **zero-bypass fail-closed Vercel Preview isolation** in `api/db.js` (`ALLOW_PREVIEW_PROD_DB_WRITES` removed; requires explicit non-production `MONGODB_PREVIEW_DB_NAME`, dedicated non-shared `MONGODB_PREVIEW_URI`, and server-side `connectionStatus` verification that the connected MongoDB user holds zero privileges on `admin` or `ummo_ecommerce`) guarantees that Preview deployments can never touch production `ummo_ecommerce` or trigger paid WhatsApp, LLM, or live payment gateway calls.
 
 Per the Non-Negotiable Operating Contract, **no merge or push to `main` has been performed** (pushing to `main` automatically triggers Vercel production deployment), and external paid providers (WhatsApp Cloud API, paid LLM/Embeddings, live Stripe/SSLCommerz merchant settlement) are clearly labeled **SIMULATED / DISABLED** rather than falsely claimed as live-provider verified.
 

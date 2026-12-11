@@ -80,7 +80,7 @@ export const V3_COLLECTION_INDEX_SPECS = Object.freeze({
   product_variants: [
     { name: "idx_variants_variantId_unique", key: { variantId: 1 }, unique: true },
     { name: "idx_variants_product_key", key: { productId: 1, variantKey: 1 }, unique: true },
-    { name: "idx_variants_sku", key: { sku: 1 }, sparse: true },
+    { name: "idx_variants_sku_unique", key: { sku: 1 }, unique: true, sparse: true },
   ],
   inventory_movements: [
     { name: "idx_inv_movements_product_time", key: { productId: 1, variantKey: 1, occurredAt: -1 } },
@@ -319,8 +319,9 @@ export function recomputeParentStockFromVariants(product) {
  */
 function getPiiEncryptionKey() {
   const secret =
+    String(process.env.PII_ENCRYPTION_KEY || "").trim() ||
+    String(process.env.WAITLIST_PII_KEY || "").trim() ||
     getAdminTokenSecret() ||
-    process.env.WAITLIST_PII_KEY ||
     "ummo-v3-ephemeral-dev-pii-protection-key";
   return crypto.createHash("sha256").update(`ummo-pii-v3::${secret}`).digest();
 }

@@ -1,0 +1,109 @@
+{
+  "executedAt": "2026-12-11T19:28:39.206Z",
+  "environment": "isolated-preview",
+  "targetDatabase": "ummo_ecommerce_preview",
+  "results": [
+    {
+      "page": "home",
+      "route": "/",
+      "mode": "mobile",
+      "scores": {
+        "performance": 73,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "1.4 s",
+        "lcp": "5.8 s",
+        "tbt": "230 ms",
+        "cls": "0.001"
+      }
+    },
+    {
+      "page": "home",
+      "route": "/",
+      "mode": "desktop",
+      "scores": {
+        "performance": 97,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.3 s",
+        "lcp": "1.1 s",
+        "tbt": "0 ms",
+        "cls": "0.011"
+      }
+    },
+    {
+      "page": "shop",
+      "route": "/shop",
+      "mode": "mobile",
+      "scores": {
+        "performance": 71,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "1.4 s",
+        "lcp": "5.8 s",
+        "tbt": "300 ms",
+        "cls": "0"
+      }
+    },
+    {
+      "page": "shop",
+      "route": "/shop",
+      "mode": "desktop",
+      "scores": {
+        "performance": 98,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.3 s",
+        "lcp": "1.1 s",
+        "tbt": "40 ms",
+        "cls": "0.001"
+      }
+    },
+    {
+      "page": "product-v3-777",
+      "route": "/shop/777",
+      "mode": "mobile",
+      "scores": {
+        "performance": 76,
+        "accessibility": 100,
+        "bestPractices": 96,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "1.4 s",
+        "lcp": "1.4 s",
+        "tbt": "210 ms",
+        "cls": "0.451"
+      }
+    },
+    {
+      "page": "product-v3-777",
+      "route": "/shop/777",
+      "mode": "desktop",
+      "scores": {
+        "performance": 81,
+        "accessibility": 100,
+        "bestPractices": 96,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.3 s",
+        "lcp": "1.1 s",
+        "tbt": "0 ms",
+        "cls": "0.356"
+      }
+    }
+  ]
+}

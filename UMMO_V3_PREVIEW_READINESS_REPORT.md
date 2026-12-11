@@ -1,95 +1,64 @@
-# UMMO V3 — FINAL REMOTE BACKUP & PREVIEW READINESS REPORT
+# UMMO V3 — SECURE PREVIEW DATABASE & FINAL PRE-PRODUCTION QA REPORT
 
-## 1. Release Verdict & Branch Summary
-- **FINAL VERDICT**: **`CONDITIONAL GO — PREVIEW & REMOTE BACKUP READY (PRODUCTION PROMOTION HOLD ACTIVE)`**
+## 1. Executive Status & Final Recommendation
+- **FINAL RECOMMENDATION**: **`PREVIEW QA CERTIFIED — PRODUCTION HOLD (DO NOT PROMOTE TO PRODUCTION WITHOUT EXPLICIT FOUNDER AUTHORIZATION)`**
 - **Repository**: `devsajidur/fullstack-ummo-eccomerce` (`https://github.com/devsajidur/fullstack-ummo-eccomerce.git`)
-- **Feature Branch**: `feature/ummo-enterprise-commerce-v3`
-- **Remote Branch URL**: `https://github.com/devsajidur/fullstack-ummo-eccomerce/tree/feature/ummo-enterprise-commerce-v3`
-- **Production `main` Baseline**: `03f61f5` (`03f61f504615bc9a880fd8f7ec6c5323e7b1a077`) — **UNTOUCHED** (neither merged nor pushed)
-- **Base V3 Implementation Commit**: `9c3f32e` (`9c3f32e1222fffa3d1d6931d32241f547212fcf4`)
-- **Preview Hardening Commit**: Head commit of `origin/feature/ummo-enterprise-commerce-v3` (adds runtime `VERCEL_ENV="preview"` production-DB write lockout, paid-provider lockout, and reconciled Preview Readiness documentation on top of `9c3f32e`)
+- **Feature Branch**: `feature/ummo-enterprise-commerce-v3` (`https://github.com/devsajidur/fullstack-ummo-eccomerce/tree/feature/ummo-enterprise-commerce-v3`)
+- **Production `main` Baseline**: `03f61f5` (`03f61f504615bc9a880fd8f7ec6c5323e7b1a077`) — **100% UNTOUCHED** (neither merged nor pushed)
+- **Production Database (`ummo_ecommerce`)**: **100% UNTOUCHED** (`orders: 10, payments: 4, users: 7, store_config: 2, addresses: 0, reviews: 0, messages: 0, subscribers: 2` verified identical before and after all QA; `0` V3 collections or migrations applied to production)
+- **Isolated Preview Database (`ummo_ecommerce_preview`)**: **PROVISIONED & VERIFIED ON LIVE MONGODB ATLAS 8.0.40** with **100% synthetic data only**, all **16 V3 collections & 38 custom indexes** active, unique SKU `E11000` constraints verified, AES-256-GCM encryption verified, outbox deduplication verified, and isolated restore procedure verified.
 
 ---
 
-## 2. Verified Automated Quality & Security Gates
+## 2. Hardened `api/db.js` Preview Isolation Architecture (Zero Bypass)
+All 5 mandatory isolation controls are implemented in `api/db.js`, `api/security.js`, and `api/_routes/adminAndMediaRoutes.js`:
+1. **`ALLOW_PREVIEW_PROD_DB_WRITES` Bypass Removed**: Deleted from code and `.env.example`. Setting `ALLOW_PREVIEW_PROD_DB_WRITES="true"` has zero effect.
+2. **Nonempty `MONGODB_PREVIEW_URI` Alone Rejected**: `evaluatePreviewDatabaseIsolation()` requires **both** a strictly validated `MONGODB_PREVIEW_URI` (never falling back to `MONGODB_URI*`) **and** an explicit non-production `MONGODB_PREVIEW_DB_NAME` containing a preview/staging/sandbox/qa/test token (e.g. `ummo_ecommerce_preview`).
+3. **Dedicated Preview-Only Credentials Enforced**: `evaluatePreviewDatabaseIsolation()` fingerprints `MONGODB_PREVIEW_URI` and rejects any URI that matches or shares a username or password with `MONGODB_URI`, `MONGODB_URI_FALLBACK`, `MONGO_URI`, `MONGODB_URL`, or root/admin usernames (`PREVIEW_SHARED_PRODUCTION_CREDENTIALS` / `PREVIEW_OVERPRIVILEGED_USERNAME`).
+4. **Unconditional `ummo_ecommerce` Write Firewall**: `wrapDatabaseWithPreviewFirewall()` wraps both `db.collection(...)` and `db.client.db(...)` so any preview attempt to access or mutate `ummo_ecommerce` throws `HTTP 403 PREVIEW_TARGETS_PRODUCTION_DB` regardless of environment overrides.
+5. **Server-Side MongoDB RBAC Verification (`verifyServerSidePreviewPermissions`)**: Executes `db.command({ connectionStatus: 1, showPrivileges: true })` and fails closed (`HTTP 403 PREVIEW_SERVER_ROLE_OVERPRIVILEGED`) if the database user possesses `atlasAdmin`, `readWriteAnyDatabase`, `readAnyDatabase`, or any privilege on `admin`, `""` (cluster-wide), or `ummo_ecommerce`—proving server-side permissions block production writes even if application checks failed.
 
-| Verification Suite | Command | Result | Verified Scope |
+---
+
+## 3. Complete Pre-Production QA & Verification Matrix
+
+| Gate / Test Suite | Command | Result | Verified Evidence |
 | :--- | :--- | :--- | :--- |
-| **1. ESLint Static Analysis** | `npm run lint` | **PASS** (`0` errors, `0` warnings) | Entire `src/`, `api/`, `scripts/`, and `tests/` codebase |
-| **2. Vite Production Bundle** | `npm run build` | **PASS** (`2,211` modules, `1.83s`) | Route-split production `dist/` bundle; `0` secrets in output |
-| **3. V3 Migration & Restore Drill** | `npm run migration:dry-run` | **PASS** (`0` live writes) | `194` canonical products, `868` variants, `uniqueSkusVerified: true`, isolated 10-doc loss & restore drill |
-| **4. V3 Enterprise Intelligence Suite** | `npm run test:v3` | **PASS** (`6/6` suites, `0.62s`) | Gates 23–34 + `Gate 34.10` Vercel Preview prod-DB write protection & paid-provider lockout |
-| **5. Baseline Security & Atlas Read-Only Ping** | `npm test` | **PASS** (`26/26` tests, `3.17s`) | Live Atlas `8.0.40` read-only ping, scrypt owner auth, NoSQL/IDOR shields, Stripe/SSLCommerz test harnesses |
-| **6. Demo Admin Read-Only RBAC** | `npm run test:demo` | **PASS** (`5/5` tests, `0.89s`) | Server-enforced `403 DEMO_READ_ONLY` across all mutation methods & PII masking projections |
-| **7. Playwright Browser E2E Matrix** | `node tests/playwright-v3-e2e-certification.mjs` | **PASS** (`21/21` assertions, `18s`) | `320px–1440px` zero horizontal overflow, `EN / বাংলা`, `$ USD` non-conversion, Share Sheet, Waitlist, AI Assistant, Bulk Import, Eval Lab (`8/8`), Analytics & CRM |
-
-All **13 V3 Gate Reports** (`UMMO_V3_*.md`) have been audited and reconciled 1-to-1 against actual repository files and fresh test runs.
-
----
-
-## 3. Secret, Customer PII & Screenshot Security Audit
-- **V3 Diff & Working Tree Scan (`origin/main..HEAD`)**: **0 credential hits** (no MongoDB URIs, Stripe secret/webhook keys, SSLCommerz store passwords, Cloudinary secrets, WhatsApp tokens, AI API keys, or private keys).
-- **Production Bundle Scan (`dist/assets/*`)**: **0 server-side secrets** present in client JavaScript/CSS assets (only Firebase public client web config as expected).
-- **Environment File Hygiene**: `.env` and `.env.local` remain git-ignored and excluded; `.env.example` contains safe placeholders only (with `DEMO_ADMIN_ENABLED="false"`, `AI_PROVIDER_ENABLED="false"`, `AI_EMBEDDINGS_ENABLED="false"`, `WHATSAPP_CLOUD_API_ENABLED="false"`, `WHATSAPP_BUDGET_APPROVED="false"`, and `FOUNDER_APPROVED_MIGRATION="false"`).
-- **Committed V3 Screenshots (`verification-evidence/screenshots/v3-*.png`)**: Visually inspected all 7 Playwright screenshots — 100% synthetic mock fixtures (`Product #777`, masked synthetic email `m***t@example.com`, `$0.00` isolated metrics, zero real customer PII, zero owner credentials or tokens).
-- **Historical `main` Note**: Pre-existing early commits on `origin/main` (`5fc7d7d`, `8cfe4bd`) predated the earlier credential rotation already completed by the founder in Vercel/Atlas; no new or active secrets exist anywhere in V3 commits.
+| **1. ESLint** | `npm run lint` | **PASS** | `0` errors, `0` warnings across entire codebase & new QA scripts |
+| **2. Production Build** | `npm run build` | **PASS** | `2,211` modules built in `1.62s`; `0` secrets in `dist/` |
+| **3. Live Atlas `ummo_ecommerce_preview` Provision & Index/Crypto/Restore Check** | `npm run preview:verify-db` | **PASS** | `16` V3 collections, `38` custom indexes, parent & variant `E11000` unique SKUs, `v3gcm:` AES-256-GCM BSON encryption, outbox `E11000` dedupe, isolated restore drill, `atlasAdmin` fail-closed rejection, `0` prod changes |
+| **4. V3 Enterprise & Fail-Closed Preview Negative Matrix** | `npm run test:v3` | **PASS (`7/7`)** | Gates 23–34 + `Gate 34.10` (11 unsafe preview configs/roles fail closed) + `Gate 34.11` (WhatsApp, paid LLM/Embeddings & live Stripe/SSLCommerz hard-locked) |
+| **5. Baseline Security & Read-Only Atlas Ping** | `npm test` | **PASS (`26/26`)** | Salted scrypt auth, NoSQL/IDOR shields, file-upload MIME whitelist, zero-secret bundle/source scan |
+| **6. Demo Read-Only RBAC** | `npm run test:demo` | **PASS (`5/5`)** | Default disabled (`DEMO_ADMIN_ENABLED="false"`), `403 DEMO_READ_ONLY` on all mutations |
+| **7. MongoDB Atomic Order Transactions** | `node --test tests/mongo-order-write-fix.test.mjs` | **PASS (`4/4`)** | ACID partial-write rollback, `_id` strip, idempotency replay |
+| **8. Real-Browser Preview Full-CRUD & E2E (Live Atlas `ummo_ecommerce_preview`)** | `npm run test:preview-e2e` | **PASS (`18/18`)** | All 10 CRUD/E2E user journeys persisted in live `ummo_ecommerce_preview` with separate Preview env vars, `0` prod credentials exposed, `0` prod mutations, `0` paid/live calls (`verification-evidence/v3-preview-crud-e2e-summary.json`) |
+| **9. V3 Responsive & AI Eval Browser Matrix** | `node tests/playwright-v3-e2e-certification.mjs` | **PASS (`21/21`)** | `320px–1440px` zero overflow, EN/BN, `$ USD` preserved, Share Sheet, Compare, AI Eval Lab (`8/8`) |
+| **10. Lighthouse CLI v13.6.0 (Mobile & Desktop)** | `node tests/lighthouse-v3-preview-audit.mjs` | **PASS (`6/6`)** | `/` (Desktop Perf `97`, Mobile `73`, A11y `100`, BP `100`, SEO `100`); `/shop` (Desktop Perf `98`, Mobile `71`, A11y `100`, BP `100`, SEO `100`); `/shop/777` (Desktop Perf `81`, Mobile `76`, A11y `100`, BP `96`, SEO `100`) (`verification-evidence/lighthouse-v3-preview-summary.json`) |
 
 ---
 
-## 4. Vercel Preview Isolation & Paid-Service Lockout Guarantees
-Because Vercel's GitHub integration automatically builds **Preview deployments (`VERCEL_ENV="preview"`)** when feature branches are pushed to GitHub—and Preview environments frequently inherit `MONGODB_URI` unless overridden—hard runtime guardrails are enforced in `api/db.js`, `api/security.js`, `api/_routes/adminAndMediaRoutes.js`, and `api/_services/waitlistAndNotificationService.js`:
-
-1. **Production MongoDB Write Lockout in Preview (`PREVIEW_PROD_DB_PROTECTED`)**:
-   - Whenever `VERCEL_ENV === "preview"` and neither an isolated `MONGODB_PREVIEW_URI` nor a non-production `MONGODB_PREVIEW_DB_NAME` (`!== "ummo_ecommerce"`) is configured, `isPreviewProdDbWriteBlocked()` is `true`.
-   - Every durable write path (`commitDurableMongoWrite`, `commitAtomicMongoTransaction`, `POST /api/v1/admin/password`, `security_guard` updates, orders, bulk imports, waitlists, tickets, store config updates) fails closed with **`HTTP 403` (`code: "PREVIEW_PROD_DB_PROTECTED"`)** before touching `ummo_ecommerce`.
-   - Safe read-only queries (`GET /api/v1/health`, `GET /api/v1/store-data`, product browsing) continue working without mutating production data.
-   - To test full write flows inside a Vercel Preview URL later, simply set `MONGODB_PREVIEW_DB_NAME="ummo_ecommerce_preview"` (or a separate `MONGODB_PREVIEW_URI`) scoped strictly to Vercel **Preview** environment variables.
-2. **Paid Services Hard-Disabled**:
-   - **WhatsApp Business Cloud API**: Disabled by default (`WHATSAPP_CLOUD_API_ENABLED="false"`, `WHATSAPP_BUDGET_APPROVED="false"`) and **unconditionally forced `false`** whenever `VERCEL_ENV === "preview"`. Jobs safely record `DISABLED_PROVIDER` with a 1-click manual message copy fallback.
-   - **Paid External AI / Vector Embeddings**: Disabled (`AI_PROVIDER_ENABLED="false"`, `AI_EMBEDDINGS_ENABLED="false"`). Uses local deterministic BM25/synonym RAG + 8 allowlisted live commerce tools at **`$0.00` external API spend**.
-   - **Live Payment Gateways**: No live merchant charges initiated; Stripe and SSLCommerz remain gated behind server-verified test/sandbox validation and production DB write protection.
-   - **Production DB Migration**: Disabled (`FOUNDER_APPROVED_MIGRATION="false"`); `scripts/v3-migration-dry-run.mjs` executes strictly read-only projections.
-
----
-
-## 5. Demo Admin Default-Off & Owner-Only Route Protection
-- **Default Disabled**: `isDemoAdminEnabled()` (`api/security.js`) returns `true` **only** when `process.env.DEMO_ADMIN_ENABLED === "true"`. By default (`unset` or `"false"`), `GET /api/v1/admin/public-config` returns `demoAdminEnabled: false`, hiding the `"Explore Demo Admin"` button on `/admin` and rejecting `POST /api/v1/admin/demo-login` (`403 DEMO_DISABLED`).
-- **Owner-Only Enforcement**: Even if `DEMO_ADMIN_ENABLED="true"` is enabled in an isolated environment, Demo Admin tokens (`role: "demo_admin"`) are blocked server-side (`HTTP 403 DEMO_READ_ONLY` / `OWNER_ADMIN_REQUIRED`) from:
-  - All `POST`, `PUT`, `PATCH`, `DELETE` business mutations across the entire API (`isDemoAdminBlockedRequest`).
-  - All Owner-only security & V3 intelligence endpoints: `/api/v1/admin/password`, `/api/v1/admin/bulk-import*`, `/api/v1/admin/waitlist-demand*`, `/api/v1/admin/notifications/dispatch`, `/api/v1/admin/ai-center*`, and `/api/v1/admin/analytics-finops`.
-  - All 4 V3 Admin UI tabs (`ownerOnly: true` in `src/components/admin/shell/AdminNavigationShell.jsx`).
+## 4. Real-Browser Preview CRUD & E2E Coverage (`npm run test:preview-e2e`)
+Executed in real headless Chrome against the built frontend + Preview API (`VERCEL_ENV="preview"`) connected strictly to live MongoDB Atlas **`ummo_ecommerce_preview`** with all production credentials stripped from `process.env`:
+1. **Admin Login & RBAC**: Unauthenticated (`401`), customer (`403`), disabled demo (`403`), and bad password (`401`) rejected; synthetic Preview Owner (`preview.owner@ummo-preview.test`) logged into `/admin`.
+2. **Product Creation & Multi-Image Upload**: Uploaded primary + secondary gallery PNGs via signed `/api/v1/cloudinary-sign` (`2 Images` gallery) and saved `UMMO-PREV-MULTI-888` to `ummo_ecommerce_preview`.
+3. **Bulk Import, Validation & Rollback**: Staged mixed CSV (1 valid row + 1 invalid negative-price/`169.254.169.254` SSRF row), committed valid chunk to `ummo_ecommerce_preview`, and executed 1-click Undo/Rollback (`ROLLED_BACK`). *(Note: CSV/JSON bulk import works; direct binary `.xlsx` upload remains intentionally unsupported—export sheets to UTF-8 `.csv`.)*
+4. **Category & Inventory Updates**: Created `Preview Capsule` (`/category/preview-capsule`) department and updated `UMMO-PREV-MULTI-888` stock (`12 -> 18`) in `ummo_ecommerce_preview`.
+5. **Variant-Specific Stock-Out Waitlist**: Mobile `390px` `/shop/777?size=L&color=Black` hid Add to Cart, submitted guest waitlist with restock-only consent, and stored `v3gcm:` AES-256-GCM encrypted email in `ummo_ecommerce_preview.waitlist_requests`.
+6. **Restock Event Processing**: Admin restocked `#777 (Black / L)` and dispatched the notification outbox worker safely in `ummo_ecommerce_preview.notification_outbox` (`0` real WhatsApp messages).
+7. **AI/RAG Product & Offer Queries**: Mobile AI Assistant answered live product/offer and 30-day return policy queries with citations at `$0.00` external LLM spend.
+8. **Customer Checkout & Order History**: Selected in-stock `Blue / M`, placed COD order on `/billing` -> `/ordercomplete`, verified durable order in `ummo_ecommerce_preview.orders`, verified visibility on `/profile?tab=orders`, and verified cross-customer history isolation.
+9. **Refund Simulations**: Reconciled order as `PAID` and issued `$40.00` partial refund (`PARTIALLY_REFUNDED`) in `ummo_ecommerce_preview.payments` & `orders` with `0` live gateway settlements.
+10. **English & Bangla Mobile Interfaces**: Toggled `EN <-> বাংলা` on `390x844` mobile drawer, verifying Bangla product copy (`উমো হেরিটেজ কাশ্মীর ওভারকোট`), `$140.00 USD` non-conversion, and zero horizontal overflow.
 
 ---
 
-## 6. Bulk Import Format Support Disclosure (CSV/JSON vs XLSX)
-- **Working & Certified**:
-  - **UTF-8 CSV (`.csv`)** (RFC-4180 compliant, 41-column `UMMO_BULK_CATALOG_V3.0` template with flexible header synonyms)
-  - **Structured JSON (`rows` array)**
-  - **JSON `assetManifest`** (with `https:` enforcement, private-IP/cloud-metadata SSRF blocking, 5MB cap, SVG/script blocking, and JPEG/PNG/GIF/WEBP magic-byte verification)
-  - **Chunked execution (`<=100` rows/request)** + **1-click compensating Undo/Rollback** + **CSV catalog export**
-- **Not Yet Supported**:
-  - **Direct binary Excel (`.xlsx` / `.xls`) upload is NOT yet supported.** Third-party binary workbook parsers were intentionally excluded to prevent prototype-pollution/ZIP-bomb vulnerabilities and serverless bundle bloat. Operators preparing catalogs in Excel or Google Sheets should click **`Save As -> CSV UTF-8 (.csv)`** before uploading to the Bulk Import Center.
-
----
-
-## 7. Database Migration, Index, Encryption & Rollback Checklist (Pre-Production Promotion)
-
-| Checklist Item | Verification Status | Evidence / Production Cutover Action |
-| :--- | :--- | :--- |
-| **1. Non-Destructive Schema Projection** | **VERIFIED** | `194` canonical products (`193` active, `1` archived), `868` purchasable variants projected cleanly without altering historic `orders` (`10`), `payments` (`4`), or `users` (`7`). |
-| **2. Unique SKU Constraints** | **VERIFIED** | `uniqueSkusVerified: true` in `npm run migration:dry-run`; `idx_products_sku_unique` (`products.sku`) and `idx_variants_variantId_unique` (`product_variants.variantId`) planned + intra-batch/catalog SKU collision check enforced in `bulkImportService.js`. |
-| **3. 16-Collection Index Plan** | **READY (GATED)** | `V3_COLLECTION_INDEX_SPECS` covers `orders`, `payments`, `users`, `products`, `product_variants`, `inventory_movements`, `bulk_import_jobs`, `waitlist_requests`, `consent_records`, `notification_outbox`, `notification_deliveries`, `knowledge_documents`, `ai_conversations`, `support_tickets`, `commerce_events`, and `audit_logs`. |
-| **4. AES-256-GCM Encrypted Customer Contacts** | **VERIFIED** | Waitlist email & WhatsApp numbers encrypted at rest (`v3gcm:<iv>:<tag>:<ciphertext>`), keyed via deterministic HMAC `subjectHash` for deduplication, masked in admin UI (`m***t@example.com`, `+8801****78`), with 90-day `expiresAt` retention. Set dedicated `PII_ENCRYPTION_KEY` (32-byte secret) in Vercel Production before go-live (currently derives a separate HKDF/SHA-256 subkey if unset). |
-| **5. Outbox Lease-Locking & Deduplication** | **VERIFIED** | `notification_outbox` enforces unique `idempotencyKey`, shared-state `lockedBy`/`lockedUntil` leases, pre-send opt-out & stock re-checks, exponential backoff (`FAILED_RETRYABLE`), and `DEAD_LETTER` handling. |
-| **6. Rollback & Disaster Recovery Readiness** | **VERIFIED** | Bulk imports carry `beforeSnapshots` + `createdProductIds` for 1-click compensating rollback; `npm run migration:dry-run` passed isolated 10-product + `$120.00` financial order backup/restore drill; production `main` remains at `03f61f5` for instant Vercel rollback if ever needed. |
-
----
-
-## 8. Unresolved Risks & External Blockers Before Production Promotion
-1. **Dedicated `MONGODB_PREVIEW_DB_NAME` (Optional for Write Testing in Preview)**: Until `MONGODB_PREVIEW_DB_NAME="ummo_ecommerce_preview"` (or `MONGODB_PREVIEW_URI`) is added to Vercel's **Preview** environment scope, Vercel Preview deployments operate in **read-only DB protection mode (`403 PREVIEW_PROD_DB_PROTECTED`)** so they can never pollute production `ummo_ecommerce`.
-2. **Dedicated `PII_ENCRYPTION_KEY` for Production**: Before merging V3 to `main`, provision a dedicated 64-hex-char (`32-byte`) `PII_ENCRYPTION_KEY` in Vercel Production so customer contact encryption keys remain independent of `AUTH_SECRET` rotation.
-3. **Direct `.xlsx` Binary Parsing**: Operators must export Excel sheets to UTF-8 `.csv` (or JSON); if direct `.xlsx` upload is desired in a future iteration, use a client-side sandboxed Web Worker converter or audited streaming XML reader with strict ZIP entry size caps.
-4. **External Paid Providers Intentionally Disabled (`$0.00` Spend)**:
-   - Meta WhatsApp Business Cloud API requires official Business Account credentials, approved template IDs, `WHATSAPP_APP_SECRET`, and founder `WHATSAPP_BUDGET_APPROVED="true"`.
-   - External LLM / Vector Embedding APIs remain off (`AI_PROVIDER_ENABLED="false"`, `AI_EMBEDDINGS_ENABLED="false"`) until founder approves a provider and monthly spend ceiling.
-   - Commercial production traffic on Vercel requires **Vercel Pro** (Hobby is restricted to personal/preview use).
+## 5. Remaining External Control-Plane Blocker for Remote Vercel Preview URL
+Because MongoDB Atlas disables `createUser` over the database wire protocol (`AtlasError`) and the remote Vercel project (`sajidurdev-5415s-projects/fullstack-ummo-eccomerce`) is outside our local environment's control plane (and gated by Vercel Deployment Protection SSO):
+- **Current Remote Vercel Preview Behavior**: **100% Fail-Closed & Safe** (protected by Vercel SSO + `api/db.js` rejecting missing/shared/over-privileged DB credentials so production `ummo_ecommerce` can never be read or written).
+- **2-Minute Owner Wiring to Activate Live Remote Preview Writes Against `ummo_ecommerce_preview`** (which is already seeded and indexed on Atlas!):
+  1. **MongoDB Atlas UI -> Database Access -> Add New Database User**: Create `ummo_preview_user` with a unique password and **Specific Privileges -> `readWrite` on `ummo_ecommerce_preview` ONLY** (do NOT grant `atlasAdmin` or `readWriteAnyDatabase`).
+  2. **Vercel Dashboard (`sajidurdev-5415s-projects/fullstack-ummo-eccomerce`) -> Settings -> Environment Variables (Scope: `Preview` ONLY)**:
+     - `MONGODB_PREVIEW_DB_NAME` = `ummo_ecommerce_preview`
+     - `MONGODB_PREVIEW_URI` = `mongodb+srv://ummo_preview_user:<PREVIEW_ONLY_PASS>@<CLUSTER_HOST>/ummo_ecommerce_preview?retryWrites=true&w=majority`
+     - Preview-only `AUTH_SECRET`, `PII_ENCRYPTION_KEY`, and `ADMIN_PASSWORD_HASH` (distinct from Production).
+  3. **Production Hold**: Keep `main` unmerged and keep paid WhatsApp/LLM/live payment gateways disabled until explicit founder authorization.

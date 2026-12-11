@@ -20,6 +20,28 @@ export const KNOWLEDGE_ACCESS_LEVELS = Object.freeze({
   ADMIN_ONLY: "ADMIN_ONLY",
 });
 
+/**
+ * Hard Paid-LLM & Vector-Embedding Cost Lockout:
+ * Returns false unconditionally in Preview deployments and whenever explicit founder budget approval is absent.
+ */
+export function isPaidAiProviderEnabled(env = process.env) {
+  const mode = String(env?.VERCEL_ENV || env?.UMMO_ENV || "").trim().toLowerCase();
+  if (mode === "preview") return false;
+  return (
+    String(env?.AI_PROVIDER_ENABLED || "").trim().toLowerCase() === "true" &&
+    String(env?.AI_BUDGET_APPROVED || "").trim().toLowerCase() === "true"
+  );
+}
+
+export function isPaidVectorEmbeddingsEnabled(env = process.env) {
+  const mode = String(env?.VERCEL_ENV || env?.UMMO_ENV || "").trim().toLowerCase();
+  if (mode === "preview") return false;
+  return (
+    String(env?.AI_EMBEDDINGS_ENABLED || "").trim().toLowerCase() === "true" &&
+    String(env?.AI_BUDGET_APPROVED || "").trim().toLowerCase() === "true"
+  );
+}
+
 export const DEFAULT_SEEDED_KNOWLEDGE_DOCS = [
   {
     docId: "POL-DELIVERY-V1",

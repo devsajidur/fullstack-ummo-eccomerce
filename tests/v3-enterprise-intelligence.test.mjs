@@ -2,7 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { createInMemoryMongoMock } from "../api/_services/inMemoryMongoMock.js";
-import { setMockMongoDbForTest } from "../api/db.js";
+import {
+  evaluatePreviewDatabaseIsolation,
+  getMongoUris,
+  isPreviewProdDbWriteBlocked,
+  setMockMongoDbForTest,
+  verifyServerSidePreviewPermissions,
+} from "../api/db.js";
+import {
+  isPaidAiProviderEnabled,
+  isPaidVectorEmbeddingsEnabled,
+} from "../api/_services/ragAndAiToolsService.js";
+import { createStripeTestCheckoutSession } from "../api/_services/payments/stripeGateway.js";
+import { initiateSslCommerzSandboxPayment } from "../api/_services/payments/sslcommerzGateway.js";
 import {
   createAdminSessionToken,
   DEMO_ADMIN_UID,
@@ -17,7 +29,6 @@ import {
   isWhatsAppCloudApiLiveEnabled,
 } from "../api/_services/waitlistAndNotificationService.js";
 import { isDemoAdminEnabled } from "../api/security.js";
-import { isPreviewProdDbWriteBlocked } from "../api/db.js";
 import { runV3MigrationPlan } from "../scripts/v3-migration-dry-run.mjs";
 import {
   buildSafeProductShareUrl,
@@ -717,92 +728,310 @@ test("Gate 31, 33 & 34: Final-unit purchase protection, WhatsApp webhook HMAC ve
   assert.equal(finOps.json.operationsAndFinOps.aiExternalSpendUsd, 0);
 });
 
-test("Gate 34.10: Vercel Preview Production-DB Isolation, Paid-Provider Lockout & Default Demo-Admin Disabled", async () => {
-  setupIsolatedDb();
+test("Gate 34.10: Strict Fail-Closed Vercel Preview Isolation (No Bypass, Dedicated Credentials, Non-Prod DB & Server-Side RBAC)", async () => {
   const ownerHeaders = getOwnerHeaders();
-
-  // 1. Public Demo Admin is strictly disabled by default when DEMO_ADMIN_ENABLED is unset or false
   assert.equal(isDemoAdminEnabled({}), false);
   assert.equal(isDemoAdminEnabled({ DEMO_ADMIN_ENABLED: "false" }), false);
 
-  // 2. Under VERCEL_ENV=preview without an isolated preview DB/URI, writes to production `ummo_ecommerce` fail closed (403)
-  const prevVercelEnv = process.env.VERCEL_ENV;
-  const prevPreviewDb = process.env.MONGODB_PREVIEW_DB_NAME;
-  const prevPreviewUri = process.env.MONGODB_PREVIEW_URI;
-  const prevAllowProdWrites = process.env.ALLOW_PREVIEW_PROD_DB_WRITES;
+  const savedEnv = {
+    VERCEL_ENV: process.env.VERCEL_ENV,
+    MONGODB_URI: process.env.MONGODB_URI,
+    MONGODB_URI_FALLBACK: process.env.MONGODB_URI_FALLBACK,
+    MONGODB_DB_NAME: process.env.MONGODB_DB_NAME,
+    MONGODB_PREVIEW_DB_NAME: process.env.MONGODB_PREVIEW_DB_NAME,
+    MONGODB_PREVIEW_URI: process.env.MONGODB_PREVIEW_URI,
+    ALLOW_PREVIEW_PROD_DB_WRITES: process.env.ALLOW_PREVIEW_PROD_DB_WRITES,
+  };
 
   try {
     process.env.VERCEL_ENV = "preview";
+    process.env.MONGODB_URI =
+      "mongodb+srv://prod_owner_user:ProdUltraSecret123@cluster0.example.mongodb.net/ummo_ecommerce?retryWrites=true&w=majority";
+    delete process.env.MONGODB_URI_FALLBACK;
+    process.env.MONGODB_DB_NAME = "ummo_ecommerce";
+
+    // Case 1: ALLOW_PREVIEW_PROD_DB_WRITES=true bypass is completely removed -> still fails closed!
+    process.env.ALLOW_PREVIEW_PROD_DB_WRITES = "true";
     delete process.env.MONGODB_PREVIEW_DB_NAME;
     delete process.env.MONGODB_PREVIEW_URI;
-    delete process.env.ALLOW_PREVIEW_PROD_DB_WRITES;
-
     assert.equal(isPreviewProdDbWriteBlocked(process.env), true);
+    assert.deepEqual(getMongoUris(process.env), []);
 
-    // Even if WhatsApp credentials/flags were accidentally shared into Preview env, Preview locks WhatsApp sending OFF!
+    // Case 2: Nonempty MONGODB_PREVIEW_URI alone (without explicit MONGODB_PREVIEW_DB_NAME) -> fails closed!
+    process.env.MONGODB_PREVIEW_URI =
+      "mongodb+srv://ummo_preview_user:PreviewOnlyPass99@cluster0.example.mongodb.net/ummo_ecommerce_preview?retryWrites=true&w=majority";
+    assert.equal(evaluatePreviewDatabaseIsolation(process.env).isolated, false);
     assert.equal(
-      isWhatsAppCloudApiLiveEnabled({
-        VERCEL_ENV: "preview",
-        WHATSAPP_CLOUD_API_ENABLED: "true",
-        WHATSAPP_ACCESS_TOKEN: "tok_simulated",
-        WHATSAPP_PHONE_NUMBER_ID: "12345",
-        WHATSAPP_BUDGET_APPROVED: "true",
-      }),
-      false
+      evaluatePreviewDatabaseIsolation(process.env).reasonCode,
+      "PREVIEW_DB_NAME_MISSING"
     );
 
-    // Mutating endpoints reject writes with 403 PREVIEW_PROD_DB_PROTECTED in Preview
-    const previewOrderRes = await callApi({
+    // Case 3: Production database name in MONGODB_PREVIEW_DB_NAME -> fails closed!
+    process.env.MONGODB_PREVIEW_DB_NAME = "ummo_ecommerce";
+    assert.equal(evaluatePreviewDatabaseIsolation(process.env).isolated, false);
+    assert.equal(
+      evaluatePreviewDatabaseIsolation(process.env).reasonCode,
+      "PREVIEW_TARGETS_PRODUCTION_DB"
+    );
+
+    // Case 4: Ambiguous DB name without explicit preview/staging/test token -> fails closed!
+    process.env.MONGODB_PREVIEW_DB_NAME = "ummo_store_v2";
+    assert.equal(evaluatePreviewDatabaseIsolation(process.env).isolated, false);
+    assert.equal(
+      evaluatePreviewDatabaseIsolation(process.env).reasonCode,
+      "PREVIEW_DB_NAME_NOT_EXPLICIT_PREVIEW"
+    );
+
+    // Case 5: MONGODB_PREVIEW_URI targeting /ummo_ecommerce in path despite MONGODB_PREVIEW_DB_NAME=ummo_ecommerce_preview -> fails closed!
+    process.env.MONGODB_PREVIEW_DB_NAME = "ummo_ecommerce_preview";
+    process.env.MONGODB_PREVIEW_URI =
+      "mongodb+srv://ummo_preview_user:PreviewOnlyPass99@cluster0.example.mongodb.net/ummo_ecommerce?retryWrites=true&w=majority";
+    assert.equal(evaluatePreviewDatabaseIsolation(process.env).isolated, false);
+    assert.equal(
+      evaluatePreviewDatabaseIsolation(process.env).reasonCode,
+      "PREVIEW_TARGETS_PRODUCTION_DB"
+    );
+
+    // Case 6: Malformed MONGODB_PREVIEW_URI (invalid scheme, missing credentials, corrupted writeConcern, or semicolon injection) -> fails closed!
+    for (const badUri of [
+      "http://ummo_preview_user:pass@cluster0.example.mongodb.net/ummo_ecommerce_preview",
+      "mongodb+srv://cluster0.example.mongodb.net/ummo_ecommerce_preview",
+      "mongodb+srv://ummo_preview_user:pass@cluster0.example.mongodb.net/ummo_ecommerce_preview?w=corrupt_val",
+      "mongodb+srv://ummo_preview_user:pass@cluster0.example.mongodb.net/ummo_ecommerce_preview;DROP",
+    ]) {
+      process.env.MONGODB_PREVIEW_URI = badUri;
+      const badEval = evaluatePreviewDatabaseIsolation(process.env);
+      assert.equal(badEval.isolated, false);
+      assert.ok(
+        ["PREVIEW_URI_MALFORMED", "PREVIEW_CREDENTIALS_MISSING"].includes(
+          badEval.reasonCode
+        )
+      );
+    }
+
+    // Case 7: MONGODB_PREVIEW_URI sharing production username OR production password -> fails closed!
+    process.env.MONGODB_PREVIEW_URI =
+      "mongodb+srv://prod_owner_user:DifferentPreviewPass99@cluster0.example.mongodb.net/ummo_ecommerce_preview?retryWrites=true&w=majority";
+    assert.equal(
+      evaluatePreviewDatabaseIsolation(process.env).reasonCode,
+      "PREVIEW_SHARED_PRODUCTION_CREDENTIALS"
+    );
+    process.env.MONGODB_PREVIEW_URI =
+      "mongodb+srv://ummo_preview_user:ProdUltraSecret123@cluster0.example.mongodb.net/ummo_ecommerce_preview?retryWrites=true&w=majority";
+    assert.equal(
+      evaluatePreviewDatabaseIsolation(process.env).reasonCode,
+      "PREVIEW_SHARED_PRODUCTION_CREDENTIALS"
+    );
+
+    // Case 8: Valid env config, BUT connected MongoDB user holds over-privileged server role (`atlasAdmin` or `readWrite@ummo_ecommerce`) -> fails closed!
+    process.env.MONGODB_PREVIEW_URI =
+      "mongodb+srv://ummo_preview_user:PreviewOnlyUniquePass99@cluster0.example.mongodb.net/ummo_ecommerce_preview?retryWrites=true&w=majority";
+    assert.equal(evaluatePreviewDatabaseIsolation(process.env).isolated, true);
+
+    const overprivilegedMockDb = createInMemoryMongoMock(
+      {},
+      {
+        databaseName: "ummo_ecommerce_preview",
+        roles: [{ role: "atlasAdmin", db: "admin" }],
+      }
+    );
+    setMockMongoDbForTest(overprivilegedMockDb);
+
+    const overprivOrderRes = await callApi({
       method: "POST",
       url: "/orders",
       body: {
         firstName: "Preview",
-        lastName: "Tester",
+        lastName: "Blocked",
         email: "preview@example.com",
-        OrderItems: [{ id: "10", title: "Preview Item", price: 50, quantity: 1 }],
+        OrderItems: [{ id: "10", title: "Item", price: 50, quantity: 1 }],
         shippingMethod: "flat",
         paymentMethod: "cod",
       },
     });
-    assert.equal(previewOrderRes.statusCode, 403);
-    assert.equal(previewOrderRes.json.code, "PREVIEW_PROD_DB_PROTECTED");
+    assert.equal(overprivOrderRes.statusCode, 403);
+    assert.equal(overprivOrderRes.json.code, "PREVIEW_SERVER_ROLE_OVERPRIVILEGED");
 
-    const previewConfigRes = await callApi({
+    const overprivHealth = await callApi({ method: "GET", url: "/health" });
+    assert.equal(overprivHealth.json.ready, false);
+    assert.equal(overprivHealth.json.previewProdDbWriteProtected, true);
+    assert.equal(
+      overprivHealth.json.previewIsolation.reasonCode,
+      "PREVIEW_SERVER_ROLE_OVERPRIVILEGED"
+    );
+
+    // Case 9: DB handle pointing at `ummo_ecommerce` despite preview config -> blocked unconditionally!
+    const prodHandleMockDb = createInMemoryMongoMock(
+      {},
+      {
+        databaseName: "ummo_ecommerce",
+        roles: [{ role: "readWrite", db: "ummo_ecommerce_preview" }],
+      }
+    );
+    setMockMongoDbForTest(prodHandleMockDb);
+    const prodHandleWrite = await callApi({
       method: "POST",
       url: "/store-config",
       headers: ownerHeaders,
       body: { coupons: [] },
     });
-    assert.equal(previewConfigRes.statusCode, 403);
-    assert.equal(previewConfigRes.json.code, "PREVIEW_PROD_DB_PROTECTED");
+    assert.equal(prodHandleWrite.statusCode, 403);
+    assert.equal(prodHandleWrite.json.code, "PREVIEW_TARGETS_PRODUCTION_DB");
 
-    const previewPassRes = await callApi({
+    // Case 10: Read-only DB user lacking write permission on `ummo_ecommerce_preview` -> fails closed!
+    const readOnlyPreviewMock = createInMemoryMongoMock(
+      {},
+      {
+        databaseName: "ummo_ecommerce_preview",
+        roles: [{ role: "read", db: "ummo_ecommerce_preview" }],
+      }
+    );
+    const roPermCheck = await verifyServerSidePreviewPermissions(
+      readOnlyPreviewMock,
+      "ummo_ecommerce_preview"
+    );
+    assert.equal(roPermCheck.verified, false);
+    assert.equal(roPermCheck.reasonCode, "PREVIEW_DB_WRITE_PRIVILEGE_MISSING");
+
+    // Case 11: Properly isolated Preview DB (`ummo_ecommerce_preview`) + least-privilege `readWrite@ummo_ecommerce_preview` ONLY -> succeeds!
+    const isolatedPreviewMock = createInMemoryMongoMock(
+      {},
+      {
+        databaseName: "ummo_ecommerce_preview",
+        roles: [{ role: "readWrite", db: "ummo_ecommerce_preview" }],
+      }
+    );
+    setMockMongoDbForTest(isolatedPreviewMock);
+    const okHealth = await callApi({ method: "GET", url: "/health" });
+    assert.equal(okHealth.json.ready, true);
+    assert.equal(okHealth.json.previewProdDbWriteProtected, false);
+    assert.equal(okHealth.json.previewIsolation.serverPermissionsVerified, true);
+    assert.equal(
+      okHealth.json.previewIsolation.productionWritePreventedByServer,
+      true
+    );
+
+    const okPreviewOrder = await callApi({
       method: "POST",
-      url: "/admin/password",
-      headers: ownerHeaders,
-      body: { currentPassword: "a", newPassword: "b" },
+      url: "/orders",
+      body: {
+        firstName: "Isolated",
+        lastName: "PreviewBuyer",
+        email: "buyer@preview.example",
+        OrderItems: [{ id: "10", title: "Preview Item", price: 50, quantity: 1 }],
+        billing: {
+          streetAddress: "100 Preview Ave",
+          city: "Dhaka",
+          postcode: "1200",
+          country: "Bangladesh",
+          phone: "+8801700001111",
+        },
+        shippingMethod: "flat",
+        paymentMethod: "cod",
+      },
     });
-    assert.equal(previewPassRes.statusCode, 403);
-    assert.equal(previewPassRes.json.code, "PREVIEW_PROD_DB_PROTECTED");
-
-    // Health endpoint explicitly reports preview isolation active
-    const healthRes = await callApi({ method: "GET", url: "/health" });
-    assert.equal(healthRes.statusCode, 200);
-    assert.equal(healthRes.json.isPreviewDeployment, true);
-    assert.equal(healthRes.json.previewProdDbWriteProtected, true);
-    assert.equal(healthRes.json.paidServicesDisabled, true);
-
-    // When an isolated MONGODB_PREVIEW_DB_NAME !== 'ummo_ecommerce' is configured, isolated preview writes are allowed
-    process.env.MONGODB_PREVIEW_DB_NAME = "ummo_ecommerce_preview_isolated";
-    assert.equal(isPreviewProdDbWriteBlocked(process.env), false);
+    assert.equal(okPreviewOrder.statusCode, 201);
+    assert.equal(await isolatedPreviewMock.collection("orders").countDocuments(), 1);
+    // And attempting to reach `ummo_ecommerce` through the preview client throws Unauthorized/Forbidden
+    assert.throws(() => isolatedPreviewMock.client.db("ummo_ecommerce"));
   } finally {
+    for (const [k, v] of Object.entries(savedEnv)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    setMockMongoDbForTest(null);
+  }
+});
+
+test("Gate 34.11: Paid AI, WhatsApp & Live Payment Settlement Hard Lockouts", async () => {
+  // 1. WhatsApp live sending locked OFF in preview even if all env flags are true
+  assert.equal(
+    isWhatsAppCloudApiLiveEnabled({
+      VERCEL_ENV: "preview",
+      WHATSAPP_CLOUD_API_ENABLED: "true",
+      WHATSAPP_ACCESS_TOKEN: "tok_simulated",
+      WHATSAPP_PHONE_NUMBER_ID: "12345",
+      WHATSAPP_BUDGET_APPROVED: "true",
+    }),
+    false
+  );
+
+  // 2. Paid AI & Vector Embeddings locked OFF in preview and without founder budget approval
+  assert.equal(
+    isPaidAiProviderEnabled({
+      VERCEL_ENV: "preview",
+      AI_PROVIDER_ENABLED: "true",
+      AI_BUDGET_APPROVED: "true",
+    }),
+    false
+  );
+  assert.equal(
+    isPaidVectorEmbeddingsEnabled({
+      VERCEL_ENV: "preview",
+      AI_EMBEDDINGS_ENABLED: "true",
+      AI_BUDGET_APPROVED: "true",
+    }),
+    false
+  );
+  assert.equal(isPaidAiProviderEnabled({ AI_PROVIDER_ENABLED: "true" }), false);
+
+  // 3. Live Stripe & Live SSLCommerz modes fail closed (`403 LIVE_PAYMENT_FORBIDDEN`) and Preview makes 0 outbound gateway HTTP calls
+  const prevStripeMode = process.env.STRIPE_MODE;
+  const prevStripeSecret = process.env.STRIPE_SECRET_KEY;
+  const prevSslMode = process.env.SSLCOMMERZ_MODE;
+  const prevVercelEnv = process.env.VERCEL_ENV;
+  try {
+    process.env.STRIPE_MODE = "live";
+    await assert.rejects(
+      () =>
+        createStripeTestCheckoutSession({
+          order: { orderId: "ORD-LIVE-BLOCK-1", total: 99, paymentStatus: "PENDING" },
+          state: { payments: [] },
+        }),
+      (err) => err.statusCode === 403 && err.code === "LIVE_PAYMENT_FORBIDDEN"
+    );
+
+    process.env.SSLCOMMERZ_MODE = "live";
+    await assert.rejects(
+      () =>
+        initiateSslCommerzSandboxPayment({
+          order: { orderId: "ORD-LIVE-BLOCK-2", total: 99, paymentStatus: "PENDING" },
+          state: { payments: [] },
+        }),
+      (err) => err.statusCode === 403 && err.code === "LIVE_PAYMENT_FORBIDDEN"
+    );
+
+    // In Preview mode with test/sandbox settings, 0 external HTTP calls are issued to Stripe or SSLCommerz
+    process.env.VERCEL_ENV = "preview";
+    process.env.STRIPE_MODE = "test";
+    process.env.STRIPE_SECRET_KEY = "sk_test_simulated_not_called";
+    process.env.SSLCOMMERZ_MODE = "sandbox";
+    let outboundCalls = 0;
+    const forbiddenFetch = async () => {
+      outboundCalls += 1;
+      throw new Error("Outbound payment HTTP call must not run in Preview");
+    };
+    const stripeSim = await createStripeTestCheckoutSession({
+      order: { orderId: "ORD-PREV-SIM-1", total: 65, paymentStatus: "PENDING" },
+      state: { payments: [] },
+      fetchImpl: forbiddenFetch,
+    });
+    assert.equal(stripeSim.mode, "test");
+    const sslSim = await initiateSslCommerzSandboxPayment({
+      order: { orderId: "ORD-PREV-SIM-2", total: 65, paymentStatus: "PENDING" },
+      state: { payments: [] },
+      fetchImpl: forbiddenFetch,
+    });
+    assert.equal(sslSim.mode, "sandbox");
+    assert.equal(outboundCalls, 0);
+  } finally {
+    if (prevStripeMode === undefined) delete process.env.STRIPE_MODE;
+    else process.env.STRIPE_MODE = prevStripeMode;
+    if (prevStripeSecret === undefined) delete process.env.STRIPE_SECRET_KEY;
+    else process.env.STRIPE_SECRET_KEY = prevStripeSecret;
+    if (prevSslMode === undefined) delete process.env.SSLCOMMERZ_MODE;
+    else process.env.SSLCOMMERZ_MODE = prevSslMode;
     if (prevVercelEnv === undefined) delete process.env.VERCEL_ENV;
     else process.env.VERCEL_ENV = prevVercelEnv;
-    if (prevPreviewDb === undefined) delete process.env.MONGODB_PREVIEW_DB_NAME;
-    else process.env.MONGODB_PREVIEW_DB_NAME = prevPreviewDb;
-    if (prevPreviewUri === undefined) delete process.env.MONGODB_PREVIEW_URI;
-    else process.env.MONGODB_PREVIEW_URI = prevPreviewUri;
-    if (prevAllowProdWrites === undefined) delete process.env.ALLOW_PREVIEW_PROD_DB_WRITES;
-    else process.env.ALLOW_PREVIEW_PROD_DB_WRITES = prevAllowProdWrites;
   }
 });

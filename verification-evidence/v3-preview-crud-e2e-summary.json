@@ -1,0 +1,89 @@
+{
+  "executedAt": "2026-12-11T19:27:21.785Z",
+  "vercelEnv": "preview",
+  "targetDatabase": "ummo_ecommerce_preview",
+  "liveAtlasBacked": true,
+  "productionCredentialsExposedInPreviewProcess": false,
+  "productionMutations": 0,
+  "paidExternalCalls": 0,
+  "passed": 18,
+  "failed": 0,
+  "checks": [
+    {
+      "status": "PASS",
+      "label": "Preview /api/v1/health confirms isolated ummo_ecommerce_preview + server-side prod write prevention"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 1a (Admin RBAC): Unauthenticated (401), Customer (403), Disabled Demo (403), and Bad Password (401) all rejected"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 1b (Admin Login): Public demo admin shortcut is hidden when DEMO_ADMIN_ENABLED=false"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 1c (Admin Login): Preview Owner Admin authenticated cleanly against ummo_ecommerce_preview"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 2a (Multi-Image Upload): Signed primary + secondary gallery photos uploaded (2 Images)"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 2b (Product CRUD): Multi-image product persisted in live Atlas ummo_ecommerce_preview"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 3a (Bulk Import Validation): Preview staged valid row and isolated invalid negative-price/SSRF row"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 3b (Bulk Import Commit): Valid bulk CSV product committed to Atlas ummo_ecommerce_preview"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 3c (Bulk Import Rollback): Compensating Undo/Rollback removed batch product cleanly from ummo_ecommerce_preview"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 4 (Category & Inventory Updates): Custom department 'preview-capsule' and stock=18 persisted in ummo_ecommerce_preview"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 10 (English & Bangla Mobile UI): Mobile 390px renders Bangla title with $140.00 USD preserved and zero overflow"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 5a (Variant Stock-Out): Out-of-stock Black/L hides Add to Cart and renders Notify Me When Available"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 5b (Waitlist Encryption): Guest waitlist persisted in Atlas ummo_ecommerce_preview with AES-256-GCM encrypted email"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 7 (AI/RAG Queries): Mobile AI Assistant answers live product/offer and RAG policy queries at $0.00 LLM spend"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 8 (Checkout & Order History): Order ORD-1797017260818 persisted in ummo_ecommerce_preview and visible in Customer Profile Order History"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 6 (Restock Event Processing): Variant restock queued and dispatched outbox alert safely in ummo_ecommerce_preview"
+    },
+    {
+      "status": "PASS",
+      "label": "Flow 9 (Refund Simulation): Partial refund ($40.00 -> PARTIALLY_REFUNDED) persisted in Atlas ummo_ecommerce_preview"
+    },
+    {
+      "status": "PASS",
+      "label": "Zero outbound requests issued to WhatsApp, paid LLMs, or live payment gateways"
+    }
+  ],
+  "screenshots": [
+    "verification-evidence/screenshots/v3-preview-mobile-bn-390.png",
+    "verification-evidence/screenshots/v3-preview-admin-refund-1440.png"
+  ]
+}

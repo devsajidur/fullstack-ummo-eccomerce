@@ -1,10 +1,10 @@
 import crypto from "node:crypto";
 import {
+  assertPreviewWriteAllowed,
   getCloudinaryApiKey,
   getCloudinaryCloudName,
   getCloudinarySecret,
   getFullState,
-  isPreviewProdDbWriteBlocked,
 } from "../db.js";
 import {
   ADMIN_TOKEN_TTL_MS,
@@ -220,11 +220,14 @@ export async function handleAdminAndMediaRoutes({
       sendJson(req, res, 405, { error: "Method not allowed" });
       return true;
     }
-    if (isPreviewProdDbWriteBlocked()) {
-      sendJson(req, res, 403, {
+    try {
+      await assertPreviewWriteAllowed(securityDb, process.env);
+    } catch (previewErr) {
+      sendJson(req, res, previewErr.statusCode || 403, {
         error:
-          "Vercel Preview Isolation Hold: Owner password rotation against production MongoDB is disabled on Preview deployments.",
-        code: "PREVIEW_PROD_DB_PROTECTED",
+          previewErr.message ||
+          "Vercel Preview Isolation Block: Owner password rotation against production MongoDB is forbidden on Preview deployments.",
+        code: previewErr.code || "PREVIEW_PROD_DB_PROTECTED",
       });
       return true;
     }

@@ -30,9 +30,17 @@ Schema Version: `V3_SCHEMA_VERSION = 3`
   - `totalPurchasableVariants`: `868` (`uniqueSkusVerified: true`)
   - Isolated Backup & Restore Drill: `10` products + financial order snapshot dumped, simulated loss (`0` docs), restored (`10` docs, `$120.00 USD` order total intact -> `passed: true`).
 
-## 4. Verification Classification
-- **IMPLEMENTED**: `api/_services/v3DomainModel.js`, `api/_services/inMemoryMongoMock.js`, `scripts/v3-migration-dry-run.mjs`, per-variant stock enforcement in `api/orderService.js`.
-- **TESTED**: `Gate 23` test in `tests/v3-enterprise-intelligence.test.mjs` + live read-only dry-run execution.
-- **PROVIDER-VERIFIED**: Read-only Atlas `8.0.40` schema/index inspection.
-- **SIMULATED**: Destructive loss & snapshot restore drill executed in isolated memory (`createInMemoryMongoMock`).
-- **BLOCKED / NOT DONE**: Live index creation / collection write migration on production `ummo_ecommerce` intentionally gated behind `FOUNDER_APPROVED_MIGRATION=true` to preserve production hold.
+## 4. Live Isolated `ummo_ecommerce_preview` Atlas Index & Restore Verification
+- Command: `npm run preview:verify-db` (`scripts/provision-and-verify-preview-db.mjs`)
+- Executed strictly against **`ummo_ecommerce_preview`** on MongoDB Atlas `8.0.40` (with pre/post read-only snapshots proving **0 changes** to production `ummo_ecommerce`):
+  - **16 V3 Collections & 38 Custom Indexes Created & Verified Live**: Including `idx_products_sku_unique` (`unique: true`), `idx_variants_sku_unique` (`unique: true`), `idx_orders_orderId_unique`, `idx_waitlist_idempotency`, and `idx_outbox_idempotency_unique`.
+  - **Unique SKU Constraints (`E11000`)**: Live duplicate inserts rejected on both `products.sku` and `product_variants.sku`.
+  - **AES-256-GCM Customer Contact Encryption**: Verified raw stored BSON in `ummo_ecommerce_preview.waitlist_requests` contains only `v3gcm:...` ciphertext (`0` plaintext emails or phone numbers).
+  - **Notification Outbox Deduplication**: Verified `E11000` rejection of duplicate `idempotencyKey` jobs on live Atlas.
+  - **Isolated Preview Restore Procedure**: Dumped `ummo_ecommerce_preview` collections, simulated collection wipe, restored cleanly, and verified 100% document & SKU integrity.
+
+## 5. Verification Classification
+- **IMPLEMENTED**: `api/_services/v3DomainModel.js`, `api/_services/inMemoryMongoMock.js`, `scripts/v3-migration-dry-run.mjs`, `scripts/provision-and-verify-preview-db.mjs`, per-variant stock enforcement in `api/orderService.js`.
+- **TESTED**: `Gate 23` test in `tests/v3-enterprise-intelligence.test.mjs` + live `ummo_ecommerce_preview` Atlas index/encryption/restore verification.
+- **PROVIDER-VERIFIED**: Live MongoDB Atlas `8.0.40` index creation, unique `E11000` SKU enforcement, and restore drill on `ummo_ecommerce_preview` (`ummo_ecommerce` untouched).
+- **BLOCKED / NOT DONE**: Live index creation / collection write migration on production `ummo_ecommerce` intentionally held behind `FOUNDER_APPROVED_MIGRATION=true` (strictly forbidden without founder authorization).

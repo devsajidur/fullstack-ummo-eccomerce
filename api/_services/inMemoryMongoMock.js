@@ -58,9 +58,56 @@ function cloneDoc(doc) {
   return JSON.parse(JSON.stringify(doc));
 }
 
-export function createInMemoryMongoMock(seedCollections = {}) {
+export function createInMemoryMongoMock(seedCollections = {}, options = {}) {
+  const databaseName = String(options.databaseName || "ummo_ecommerce");
+  const customRoles = Array.isArray(options.roles)
+    ? options.roles
+    : [{ role: "readWrite", db: databaseName }];
+  const customPrivileges = Array.isArray(options.privileges)
+    ? options.privileges
+    : [];
   const collections = new Map();
   const collectionIndexes = new Map();
+
+  function getNestedVal(doc, dottedKey) {
+    if (!doc || typeof doc !== "object") return undefined;
+    if (!dottedKey.includes(".")) return doc[dottedKey];
+    return dottedKey
+      .split(".")
+      .reduce((acc, part) => (acc ? acc[part] : undefined), doc);
+  }
+
+  function assertUniqueIndexes(colName, candidateDoc, ignoreIndex = -1) {
+    const docs = ensureCol(colName);
+    const idxs = collectionIndexes.get(colName) || [];
+    for (const spec of idxs) {
+      if (!spec.unique || !spec.key) continue;
+      const keys = Object.keys(spec.key);
+      const vals = keys.map((k) => getNestedVal(candidateDoc, k));
+      if (
+        spec.sparse &&
+        vals.some((v) => v === undefined || v === null || v === "")
+      ) {
+        continue;
+      }
+      for (let i = 0; i < docs.length; i += 1) {
+        if (i === ignoreIndex) continue;
+        const other = docs[i];
+        const allMatch = keys.every(
+          (k, kIdx) => getNestedVal(other, k) === vals[kIdx]
+        );
+        if (allMatch) {
+          const dupErr = new Error(
+            `E11000 duplicate key error collection: ${databaseName}.${colName} index: ${spec.name}`
+          );
+          dupErr.name = "MongoServerError";
+          dupErr.code = 11000;
+          dupErr.codeName = "DuplicateKey";
+          throw dupErr;
+        }
+      }
+    }
+  }
 
   for (const [colName, docs] of Object.entries(seedCollections)) {
     collections.set(
@@ -127,6 +174,7 @@ export function createInMemoryMongoMock(seedCollections = {}) {
         if (copy._id === undefined) {
           copy._id = `mock_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
         }
+        assertUniqueIndexes(name, copy, -1);
         docs.push(copy);
         return { acknowledged: true, insertedId: copy._id };
       },
@@ -138,6 +186,7 @@ export function createInMemoryMongoMock(seedCollections = {}) {
           if (copy._id === undefined) {
             copy._id = `mock_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
           }
+          assertUniqueIndexes(name, copy, -1);
           docs.push(copy);
           ids.push(copy._id);
         }
@@ -174,6 +223,7 @@ export function createInMemoryMongoMock(seedCollections = {}) {
           if (baseDoc._id === undefined) {
             baseDoc._id = `mock_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
           }
+          assertUniqueIndexes(name, baseDoc, -1);
           docs.push(baseDoc);
           return {
             acknowledged: true,
@@ -202,6 +252,7 @@ export function createInMemoryMongoMock(seedCollections = {}) {
             existing[k] = arr;
           }
         }
+        assertUniqueIndexes(name, existing, idx);
         docs[idx] = existing;
         return { acknowledged: true, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 };
       },
@@ -254,15 +305,44 @@ export function createInMemoryMongoMock(seedCollections = {}) {
         return cloneDoc(collectionIndexes.get(name));
       },
       async createIndex(key, opts = {}) {
-        ensureCol(name);
+        const docs = ensureCol(name);
         const list = collectionIndexes.get(name);
         const idxName =
           opts.name ||
           Object.entries(key)
             .map(([k, v]) => `${k}_${v}`)
             .join("_");
+        const spec = {
+          name: idxName,
+          key,
+          unique: Boolean(opts.unique),
+          sparse: Boolean(opts.sparse),
+        };
         if (!list.some((i) => i.name === idxName)) {
-          list.push({ name: idxName, key, unique: Boolean(opts.unique) });
+          if (spec.unique) {
+            for (let i = 0; i < docs.length; i += 1) {
+              const keys = Object.keys(spec.key);
+              const vals = keys.map((k) => getNestedVal(docs[i], k));
+              if (
+                spec.sparse &&
+                vals.some((v) => v === undefined || v === null || v === "")
+              ) {
+                continue;
+              }
+              for (let j = i + 1; j < docs.length; j += 1) {
+                if (keys.every((k, kIdx) => getNestedVal(docs[j], k) === vals[kIdx])) {
+                  const dupErr = new Error(
+                    `E11000 duplicate key error building index ${idxName}`
+                  );
+                  dupErr.name = "MongoServerError";
+                  dupErr.code = 11000;
+                  dupErr.codeName = "DuplicateKey";
+                  throw dupErr;
+                }
+              }
+            }
+          }
+          list.push(spec);
         }
         return idxName;
       },
@@ -271,8 +351,20 @@ export function createInMemoryMongoMock(seedCollections = {}) {
 
   return {
     __isInMemoryMock: true,
-    databaseName: "ummo_ecommerce",
+    databaseName,
     client: {
+      db(requestedDbName) {
+        if (requestedDbName && requestedDbName !== databaseName) {
+          const unauthErr = new Error(
+            `not authorized on ${requestedDbName} to execute command`
+          );
+          unauthErr.name = "MongoServerError";
+          unauthErr.code = 13;
+          unauthErr.codeName = "Unauthorized";
+          throw unauthErr;
+        }
+        return this;
+      },
       startSession() {
         return {
           async withTransaction(fn) {
@@ -296,11 +388,14 @@ export function createInMemoryMongoMock(seedCollections = {}) {
       if (cmd.ping) return { ok: 1 };
       if (cmd.buildInfo) return { ok: 1, version: "8.0.40-mock", modules: ["enterprise"] };
       if (cmd.connectionStatus) {
+        if (options.failConnectionStatus) {
+          throw new Error("connectionStatus disabled");
+        }
         return {
           ok: 1,
           authInfo: {
-            authenticatedUserRoles: [{ role: "readWrite", db: "ummo_ecommerce" }],
-            authenticatedUserPrivileges: [],
+            authenticatedUserRoles: cloneDoc(customRoles),
+            authenticatedUserPrivileges: cloneDoc(customPrivileges),
           },
         };
       }
