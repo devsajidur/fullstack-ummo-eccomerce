@@ -12,7 +12,12 @@ import {
   MASTER_ADMIN_EMAIL,
   MASTER_ADMIN_UID,
 } from "../api/security.js";
-import { resetWaitlistRateLimitsForTest } from "../api/_services/waitlistAndNotificationService.js";
+import {
+  resetWaitlistRateLimitsForTest,
+  isWhatsAppCloudApiLiveEnabled,
+} from "../api/_services/waitlistAndNotificationService.js";
+import { isDemoAdminEnabled } from "../api/security.js";
+import { isPreviewProdDbWriteBlocked } from "../api/db.js";
 import { runV3MigrationPlan } from "../scripts/v3-migration-dry-run.mjs";
 import {
   buildSafeProductShareUrl,
@@ -710,4 +715,94 @@ test("Gate 31, 33 & 34: Final-unit purchase protection, WhatsApp webhook HMAC ve
   assert.equal(finOps.json.funnelAndRetention.productViews, 1);
   assert.equal(finOps.json.funnelAndRetention.topZeroResultQueries[0].query, "hoverboard");
   assert.equal(finOps.json.operationsAndFinOps.aiExternalSpendUsd, 0);
+});
+
+test("Gate 34.10: Vercel Preview Production-DB Isolation, Paid-Provider Lockout & Default Demo-Admin Disabled", async () => {
+  setupIsolatedDb();
+  const ownerHeaders = getOwnerHeaders();
+
+  // 1. Public Demo Admin is strictly disabled by default when DEMO_ADMIN_ENABLED is unset or false
+  assert.equal(isDemoAdminEnabled({}), false);
+  assert.equal(isDemoAdminEnabled({ DEMO_ADMIN_ENABLED: "false" }), false);
+
+  // 2. Under VERCEL_ENV=preview without an isolated preview DB/URI, writes to production `ummo_ecommerce` fail closed (403)
+  const prevVercelEnv = process.env.VERCEL_ENV;
+  const prevPreviewDb = process.env.MONGODB_PREVIEW_DB_NAME;
+  const prevPreviewUri = process.env.MONGODB_PREVIEW_URI;
+  const prevAllowProdWrites = process.env.ALLOW_PREVIEW_PROD_DB_WRITES;
+
+  try {
+    process.env.VERCEL_ENV = "preview";
+    delete process.env.MONGODB_PREVIEW_DB_NAME;
+    delete process.env.MONGODB_PREVIEW_URI;
+    delete process.env.ALLOW_PREVIEW_PROD_DB_WRITES;
+
+    assert.equal(isPreviewProdDbWriteBlocked(process.env), true);
+
+    // Even if WhatsApp credentials/flags were accidentally shared into Preview env, Preview locks WhatsApp sending OFF!
+    assert.equal(
+      isWhatsAppCloudApiLiveEnabled({
+        VERCEL_ENV: "preview",
+        WHATSAPP_CLOUD_API_ENABLED: "true",
+        WHATSAPP_ACCESS_TOKEN: "tok_simulated",
+        WHATSAPP_PHONE_NUMBER_ID: "12345",
+        WHATSAPP_BUDGET_APPROVED: "true",
+      }),
+      false
+    );
+
+    // Mutating endpoints reject writes with 403 PREVIEW_PROD_DB_PROTECTED in Preview
+    const previewOrderRes = await callApi({
+      method: "POST",
+      url: "/orders",
+      body: {
+        firstName: "Preview",
+        lastName: "Tester",
+        email: "preview@example.com",
+        OrderItems: [{ id: "10", title: "Preview Item", price: 50, quantity: 1 }],
+        shippingMethod: "flat",
+        paymentMethod: "cod",
+      },
+    });
+    assert.equal(previewOrderRes.statusCode, 403);
+    assert.equal(previewOrderRes.json.code, "PREVIEW_PROD_DB_PROTECTED");
+
+    const previewConfigRes = await callApi({
+      method: "POST",
+      url: "/store-config",
+      headers: ownerHeaders,
+      body: { coupons: [] },
+    });
+    assert.equal(previewConfigRes.statusCode, 403);
+    assert.equal(previewConfigRes.json.code, "PREVIEW_PROD_DB_PROTECTED");
+
+    const previewPassRes = await callApi({
+      method: "POST",
+      url: "/admin/password",
+      headers: ownerHeaders,
+      body: { currentPassword: "a", newPassword: "b" },
+    });
+    assert.equal(previewPassRes.statusCode, 403);
+    assert.equal(previewPassRes.json.code, "PREVIEW_PROD_DB_PROTECTED");
+
+    // Health endpoint explicitly reports preview isolation active
+    const healthRes = await callApi({ method: "GET", url: "/health" });
+    assert.equal(healthRes.statusCode, 200);
+    assert.equal(healthRes.json.isPreviewDeployment, true);
+    assert.equal(healthRes.json.previewProdDbWriteProtected, true);
+    assert.equal(healthRes.json.paidServicesDisabled, true);
+
+    // When an isolated MONGODB_PREVIEW_DB_NAME !== 'ummo_ecommerce' is configured, isolated preview writes are allowed
+    process.env.MONGODB_PREVIEW_DB_NAME = "ummo_ecommerce_preview_isolated";
+    assert.equal(isPreviewProdDbWriteBlocked(process.env), false);
+  } finally {
+    if (prevVercelEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = prevVercelEnv;
+    if (prevPreviewDb === undefined) delete process.env.MONGODB_PREVIEW_DB_NAME;
+    else process.env.MONGODB_PREVIEW_DB_NAME = prevPreviewDb;
+    if (prevPreviewUri === undefined) delete process.env.MONGODB_PREVIEW_URI;
+    else process.env.MONGODB_PREVIEW_URI = prevPreviewUri;
+    if (prevAllowProdWrites === undefined) delete process.env.ALLOW_PREVIEW_PROD_DB_WRITES;
+    else process.env.ALLOW_PREVIEW_PROD_DB_WRITES = prevAllowProdWrites;
+  }
 });

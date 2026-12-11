@@ -3,6 +3,7 @@ import {
   DB_NAME,
   getCloudinaryApiKey,
   getCloudinarySecret,
+  getEffectiveDbName,
   getFullState,
   getLastMongoDiagnostic,
   getLastWriteDiagnostic,
@@ -10,6 +11,8 @@ import {
   getMongoUriDiagnostic,
   inspectMongoWritePermissions,
   isMongoConfigured,
+  isPreviewProdDbWriteBlocked,
+  isVercelPreviewDeployment,
 } from "../db.js";
 import {
   getOwnerAuthSecuritySummary,
@@ -106,7 +109,11 @@ export async function handleSeoAndHealthRoutes({
       cloudinarySigningConfigured: Boolean(
         getCloudinaryApiKey() && getCloudinarySecret()
       ),
-      database: `${DB_NAME} (MongoDB Atlas)`,
+      database: `${getEffectiveDbName()} (MongoDB Atlas)`,
+      vercelEnv: String(process.env.VERCEL_ENV || "local"),
+      isPreviewDeployment: isVercelPreviewDeployment(),
+      previewProdDbWriteProtected: isPreviewProdDbWriteBlocked(),
+      paidServicesDisabled: true,
       cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
       firebaseAuthProject: "ummo-eccomerce",
     });

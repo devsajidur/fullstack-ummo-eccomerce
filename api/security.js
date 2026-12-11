@@ -257,7 +257,7 @@ export async function setOwnerAdminPasswordDurable({
 
   cachedOwnerAuth = nextOwnerAuth;
 
-  if (db) {
+  if (db && String(process.env.VERCEL_ENV || "").trim().toLowerCase() !== "preview") {
     await db.collection("store_config").updateOne(
       { _id: SECURITY_GUARD_DOC_ID },
       {
@@ -333,7 +333,7 @@ export async function recordAdminLoginFailureDurable(
   }
   const safeKey = normalizeRateLimitKey(key);
   const updated = recordAdminLoginFailure(safeKey, nowMs);
-  if (db) {
+  if (db && String(process.env.VERCEL_ENV || "").trim().toLowerCase() !== "preview") {
     const keyHash = hashRateLimitKey(safeKey);
     try {
       await db.collection("store_config").updateOne(
@@ -366,7 +366,7 @@ export function clearAdminLoginFailures(key) {
 export async function clearAdminLoginFailuresDurable(key, db = null) {
   const safeKey = normalizeRateLimitKey(key);
   clearAdminLoginFailures(safeKey);
-  if (db) {
+  if (db && String(process.env.VERCEL_ENV || "").trim().toLowerCase() !== "preview") {
     const keyHash = hashRateLimitKey(safeKey);
     try {
       await db.collection("store_config").updateOne(
@@ -537,7 +537,7 @@ export async function revokeAdminSessionTokenDurable(token, db = null) {
   const exp = Number(verified.exp) || Date.now() + ADMIN_TOKEN_TTL_MS;
   const safeJti = String(verified.jti).replace(/[.$]/g, "_");
   revokedAdminTokenJtis.set(String(verified.jti), exp);
-  if (db) {
+  if (db && String(process.env.VERCEL_ENV || "").trim().toLowerCase() !== "preview") {
     try {
       await db.collection("store_config").updateOne(
         { _id: SECURITY_GUARD_DOC_ID },

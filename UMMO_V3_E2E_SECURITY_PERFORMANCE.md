@@ -4,12 +4,12 @@
 | Gate / Suite | Command | Result | Duration |
 | :--- | :--- | :--- | :--- |
 | **ESLint Static Analysis** | `npm run lint` | **PASS** (0 errors, 0 warnings) | ~4s |
-| **Production Vite Build** | `npm run build` | **PASS** (`2,211` modules, route-split `dist/`) | `1.69s` |
+| **Production Vite Build** | `npm run build` | **PASS** (`2,211` modules, route-split `dist/`) | `1.83s` |
 | **V3 Migration Dry-Run & Restore Drill** | `npm run migration:dry-run` | **PASS** (`194` canonical products, `868` variants, `0` live mutations) | ~1.2s |
-| **V3 Enterprise Integration & Failure Suite** | `npm run test:v3` | **PASS** (`5/5` comprehensive multi-gate suites) | `0.97s` |
-| **Baseline Security, Payments & MongoDB Suite** | `npm test` | **PASS** (`26/26` tests; live Atlas read-only ping + isolated mocks) | `3.68s` |
-| **Demo RBAC & Read-Only Isolation Suite** | `npm run test:demo` | **PASS** (`5/5` tests; `0` business writes) | `0.83s` |
-| **Playwright Real Browser V3 E2E Matrix** | `node tests/playwright-v3-e2e-certification.mjs` | **PASS** (`21/21` browser assertions, `0` failures) | `24s` |
+| **V3 Enterprise Integration & Failure Suite** | `npm run test:v3` | **PASS** (`6/6` comprehensive multi-gate suites incl. Vercel Preview isolation) | `0.62s` |
+| **Baseline Security, Payments & MongoDB Suite** | `npm test` | **PASS** (`26/26` tests; live Atlas read-only ping + isolated mocks) | `3.17s` |
+| **Demo RBAC & Read-Only Isolation Suite** | `npm run test:demo` | **PASS** (`5/5` tests; `0` business writes) | `0.89s` |
+| **Playwright Real Browser V3 E2E Matrix** | `node tests/playwright-v3-e2e-certification.mjs` | **PASS** (`21/21` browser assertions, `0` failures) | `18s` |
 
 ## 2. Responsive Matrix & Bilingual Browser Evidence
 Verified across **`320px`, `360px`, `390px`, `412px`, `768px`, `1024px`, and `1440px`** viewports (`scrollWidth <= innerWidth + 2` on all 7 widths) and both **`EN` and `বাংলা (BN)`** locales:
@@ -29,3 +29,4 @@ Verified across **`320px`, `360px`, `390px`, `412px`, `768px`, `1024px`, and `14
 3. **AI Provider Outage & Prompt Injection**: `simulateAiOutage: true` -> graceful `FALLBACK_FAQ_MODE`; prompt-injection & cross-customer `ORD-...` IDOR probes blocked (`PROMPT_INJECTION_OR_PRIVILEGE_BLOCK`, `OWNERSHIP_MISMATCH`).
 4. **Final-Unit Purchase Race Protection**: Variant with `stock: 1` allowed first buyer (`201`) and rejected second buyer (`400 Insufficient stock`).
 5. **Webhook & Secret Scan**: Forged Stripe & WhatsApp (`X-Hub-Signature-256`) webhooks rejected (`400/401`); zero production secrets present in `dist/`, screenshots, or Git diff.
+6. **Vercel Preview Production-DB Write Lockout & Paid-Service Lockout (`Gate 34.10`)**: Under `VERCEL_ENV="preview"` without an isolated `MONGODB_PREVIEW_URI` or `MONGODB_PREVIEW_DB_NAME` (`!== "ummo_ecommerce"`), all durable writes (`orders`, `bulk-import/execute`, `admin/password`, `security_guard`) fail closed with `HTTP 403 PREVIEW_PROD_DB_PROTECTED`, `isWhatsAppCloudApiLiveEnabled()` is forced `false`, and `DEMO_ADMIN_ENABLED` defaults to `false`.

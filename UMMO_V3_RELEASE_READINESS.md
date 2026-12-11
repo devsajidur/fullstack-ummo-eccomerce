@@ -3,7 +3,9 @@
 ## 1. Final Release Verdict
 **VERDICT: `CONDITIONAL GO` (Ready on isolated branch `feature/ummo-enterprise-commerce-v3`; Production Promotion Hold respected)**
 
-All local, serverless-compatible V3 engineering gates (**Gates 23–34**) are **IMPLEMENTED** and **TESTED** (`0` lint errors, clean Vite production build, `36/36` Node security/integration tests, and `21/21` Playwright browser E2E assertions across `320–1440px` and EN/BN) with **zero destructive writes to production `ummo_ecommerce`** and **`$0.00` unapproved external API spend**.
+All local, serverless-compatible V3 engineering gates (**Gates 23–34**) are **IMPLEMENTED** and **TESTED** (`0` lint errors, clean Vite production build, `37/37` Node security/integration tests [`6` V3 + `26` baseline security/MongoDB + `5` demo RBAC], and `21/21` Playwright browser E2E assertions across `320–1440px` and EN/BN) with **zero destructive writes to production `ummo_ecommerce`** and **`$0.00` unapproved external API spend**.
+
+In addition, **hard runtime Vercel Preview isolation (`PREVIEW_PROD_DB_PROTECTED`)** guarantees that pushing `feature/ummo-enterprise-commerce-v3` to GitHub cannot mutate production `ummo_ecommerce` or trigger paid WhatsApp/AI calls in Vercel Preview deployments unless an isolated `MONGODB_PREVIEW_URI` or `MONGODB_PREVIEW_DB_NAME` is explicitly configured.
 
 Per the Non-Negotiable Operating Contract, **no merge or push to `main` has been performed** (pushing to `main` automatically triggers Vercel production deployment), and external paid providers (WhatsApp Cloud API, paid LLM/Embeddings, live Stripe/SSLCommerz merchant settlement) are clearly labeled **SIMULATED / DISABLED** rather than falsely claimed as live-provider verified.
 
@@ -13,7 +15,7 @@ Per the Non-Negotiable Operating Contract, **no merge or push to `main` has been
 | Gate | Capability | Status | Notes / Blockers |
 | :--- | :--- | :--- | :--- |
 | **Gate 23** | Domain schemas, per-variant stock, currency policy (`USD`), dry-run migration | **IMPLEMENTED & TESTED** | Live index/collection write gated behind `FOUNDER_APPROVED_MIGRATION=true`. |
-| **Gate 24** | Bulk CSV/JSON/Asset-Manifest preview, SSRF guard, chunked commit & rollback | **IMPLEMENTED & TESTED** | Verified on 115-row mixed synthetic batch + mobile Admin E2E. |
+| **Gate 24** | Bulk CSV/JSON/Asset-Manifest preview, SSRF guard, chunked commit & rollback | **IMPLEMENTED & TESTED** | CSV/JSON works (115-row batch + mobile Admin E2E); direct binary `.xlsx` upload is not yet supported (export `.xlsx` to UTF-8 `.csv`). |
 | **Gate 25** | Native/fallback Product Share, deep-linked variants, zoom gallery & bot SEO | **IMPLEMENTED & TESTED** | Fixed fresh-browser deep-link MongoDB hydration for custom products. |
 | **Gate 26** | Variant-specific out-of-stock waitlist, AES-256-GCM PII encryption & consent | **IMPLEMENTED & TESTED** | Separate restock vs optional marketing opt-ins + 1-click withdrawal. |
 | **Gate 27** | Durable notification outbox, lease locking, backoff & manual copy fallback | **IMPLEMENTED & TESTED** | Live Meta WhatsApp Cloud API **BLOCKED/DISABLED** pending official credentials & budget approval. |

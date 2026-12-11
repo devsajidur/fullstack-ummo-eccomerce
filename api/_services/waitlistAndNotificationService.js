@@ -149,12 +149,15 @@ export function validateInternationalPhone(rawPhone = "") {
 }
 
 export function isWhatsAppCloudApiLiveEnabled(env = process.env, aiSettings = null) {
+  if (String(env?.VERCEL_ENV || "").trim().toLowerCase() === "preview") {
+    return false;
+  }
   if (aiSettings && aiSettings.whatsappEnabled === false) return false;
   return (
-    String(env.WHATSAPP_CLOUD_API_ENABLED || "").toLowerCase() === "true" &&
-    Boolean(String(env.WHATSAPP_ACCESS_TOKEN || "").trim()) &&
-    Boolean(String(env.WHATSAPP_PHONE_NUMBER_ID || "").trim()) &&
-    String(env.WHATSAPP_BUDGET_APPROVED || "").toLowerCase() === "true"
+    String(env?.WHATSAPP_CLOUD_API_ENABLED || "").toLowerCase() === "true" &&
+    Boolean(String(env?.WHATSAPP_ACCESS_TOKEN || "").trim()) &&
+    Boolean(String(env?.WHATSAPP_PHONE_NUMBER_ID || "").trim()) &&
+    String(env?.WHATSAPP_BUDGET_APPROVED || "").toLowerCase() === "true"
   );
 }
 

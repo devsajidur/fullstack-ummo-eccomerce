@@ -3,6 +3,9 @@
 ## 1. Architecture & Security Controls
 - **Backend Engine**: `api/_services/bulkImportService.js` + `api/_routes/v3CatalogWaitlistAndNotificationRoutes.js`
 - **Mobile-Ready Admin UI**: `src/components/admin/AdminBulkImportTab.jsx` (Owner-Admin protected; hidden and `403`-blocked for Demo Admin, Customers, and Guests).
+- **Supported & Unsupported Formats Disclosure**:
+  - **Supported Now**: RFC-4180 UTF-8 **CSV (`.csv`)**, **JSON (`rows` array)**, and **JSON `assetManifest`** bulk import and CSV export work end-to-end.
+  - **Not Yet Supported**: Direct binary **Excel (`.xlsx` / `.xls`)** upload is **not yet supported** (intentionally omitted to avoid ZIP-bomb, ReDoS, and prototype-pollution vulnerabilities in third-party binary spreadsheet parsers and serverless bundle bloat; operators export Excel workbooks as UTF-8 `.csv` using the downloadable V3 template).
 - **Capabilities Delivered**:
   1. **Versioned Downloadable Template** (`GET /api/v1/admin/bulk-import/template`, `UMMO_BULK_CATALOG_V3.0`) with 41 documented columns (EN/BN titles & descriptions, parent SKU, variant SKU, barcode, size, color, hex, material, base/compare-at price, stock, thresholds, dimensions/weight, multi-image URLs, SKU-mapped filenames, video URL, alt text, SEO metadata, warranty/return flags) and flexible header synonym mapping.
   2. **SSRF, MIME & Magic-Byte Media Validation**: `validateSafeRemoteMediaUrl()` and `validateAssetManifestEntry()` enforce `https:` only, block private/loopback/cloud-metadata IPs (`localhost`, `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.169.254`), reject `.svg`/script extensions, enforce 5MB asset limit, and verify JPEG/PNG/GIF/WEBP magic bytes when supplied.

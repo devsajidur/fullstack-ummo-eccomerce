@@ -4,7 +4,32 @@ import { createInitialV3State, V3_COLLECTIONS } from "./_services/v3DomainModel.
 
 loadServerEnv();
 
-export const DB_NAME = process.env.MONGODB_DB_NAME || "ummo_ecommerce";
+export const PRODUCTION_DB_NAME = "ummo_ecommerce";
+
+export function isVercelPreviewDeployment(env = process.env) {
+  return String(env?.VERCEL_ENV || "").trim().toLowerCase() === "preview";
+}
+
+export function getEffectiveDbName(env = process.env) {
+  if (isVercelPreviewDeployment(env)) {
+    const previewDb = String(env?.MONGODB_PREVIEW_DB_NAME || "").trim();
+    if (previewDb) return previewDb;
+  }
+  return String(env?.MONGODB_DB_NAME || PRODUCTION_DB_NAME).trim() || PRODUCTION_DB_NAME;
+}
+
+export const DB_NAME = getEffectiveDbName();
+
+export function isPreviewProdDbWriteBlocked(env = process.env) {
+  if (!isVercelPreviewDeployment(env)) return false;
+  if (String(env?.ALLOW_PREVIEW_PROD_DB_WRITES || "").trim().toLowerCase() === "true") {
+    return false;
+  }
+  const hasIsolatedPreviewUri = Boolean(String(env?.MONGODB_PREVIEW_URI || "").trim());
+  const effectiveDb = getEffectiveDbName(env);
+  const hasIsolatedPreviewDbName = effectiveDb !== PRODUCTION_DB_NAME;
+  return !hasIsolatedPreviewUri && !hasIsolatedPreviewDbName;
+}
 
 export function getCloudinaryCloudName() {
   return String(process.env.CLOUDINARY_CLOUD_NAME || "wxjt7d8q").trim();
@@ -177,12 +202,16 @@ export function isMongoConfigured() {
   return getMongoUris().length > 0;
 }
 
-export function getMongoUris() {
+export function getMongoUris(env = process.env) {
+  if (isVercelPreviewDeployment(env)) {
+    const previewUri = normalizeMongoUri(env?.MONGODB_PREVIEW_URI);
+    if (previewUri) return [previewUri];
+  }
   const uris = [
-    process.env.MONGODB_URI,
-    process.env.MONGODB_URI_FALLBACK,
-    process.env.MONGO_URI,
-    process.env.MONGODB_URL,
+    env?.MONGODB_URI,
+    env?.MONGODB_URI_FALLBACK,
+    env?.MONGO_URI,
+    env?.MONGODB_URL,
   ]
     .map(normalizeMongoUri)
     .filter(Boolean);
@@ -537,7 +566,7 @@ export async function getMongoDb(options = {}) {
           w: "majority",
         });
         await client.connect();
-        const db = client.db(DB_NAME);
+        const db = client.db(getEffectiveDbName());
         await db.command({ ping: 1 });
         cachedMongoClient = client;
         cachedDb = db;
@@ -594,6 +623,15 @@ export async function requireDurableMongoDb() {
  * Evicts the local state cache if a write fails so stale mutations never linger.
  */
 export async function commitDurableMongoWrite(writeFn, meta = {}) {
+  if (isPreviewProdDbWriteBlocked(process.env)) {
+    const previewErr = new Error(
+      "Vercel Preview Isolation Hold: Write operations against production MongoDB ('ummo_ecommerce') are blocked on Preview deployments. Configure an isolated MONGODB_PREVIEW_DB_NAME or MONGODB_PREVIEW_URI."
+    );
+    previewErr.statusCode = 403;
+    previewErr.exposeMessage = true;
+    previewErr.code = "PREVIEW_PROD_DB_PROTECTED";
+    throw previewErr;
+  }
   const db = await requireDurableMongoDb();
   try {
     const out = await writeFn(db);

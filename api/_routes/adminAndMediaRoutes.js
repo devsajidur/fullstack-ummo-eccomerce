@@ -4,6 +4,7 @@ import {
   getCloudinaryCloudName,
   getCloudinarySecret,
   getFullState,
+  isPreviewProdDbWriteBlocked,
 } from "../db.js";
 import {
   ADMIN_TOKEN_TTL_MS,
@@ -217,6 +218,14 @@ export async function handleAdminAndMediaRoutes({
   if (path === "/admin/password") {
     if (method !== "POST") {
       sendJson(req, res, 405, { error: "Method not allowed" });
+      return true;
+    }
+    if (isPreviewProdDbWriteBlocked()) {
+      sendJson(req, res, 403, {
+        error:
+          "Vercel Preview Isolation Hold: Owner password rotation against production MongoDB is disabled on Preview deployments.",
+        code: "PREVIEW_PROD_DB_PROTECTED",
+      });
       return true;
     }
     if (!isAuthSecretConfigured()) {
