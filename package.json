@@ -9,6 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node --test tests/security-and-mongodb.test.mjs",
+    "test:v3": "node --test tests/v3-enterprise-intelligence.test.mjs",
+    "migration:dry-run": "node scripts/v3-migration-dry-run.mjs",
     "admin:recover": "node scripts/owner-admin-recovery.mjs",
     "test:demo": "node --experimental-test-module-mocks --test tests/demo-readonly.test.mjs"
   },

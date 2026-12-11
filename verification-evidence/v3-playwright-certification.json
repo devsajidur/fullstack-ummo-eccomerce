@@ -1,0 +1,62 @@
+{
+  "executedAt": "2026-12-11T16:23:03.772Z",
+  "browserExecutable": "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+  "isolatedMockDb": true,
+  "zeroProductionMutations": true,
+  "responsiveViewports": [
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "noOverflow": true
+    },
+    {
+      "width": 360,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "noOverflow": true
+    },
+    {
+      "width": 412,
+      "scrollWidth": 412,
+      "innerWidth": 412,
+      "noOverflow": true
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "noOverflow": true
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "noOverflow": true
+    }
+  ],
+  "assertionsPassed": 21,
+  "assertionsFailed": 0,
+  "failures": [],
+  "screenshots": [
+    "verification-evidence/screenshots/v3-product-waitlist-en-1440.png",
+    "verification-evidence/screenshots/v3-product-share-sheet-1440.png",
+    "verification-evidence/screenshots/v3-mobile-waitlist-confirmed-390.png",
+    "verification-evidence/screenshots/v3-mobile-ai-assistant-390.png",
+    "verification-evidence/screenshots/v3-mobile-admin-bulk-import-390.png",
+    "verification-evidence/screenshots/v3-mobile-admin-ai-center-390.png",
+    "verification-evidence/screenshots/v3-mobile-admin-analytics-crm-390.png"
+  ]
+}

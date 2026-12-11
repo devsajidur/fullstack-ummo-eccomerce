@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import Image from "../common/Image";
 import { getProductDiscountState } from "../../../utils/discountTimer";
+import { useLocalization } from "../../../i18n/LocalizationContext";
 
 const Logo = "/images/logo.png";
 
@@ -40,6 +41,7 @@ export default function MobileNavDrawer({
   onSignOut,
   navigate,
 }) {
+  const { lang, toggleLang } = useLocalization();
   return (
     <div
       className="fixed inset-0 z-50 lg:hidden"
@@ -64,6 +66,15 @@ export default function MobileNavDrawer({
             />
           </Link>
           <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={toggleLang}
+              aria-label="Toggle language between English and Bangla"
+              data-testid="mobile-locale-toggle"
+              className="text-[11px] font-bold px-2.5 py-1 rounded-full border border-gray-300 text-gray-800 cursor-pointer"
+            >
+              {lang === "bn" ? "EN" : "বাংলা"}
+            </button>
             <button
               type="button"
               aria-label="Close navigation menu"

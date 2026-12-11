@@ -1,6 +1,7 @@
 import { INITIAL_CATALOG_SEED } from "../../src/services/catalogSeed.js";
 import { CLOUDINARY_CLOUD_NAME } from "../db.js";
 import { asSafeId } from "../security.js";
+import { resolveAuthoritativeVariantInventory } from "./v3DomainModel.js";
 
 export const DEFAULT_SITE_URL = "https://fullstack-ummo-eccomerce.vercel.app";
 
@@ -134,7 +135,8 @@ export function buildDynamicSitemapXml(state, baseUrl = DEFAULT_SITE_URL) {
 export function buildProductBotSeoHtml(
   rawProductId,
   state,
-  baseUrl = DEFAULT_SITE_URL
+  baseUrl = DEFAULT_SITE_URL,
+  variantQuery = {}
 ) {
   const cleanBase = String(baseUrl || DEFAULT_SITE_URL).replace(/\/+$/, "");
   const safeId = asSafeId(rawProductId, 64);
@@ -149,7 +151,19 @@ export function buildProductBotSeoHtml(
     };
   }
 
-  const regularPrice = Math.max(0, Number(product.price || 0));
+  const safeSize = asSafeId(variantQuery?.size || "", 32);
+  const safeColor = asSafeId(variantQuery?.color || "", 32);
+  const variantInv = resolveAuthoritativeVariantInventory(
+    product,
+    safeSize,
+    safeColor,
+    product.stock ?? 20
+  );
+
+  const regularPrice = Math.max(
+    0,
+    Number(variantInv.priceOverride ?? product.price ?? 0)
+  );
   const discPct = Math.min(
     90,
     Math.max(0, Number(product.discountPercentage || 0))
@@ -158,17 +172,26 @@ export function buildProductBotSeoHtml(
     discPct > 0
       ? Number((regularPrice * (1 - discPct / 100)).toFixed(2))
       : Number(regularPrice.toFixed(2));
-  const inStock = Number(product.stock ?? 20) > 0;
-  const canonicalUrl = `${cleanBase}/shop/${product.id}`;
+  const inStock = variantInv.stock > 0;
+  const canonicalUrl = `${cleanBase}/shop/${encodeURIComponent(String(product.id))}`;
+  const shareQuery = new URLSearchParams();
+  if (safeSize) shareQuery.set("size", safeSize);
+  if (safeColor) shareQuery.set("color", safeColor);
+  const ogUrl = shareQuery.toString()
+    ? `${canonicalUrl}?${shareQuery.toString()}`
+    : canonicalUrl;
+
   const imageUrl =
     product.thumbnail ||
     (Array.isArray(product.images) && product.images[0]) ||
     `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,w_800,c_limit/ummo_products/product_1`;
 
-  const title = `${product.title} — ${product.brand || "UOMO"} | UOMO`;
+  const variantSuffix = [safeColor, safeSize].filter(Boolean).join(" / ");
+  const title = `${product.title}${variantSuffix ? ` (${variantSuffix})` : ""} — ${product.brand || "UOMO"} | UOMO`;
   const description = (
+    product.seo?.description ||
     product.description ||
-    `Buy ${product.title} at $${effectivePrice.toFixed(2)} from UOMO with fast delivery and authentic quality guarantee.`
+    `Buy ${product.title} at $${effectivePrice.toFixed(2)} USD from UOMO with fast 2-4 day delivery and 30-day easy returns.`
   ).slice(0, 260);
 
   const schemaJson = JSON.stringify({
@@ -176,21 +199,44 @@ export function buildProductBotSeoHtml(
     "@type": "Product",
     name: product.title,
     description,
-    image: [imageUrl],
-    sku: String(product.sku || `UMMO-${product.id}`),
+    image: Array.isArray(product.images) && product.images.length > 0 ? product.images : [imageUrl],
+    sku: String(variantInv.sku || product.sku || `UMMO-${product.id}`),
     brand: {
       "@type": "Brand",
       name: String(product.brand || "UOMO"),
     },
     offers: {
       "@type": "Offer",
-      url: canonicalUrl,
+      url: ogUrl,
       priceCurrency: "USD",
       price: effectivePrice.toFixed(2),
       availability: inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: {
+          "@type": "MonetaryAmount",
+          value: effectivePrice >= 150 ? "0.00" : "8.00",
+          currency: "USD",
+        },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          transitTime: {
+            "@type": "QuantitativeValue",
+            minValue: 2,
+            maxValue: 4,
+            unitCode: "DAY",
+          },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 30,
+        returnMethod: "https://schema.org/ReturnByMail",
+      },
     },
   });
 
@@ -206,7 +252,7 @@ export function buildProductBotSeoHtml(
     <meta property="og:type" content="product" />
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
-    <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
+    <meta property="og:url" content="${escapeHtml(ogUrl)}" />
     <meta property="og:image" content="${escapeHtml(imageUrl)}" />
     <meta property="product:price:amount" content="${effectivePrice.toFixed(2)}" />
     <meta property="product:price:currency" content="USD" />

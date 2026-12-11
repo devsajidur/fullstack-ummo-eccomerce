@@ -480,3 +480,88 @@ export function resolveProductVariants(product) {
     showSizeGuide: defaults.showSizeGuide || hasApparelSizes,
   };
 }
+
+/**
+ * Resolves live per-variant stock and price override on the client,
+ * matching `resolveAuthoritativeVariantInventory` on the server.
+ */
+export function resolveSelectedVariantState(
+  product,
+  selectedSize = "",
+  selectedColor = ""
+) {
+  const parentStock = Math.max(0, Number(product?.stock ?? 20));
+  if (!product || typeof product !== "object") {
+    return {
+      variantKey: "size:std|color:std",
+      hasVariantMatrix: false,
+      stock: parentStock,
+      priceOverride: null,
+      sku: "",
+    };
+  }
+  const s = String(selectedSize || "").trim().toLowerCase() || "std";
+  const c = String(selectedColor || "").trim().toLowerCase() || "std";
+  const key = `size:${s}|color:${c}`;
+
+  if (Array.isArray(product.variants) && product.variants.length > 0) {
+    const match =
+      product.variants.find((v) => {
+        const vs = String(v?.size || "").trim().toLowerCase() || "std";
+        const vc = String(v?.color || "").trim().toLowerCase() || "std";
+        return `size:${vs}|color:${vc}` === key;
+      }) ||
+      (selectedSize && !selectedColor
+        ? product.variants.find(
+            (v) => String(v?.size || "").trim().toLowerCase() === s
+          )
+        : null) ||
+      (!selectedSize && selectedColor
+        ? product.variants.find(
+            (v) => String(v?.color || "").trim().toLowerCase() === c
+          )
+        : null);
+
+    if (match) {
+      return {
+        variantKey: key,
+        variantId: match.variantId || `${product.id}::${s}::${c}`,
+        hasVariantMatrix: true,
+        stock:
+          match.status === "ARCHIVED"
+            ? 0
+            : Math.max(0, Number(match.stock ?? 0)),
+        priceOverride:
+          match.price !== undefined && Number(match.price) > 0
+            ? Number(match.price)
+            : null,
+        sku: match.sku || product.sku || `UMMO-${product.id}`,
+        images: Array.isArray(match.images) ? match.images : [],
+      };
+    }
+  }
+
+  if (product.variantStockMap && typeof product.variantStockMap === "object") {
+    if (product.variantStockMap[key] !== undefined) {
+      return {
+        variantKey: key,
+        variantId: `${product.id}::${s}::${c}`,
+        hasVariantMatrix: true,
+        stock: Math.max(0, Number(product.variantStockMap[key])),
+        priceOverride: null,
+        sku: product.sku || `UMMO-${product.id}`,
+        images: [],
+      };
+    }
+  }
+
+  return {
+    variantKey: key,
+    variantId: `${product.id}::${s}::${c}`,
+    hasVariantMatrix: false,
+    stock: parentStock,
+    priceOverride: null,
+    sku: product.sku || `UMMO-${product.id}`,
+    images: [],
+  };
+}

@@ -4,6 +4,8 @@ import Header from "./Header";
 import Footer from "../Footer";
 import ScrollToTop from "./scrolltotop/ScrollToTop";
 import MobileBottomNav from "./MobileBottomNav";
+import AiShoppingAssistantWidget from "../ai/AiShoppingAssistantWidget";
+import ProductCompareDrawer from "../shop/ProductCompareDrawer";
 
 const Rootlayout = () => {
   const location = useLocation();
@@ -19,6 +21,8 @@ const Rootlayout = () => {
       {!isAdminRoute && <Header />}
       <Outlet />
       {!isAdminRoute && <Footer />}
+      {!isAdminRoute && <ProductCompareDrawer />}
+      {!isAdminRoute && <AiShoppingAssistantWidget />}
       {!isAdminRoute && <MobileBottomNav />}
     </main>
   );

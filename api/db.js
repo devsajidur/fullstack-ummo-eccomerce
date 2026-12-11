@@ -1,5 +1,6 @@
 import { MongoClient } from "mongodb";
 import { loadServerEnv } from "./_services/envLoader.js";
+import { createInitialV3State, V3_COLLECTIONS } from "./_services/v3DomainModel.js";
 
 loadServerEnv();
 
@@ -470,6 +471,7 @@ export function createInitialMemoryState() {
     reviews: {},
     messages: [],
     subscribers: [],
+    v3: createInitialV3State(),
     hydrated: false,
   };
 }
@@ -694,6 +696,17 @@ export async function getFullState(options = {}) {
       reviewsList,
       messagesList,
       subscribersList,
+      bulkJobsList,
+      waitlistList,
+      consentsList,
+      outboxList,
+      deliveriesList,
+      knowledgeDocsList,
+      aiConvsList,
+      ticketsList,
+      eventsList,
+      auditsList,
+      invMovementsList,
     ] = await Promise.all([
       db.collection("store_config").findOne({ _id: "global" }),
       db.collection("orders").find({}).sort({ date: -1 }).limit(200).toArray(),
@@ -718,6 +731,17 @@ export async function getFullState(options = {}) {
         .sort({ createdAt: -1 })
         .limit(200)
         .toArray(),
+      db.collection(V3_COLLECTIONS.BULK_IMPORT_JOBS).find({}).sort({ createdAt: -1 }).limit(100).toArray().catch(() => []),
+      db.collection(V3_COLLECTIONS.WAITLIST_REQUESTS).find({}).sort({ createdAt: -1 }).limit(300).toArray().catch(() => []),
+      db.collection(V3_COLLECTIONS.CONSENT_RECORDS).find({}).sort({ grantedAt: -1 }).limit(300).toArray().catch(() => []),
+      db.collection(V3_COLLECTIONS.NOTIFICATION_OUTBOX).find({}).sort({ createdAt: -1 }).limit(300).toArray().catch(() => []),
+      db.collection(V3_COLLECTIONS.NOTIFICATION_DELIVERIES).find({}).sort({ deliveredAt: -1 }).limit(300).toArray().catch(() => []),
+      db.collection(V3_COLLECTIONS.KNOWLEDGE_DOCUMENTS).find({}).sort({ updatedAt: -1 }).limit(200).toArray().catch(() => []),
+      db.collection(V3_COLLECTIONS.AI_CONVERSATIONS).find({}).sort({ updatedAt: -1 }).limit(200).toArray().catch(() => []),
+      db.collection(V3_COLLECTIONS.SUPPORT_TICKETS).find({}).sort({ updatedAt: -1 }).limit(200).toArray().catch(() => []),
+      db.collection(V3_COLLECTIONS.COMMERCE_EVENTS).find({}).sort({ occurredAt: -1 }).limit(400).toArray().catch(() => []),
+      db.collection(V3_COLLECTIONS.AUDIT_LOGS).find({}).sort({ occurredAt: -1 }).limit(300).toArray().catch(() => []),
+      db.collection(V3_COLLECTIONS.INVENTORY_MOVEMENTS).find({}).sort({ occurredAt: -1 }).limit(300).toArray().catch(() => []),
     ]);
 
     if (cfgDoc) {
@@ -745,6 +769,21 @@ export async function getFullState(options = {}) {
     inMemoryState.users = usersList;
     inMemoryState.messages = messagesList;
     inMemoryState.subscribers = subscribersList;
+    inMemoryState.v3 = {
+      ...createInitialV3State(),
+      ...(cfgDoc?.v3AiSettings ? { aiSettings: { ...createInitialV3State().aiSettings, ...cfgDoc.v3AiSettings } } : {}),
+      bulkImportJobs: bulkJobsList,
+      waitlistRequests: waitlistList,
+      consentRecords: consentsList,
+      notificationOutbox: outboxList,
+      notificationDeliveries: deliveriesList,
+      knowledgeDocuments: knowledgeDocsList,
+      aiConversations: aiConvsList,
+      supportTickets: ticketsList,
+      commerceEvents: eventsList,
+      auditLogs: auditsList,
+      inventoryMovements: invMovementsList,
+    };
 
     const nextAddresses = {};
     addressesList.forEach((doc) => {

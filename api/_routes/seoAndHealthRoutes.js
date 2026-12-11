@@ -52,7 +52,10 @@ export async function handleSeoAndHealthRoutes({
     }
     const { state } = await getFullState();
     const productId = urlObj.searchParams.get("id") || "";
-    const rendered = buildProductBotSeoHtml(productId, state);
+    const rendered = buildProductBotSeoHtml(productId, state, undefined, {
+      size: urlObj.searchParams.get("size") || "",
+      color: urlObj.searchParams.get("color") || "",
+    });
     res.statusCode = rendered.statusCode;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=180, s-maxage=180");

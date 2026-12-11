@@ -1,0 +1,38 @@
+# UMMO V3 — DATA MODEL, CURRENCY POLICY & NON-DESTRUCTIVE MIGRATION (GATE 23)
+
+## 1. Domain Collections & Schema Contracts (`api/_services/v3DomainModel.js`)
+Schema Version: `V3_SCHEMA_VERSION = 3`
+
+| Collection | Primary Key / Unique Keys | Authoritative Role |
+| :--- | :--- | :--- |
+| `store_config` | `_id: "global" \| "security_guard"` | Backward-compatible storefront catalog overrides, campaigns, coupons, banners, featured collection, and scrypt owner credentials. |
+| `orders` / `payments` / `users` | `orderId`, `paymentId`, `uid` | Authoritative financial orders, payment ledger, and customer profiles (historic snapshots preserved untouched). |
+| `products` / `product_variants` | `productId`, `sku`, `(productId, variantKey)` | Normalized product & per-variant purchasable inventory schema (`size:<s\|std>\|color:<c\|std>`). |
+| `inventory_movements` | `movementId`, `idempotencyKey` | Auditable variant stock delta log. |
+| `bulk_import_jobs` | `importJobId` | Staged bulk import previews, row errors, checkpoints, and `beforeSnapshots` for compensating undo/rollback. |
+| `waitlist_requests` | `waitlistId`, `idempotencyKey` | Variant-specific restock requests with AES-256-GCM encrypted contact fields (`v3gcm:...`) and 90-day retention (`expiresAt`). |
+| `consent_records` | `consentId`, `(subjectHash, purpose)` | Immutable opt-in/withdrawal audit trail separating `RESTOCK_ALERT` from optional `MARKETING`. |
+| `notification_outbox` / `notification_deliveries` | `jobId`, `idempotencyKey`, `deliveryId` | Durable transactional notification jobs with lease locking (`lockedBy`, `lockedUntil`), exponential retry, and delivery audit logs. |
+| `knowledge_documents` | `docId` | Versioned RAG knowledge records (`PUBLIC`, `CUSTOMER_AUTH`, `ADMIN_ONLY`) with SHA-256 checksums. |
+| `ai_conversations` | `conversationId` | Grounded AI assistant transcripts, tool-call citations, and token estimates. |
+| `support_tickets` | `ticketId` | Unified customer care & RMA workflow records with SLA timestamps and message threads. |
+| `commerce_events` / `audit_logs` | `eventId`, `auditId` | Idempotent domain events (`PRODUCT_CREATED`, `VARIANT_STOCK_CHANGED`, `PRICE_CHANGED`, `POLICY_PUBLISHED`) and admin audit trail. |
+
+## 2. Explicit Currency Policy (Gate 23.8)
+- **Authoritative Store Currency**: `USD` (`$`), enforced in `CURRENCY_POLICY` (`api/_services/v3DomainModel.js`), `api/orderService.js`, `api/_services/bulkImportService.js`, and `src/i18n/LocalizationContext.jsx`.
+- **No Silent Conversion**: Even when the customer toggles the storefront UI language to `বাংলা (bn)`, financial amounts remain strictly formatted in `$ USD` (`allowSilentConversion: false`). Any future BDT migration requires explicit founder approval and payment gateway settlement review.
+
+## 3. Forward-Only Dry-Run Migration & Backup/Restore Evidence (`scripts/v3-migration-dry-run.mjs`)
+- Command: `npm run migration:dry-run`
+- Live Read-Only Atlas Projection Result (`ummo_ecommerce`, MongoDB `8.0.40` Enterprise):
+  - `orders`: 10 untouched, `payments`: 4 untouched, `users`: 7 untouched
+  - `totalCanonicalProducts`: `194` (`193` active, `1` soft-archived in `deletedIds`)
+  - `totalPurchasableVariants`: `868` (`uniqueSkusVerified: true`)
+  - Isolated Backup & Restore Drill: `10` products + financial order snapshot dumped, simulated loss (`0` docs), restored (`10` docs, `$120.00 USD` order total intact -> `passed: true`).
+
+## 4. Verification Classification
+- **IMPLEMENTED**: `api/_services/v3DomainModel.js`, `api/_services/inMemoryMongoMock.js`, `scripts/v3-migration-dry-run.mjs`, per-variant stock enforcement in `api/orderService.js`.
+- **TESTED**: `Gate 23` test in `tests/v3-enterprise-intelligence.test.mjs` + live read-only dry-run execution.
+- **PROVIDER-VERIFIED**: Read-only Atlas `8.0.40` schema/index inspection.
+- **SIMULATED**: Destructive loss & snapshot restore drill executed in isolated memory (`createInMemoryMongoMock`).
+- **BLOCKED / NOT DONE**: Live index creation / collection write migration on production `ummo_ecommerce` intentionally gated behind `FOUNDER_APPROVED_MIGRATION=true` to preserve production hold.

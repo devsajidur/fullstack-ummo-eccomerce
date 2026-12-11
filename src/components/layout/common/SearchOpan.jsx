@@ -4,6 +4,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { productDetail } from "../../../slices/ProductDetailsSlice";
 import { setShopOptions } from "../../../slices/productSlice";
 import { useNavigate } from "react-router";
+import { searchCatalogWithTypoAndSynonyms } from "../../../utils/smartSearchAndCompare";
+import { emitFirstPartyAnalyticsSignal } from "../../../services/api";
 
 const QUICK_CATEGORIES = [
   { label: "Women's Dresses", value: "womens-dresses" },
@@ -22,30 +24,29 @@ const SearchOpan = ({ setSearchOpen }) => {
   const navigate = useNavigate();
 
   const matchedProducts = useMemo(() => {
-    const q = Input.toLowerCase().trim();
-    return (Alldata || []).filter((item) => {
-      const catMatch = !selectedCat || item.category === selectedCat;
-      if (!catMatch) return false;
-      if (!q) return Boolean(selectedCat);
-      return (
-        item.title?.toLowerCase().includes(q) ||
-        item.category?.toLowerCase().includes(q) ||
-        item.brand?.toLowerCase().includes(q) ||
-        item.description?.toLowerCase().includes(q) ||
-        String(item.sku || "").toLowerCase().includes(q)
-      );
-    }).slice(0, 8);
+    const q = Input.trim();
+    if (!q && !selectedCat) return [];
+    return searchCatalogWithTypoAndSynonyms(Alldata || [], q, selectedCat).slice(
+      0,
+      8
+    );
   }, [Alldata, Input, selectedCat]);
 
   function handleSelectProduct(product) {
     dispatch(productDetail(product));
     setSearchOpen(false);
-    navigate(`/shopsingle?id=${product.id}`);
+    navigate(`/shop/${product.id}`);
   }
 
   function handleSearchSubmit(e) {
     e.preventDefault();
     const q = Input.trim();
+    if (q && matchedProducts.length === 0) {
+      emitFirstPartyAnalyticsSignal({
+        signalType: "SEARCH_ZERO_RESULT",
+        query: q,
+      });
+    }
     dispatch(
       setShopOptions({
         searchQuery: q,

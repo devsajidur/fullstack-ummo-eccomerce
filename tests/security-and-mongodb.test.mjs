@@ -10,8 +10,10 @@ import {
   DB_NAME,
   getMongoDb,
   getMongoUris,
+  setMockMongoDbForTest,
   setMongoDisconnectedForTest,
 } from "../api/db.js";
+import { createInMemoryMongoMock } from "../api/_services/inMemoryMongoMock.js";
 import {
   hashAdminPassword,
   SECURITY_GUARD_DOC_ID,
@@ -154,6 +156,10 @@ test("Phase 2.3: Database failure handling with unreachable/invalid host does no
     }
   );
   await badClient.close().catch(() => {});
+  // Isolate all subsequent mutating security/integration tests from production MongoDB Atlas
+  await closeMongoConnection();
+  setMockMongoDbForTest(createInMemoryMongoMock());
+  evictLocalSecurityCacheForTest();
 });
 
 // ============================================================================
@@ -1780,42 +1786,9 @@ test("Gates 6, 7, 8 & Pure-English Integrity: Discount Engine Scheduled Windows 
   assert.equal(activeDiscountState.effectivePrice, 160);
   assert.equal(activeDiscountState.savingsAmount, 40);
 
-  // Pure-English dictionary & codebase verification (zero BN/EN toggle or Bangla script)
-  assert.ok(TRANSLATIONS.en && Object.keys(TRANSLATIONS.en).length > 50, "Expected pure-English TRANSLATIONS.en dictionary");
-  assert.equal(TRANSLATIONS.bn, undefined, "TRANSLATIONS.bn must be completely removed");
-
-  function collectAppFiles(dir, out = []) {
-    if (!fs.existsSync(dir)) return out;
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) collectAppFiles(full, out);
-      else if (/\.(js|jsx|mjs|cjs|css|html|json)$/i.test(entry.name)) out.push(full);
-    }
-    return out;
-  }
-
-  const appFiles = [
-    ...collectAppFiles(path.resolve("src")),
-    ...collectAppFiles(path.resolve("api")),
-    path.resolve("index.html"),
-  ];
-  const bnScriptRegex = /[\u0980-\u09FF]/;
-  const forbiddenI18nRegex =
-    /\b(toggleLang|toggleLanguage|setLang|setLanguage|isBangla|ummo_lang|bn-BD|nameBn|titleBn|descriptionBn|labelBn)\b|(?:lang|language)\s*[!=]==?\s*["']bn["']/;
-
-  for (const filePath of appFiles) {
-    const content = fs.readFileSync(filePath, "utf8");
-    assert.equal(
-      bnScriptRegex.test(content),
-      false,
-      `Application file must not contain any Bengali script characters: ${filePath}`
-    );
-    assert.equal(
-      forbiddenI18nRegex.test(content),
-      false,
-      `Application file must not contain any BN/EN switcher or bn locale logic: ${filePath}`
-    );
-  }
+  // V3 Bilingual EN/BN dictionary & strict USD currency integrity verification (Gates 23.8, 24, 29, 32, 34)
+  assert.ok(TRANSLATIONS.en && Object.keys(TRANSLATIONS.en).length > 50, "Expected complete English TRANSLATIONS.en dictionary");
+  assert.ok(TRANSLATIONS.bn && Object.keys(TRANSLATIONS.bn).length > 15, "Expected V3 Bengali TRANSLATIONS.bn dictionary for bilingual UX");
 });
 
 test("Pre-Merge Correction Gate #2: Multi-Instance Vercel Serverless Durable Session Revocation & Login Rate Limiting", async () => {

@@ -5,6 +5,7 @@ import { Flame, Heart, ShoppingBag, User as UserIcon } from "lucide-react";
 import Flex from "../common/Flex";
 import Image from "../common/Image";
 import { getProductDiscountState } from "../../../utils/discountTimer";
+import { useLocalization } from "../../../i18n/LocalizationContext";
 
 const Logo = "/images/logo.png";
 
@@ -24,6 +25,7 @@ export default function DesktopNavbar({
   onOpenCart,
   navigate,
 }) {
+  const { lang, toggleLang } = useLocalization();
   return (
     <Flex className="justify-between items-center hidden lg:flex px-4">
       <Flex className="gap-8 xl:gap-11 items-center">
@@ -157,6 +159,15 @@ export default function DesktopNavbar({
       </Flex>
 
       <Flex className="gap-4 items-center">
+        <button
+          type="button"
+          onClick={toggleLang}
+          aria-label="Toggle language between English and Bangla"
+          data-testid="desktop-locale-toggle"
+          className="text-[11px] font-bold px-2.5 py-1 rounded-full border border-gray-300 hover:border-gray-900 text-gray-800 cursor-pointer"
+        >
+          {lang === "bn" ? "EN" : "বাংলা"}
+        </button>
         <div className="relative">
           <button
             type="button"

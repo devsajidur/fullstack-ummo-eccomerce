@@ -10,10 +10,12 @@ import MobileNavDrawer from "./header/MobileNavDrawer";
 import SlideOverCartDrawer from "./header/SlideOverCartDrawer";
 import { clearSessionUser, onUserChanged } from "../../services/authSession";
 import {
+  emitFirstPartyAnalyticsSignal,
   fetchCatalogProducts,
   getInitialCatalogSnapshot,
   initStoreConfigSync,
 } from "../../services/api";
+import { searchCatalogWithTypoAndSynonyms } from "../../utils/smartSearchAndCompare";
 import {
   CART_DRAWER_OPEN_EVENT,
   RemoveItem,
@@ -188,18 +190,13 @@ const Header = () => {
       setSearchData([]);
       return;
     }
-    const q = val.toLowerCase().trim();
-    const filterData = effectiveCatalog
-      .filter(
-        (item) =>
-          item.isVisible !== false &&
-          item.status !== "draft" &&
-          (item.title?.toLowerCase().includes(q) ||
-            item.category?.toLowerCase().includes(q) ||
-            item.department?.toLowerCase().includes(q) ||
-            item.brand?.toLowerCase().includes(q))
-      )
-      .slice(0, 8);
+    const visibleItems = effectiveCatalog.filter(
+      (item) => item.isVisible !== false && item.status !== "draft"
+    );
+    const filterData = searchCatalogWithTypoAndSynonyms(visibleItems, val).slice(
+      0,
+      8
+    );
     setSearchData(filterData);
   };
 
@@ -207,6 +204,16 @@ const Header = () => {
     e.preventDefault();
     const q = searchValue.trim();
     if (!q) return;
+    const visibleItems = effectiveCatalog.filter(
+      (item) => item.isVisible !== false && item.status !== "draft"
+    );
+    const hits = searchCatalogWithTypoAndSynonyms(visibleItems, q);
+    if (hits.length === 0) {
+      emitFirstPartyAnalyticsSignal({
+        signalType: "SEARCH_ZERO_RESULT",
+        query: q,
+      });
+    }
     setOpen(false);
     setSearchOpen(false);
     navigate(`/shop?q=${encodeURIComponent(q)}`);

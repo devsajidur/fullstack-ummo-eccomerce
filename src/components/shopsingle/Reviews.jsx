@@ -37,9 +37,16 @@ const Review = ({ review }) => (
   <div className="border-b border-gray-200 py-6 last:border-b-0">
     <div className="flex items-start justify-between gap-4">
       <div>
-        <h4 className="font-jost text-sm font-medium text-primary">
-          {review.reviewerName}
-        </h4>
+        <div className="flex items-center gap-2">
+          <h4 className="font-jost text-sm font-medium text-primary">
+            {review.reviewerName}
+          </h4>
+          {review.verifiedBuyer && (
+            <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+              Verified Buyer
+            </span>
+          )}
+        </div>
         {review.date && (
           <p className="text-[11px] text-gray">
             {new Date(review.date).toLocaleDateString()}
