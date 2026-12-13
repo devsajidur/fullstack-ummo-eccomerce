@@ -183,12 +183,97 @@ function startPreviewServer(port = 4181) {
   });
 }
 
+async function resetOnlySyntheticTestFixtures(rawPreviewDb, placedOrderId = null) {
+  // Non-destructively reset ONLY #777's Black/L=0 & Blue/M=6 variant stock and remove ONLY our test-tagged SKU/order/waitlist
+  const globalDoc = await rawPreviewDb.collection("store_config").findOne({ _id: "global" });
+  if (globalDoc) {
+    const nextCustomProducts = (globalDoc.customProducts || [])
+      .filter((p) => p.sku !== "UMMO-PREV-MULTI-888" && String(p.id) !== "PREV-BULK-901")
+      .map((p) => {
+        if (String(p.id) !== "777") return p;
+        return {
+          ...p,
+          stock: 6,
+          variants: [
+            {
+              variantId: "777::L::Black",
+              variantKey: "size:l|color:black",
+              sku: "UMMO-PREV-777-L-BLACK",
+              size: "L",
+              color: "Black",
+              colorHex: "#111827",
+              price: 140,
+              stock: 0,
+              status: "ACTIVE",
+            },
+            {
+              variantId: "777::M::Blue",
+              variantKey: "size:m|color:blue",
+              sku: "UMMO-PREV-777-M-BLUE",
+              size: "M",
+              color: "Blue",
+              colorHex: "#1E3A8A",
+              price: 140,
+              stock: 6,
+              status: "ACTIVE",
+            },
+          ],
+          variantStockMap: {
+            "size:l|color:black": 0,
+            "size:m|color:blue": 6,
+          },
+        };
+      });
+    const nextDepts = (globalDoc.customTaxonomy?.customDepartments || []).filter(
+      (d) => d.slug !== "preview-capsule"
+    );
+    await rawPreviewDb.collection("store_config").updateOne(
+      { _id: "global" },
+      {
+        $set: {
+          customProducts: nextCustomProducts,
+          ...(globalDoc.customTaxonomy
+            ? {
+                customTaxonomy: {
+                  ...globalDoc.customTaxonomy,
+                  customDepartments: nextDepts,
+                },
+              }
+            : {}),
+        },
+      }
+    );
+  }
+  await rawPreviewDb.collection("waitlist_requests").deleteMany({
+    contactMasked: "w***w@example.com",
+    productId: "777",
+  });
+  await rawPreviewDb.collection("notification_outbox").deleteMany({
+    recipientKey: { $regex: /777/ },
+    templateId: "RESTOCK_ALERT",
+  });
+  if (placedOrderId) {
+    await rawPreviewDb.collection("orders").deleteOne({ orderId: placedOrderId });
+    await rawPreviewDb.collection("payments").deleteMany({ orderId: placedOrderId });
+  }
+}
+
 async function runPreviewCrudE2ECertification() {
-  // 0. Provision clean synthetic `ummo_ecommerce_preview` & verify indexes/encryption/restore first
-  await provisionAndVerifyPreviewDatabase();
+  // 0. Non-destructively ensure synthetic `ummo_ecommerce_preview` indexes/baseline & snapshot backup
+  await provisionAndVerifyPreviewDatabase({ destructiveReset: false });
+
+  const remotePreviewUrl = String(process.env.REMOTE_PREVIEW_URL || "")
+    .trim()
+    .replace(/\/+$/, "");
+  const bypassSecret = String(
+    process.env.VERCEL_PROTECTION_BYPASS_SECRET || ""
+  ).trim();
 
   const bootstrapUri = normalizeMongoUri(
-    process.env.MONGODB_URI || process.env.MONGODB_URI_FALLBACK || ""
+    process.env.MONGODB_PREVIEW_URI ||
+      process.env.MONGODB_URI ||
+      process.env.MONGODB_URI_FALLBACK ||
+      ""
   );
   if (!bootstrapUri) {
     throw new Error("Missing local Atlas URI for preview database connection.");
@@ -203,28 +288,39 @@ async function runPreviewCrudE2ECertification() {
 
   const prodBefore = await snapshotProductionCounts(atlasClient);
   const rawPreviewDb = atlasClient.db(TARGET_PREVIEW_DB);
+  await resetOnlySyntheticTestFixtures(rawPreviewDb, null);
 
-  // Set a known ephemeral Preview-only admin password in `ummo_ecommerce_preview` ONLY
-  const previewAdminEmail = "preview.owner@ummo-preview.test";
-  const previewAdminPass = `Pr3vQa#${crypto.randomBytes(8).toString("hex")}9Z`;
-  await rawPreviewDb.collection("store_config").updateOne(
-    { _id: "security_guard" },
-    {
-      $set: {
-        syntheticPreviewOnly: true,
-        ownerAuth: {
-          uid: "admin-ummo-preview-synthetic",
-          email: previewAdminEmail,
-          passwordHash: hashAdminPassword(previewAdminPass),
-          passwordUpdatedAt: new Date().toISOString(),
-          sessionInvalidBeforeMs: Date.now() - 1000,
+  // Preserve any pre-existing preview security_guard so ordinary E2E runs never overwrite custom preview credentials permanently
+  const priorSecurityGuard = await rawPreviewDb
+    .collection("store_config")
+    .findOne({ _id: "security_guard" });
+
+  const previewAdminEmail =
+    process.env.PREVIEW_ADMIN_EMAIL || "preview.owner@ummo-preview.test";
+  const previewAdminPass =
+    process.env.PREVIEW_ADMIN_PASSWORD ||
+    `Pr3vQa#${crypto.randomBytes(8).toString("hex")}9Z`;
+
+  if (!process.env.PREVIEW_ADMIN_PASSWORD) {
+    await rawPreviewDb.collection("store_config").updateOne(
+      { _id: "security_guard" },
+      {
+        $set: {
+          syntheticPreviewOnly: true,
+          ownerAuth: {
+            uid: "admin-ummo-preview-synthetic",
+            email: previewAdminEmail,
+            passwordHash: hashAdminPassword(previewAdminPass),
+            passwordUpdatedAt: new Date().toISOString(),
+            sessionInvalidBeforeMs: Date.now() - 1000,
+          },
+          loginAttempts: {},
+          revokedJtis: {},
         },
-        loginAttempts: {},
-        revokedJtis: {},
       },
-    },
-    { upsert: true }
-  );
+      { upsert: true }
+    );
+  }
 
   // Save & strip ALL production credentials from `process.env` before running the Preview server!
   const keysToSave = [
@@ -289,9 +385,12 @@ async function runPreviewCrudE2ECertification() {
   invalidateStateCache();
 
   const port = 4181;
-  const baseUrl = `http://127.0.0.1:${port}`;
-  const server = await startPreviewServer(port);
+  const baseUrl = remotePreviewUrl || `http://127.0.0.1:${port}`;
+  const server = remotePreviewUrl ? null : await startPreviewServer(port);
   const execPath = findBrowserExecutable();
+  const extraBypassHeaders = bypassSecret
+    ? { "x-vercel-protection-bypass": bypassSecret }
+    : {};
 
   const summary = {
     executedAt: new Date().toISOString(),
@@ -320,9 +419,12 @@ async function runPreviewCrudE2ECertification() {
   };
 
   let browser;
+  let placedOrderIdForCleanup = null;
   try {
     // Pre-check Preview `/api/v1/health`
-    const healthRes = await fetch(`${baseUrl}/api/v1/health`).then((r) => r.json());
+    const healthRes = await fetch(`${baseUrl}/api/v1/health`, {
+      headers: extraBypassHeaders,
+    }).then((r) => r.json());
     check(
       healthRes.isPreviewDeployment === true &&
         healthRes.database.startsWith("ummo_ecommerce_preview") &&
@@ -334,16 +436,23 @@ async function runPreviewCrudE2ECertification() {
     );
 
     // 1. Admin RBAC negative API checks before browser login
-    const unauthSess = await fetch(`${baseUrl}/api/v1/admin/session`);
+    const unauthSess = await fetch(`${baseUrl}/api/v1/admin/session`, {
+      headers: extraBypassHeaders,
+    });
     const custSess = await fetch(`${baseUrl}/api/v1/admin/session`, {
-      headers: { "x-user-uid": "cust-synth-1", "x-user-email": "cust@preview.example" },
+      headers: {
+        ...extraBypassHeaders,
+        "x-user-uid": "cust-synth-1",
+        "x-user-email": "cust@preview.example",
+      },
     });
     const demoAttempt = await fetch(`${baseUrl}/api/v1/admin/demo-login`, {
       method: "POST",
+      headers: extraBypassHeaders,
     });
     const badLogin = await fetch(`${baseUrl}/api/v1/admin/login`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { ...extraBypassHeaders, "content-type": "application/json" },
       body: JSON.stringify({ email: previewAdminEmail, password: "WrongPassword!123" }),
     });
     check(
@@ -360,6 +469,7 @@ async function runPreviewCrudE2ECertification() {
     });
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
+      extraHTTPHeaders: extraBypassHeaders,
     });
 
     // Intercept outbound Cloudinary binary uploads in Preview QA so `<input type="file">` exercises
@@ -580,6 +690,7 @@ async function runPreviewCrudE2ECertification() {
     // FLOW 5, 7, 8 & 10: Separate Clean Customer Mobile Browser Context (390x844)
     const customerContext = await browser.newContext({
       viewport: { width: 390, height: 844 },
+      extraHTTPHeaders: extraBypassHeaders,
     });
     await customerContext.route("**/*", async (route) => {
       const reqUrl = route.request().url();
@@ -697,6 +808,7 @@ async function runPreviewCrudE2ECertification() {
     await custPage.waitForURL(/\/ordercomplete\?orderId=/, { timeout: 15000 });
     const completedUrl = new URL(custPage.url());
     const placedOrderId = completedUrl.searchParams.get("orderId");
+    placedOrderIdForCleanup = placedOrderId;
 
     // Verify order renders in Customer Profile Order History UI (`/profile?tab=orders`) too
     await custPage.goto(`${baseUrl}/profile?tab=orders`, { waitUntil: "networkidle" });
@@ -709,12 +821,14 @@ async function runPreviewCrudE2ECertification() {
       .findOne({ orderId: placedOrderId });
     const ownHistoryRes = await fetch(`${baseUrl}/api/v1/store-data`, {
       headers: {
+        ...extraBypassHeaders,
         "x-user-uid": "qa-customer-preview-1",
         "x-user-email": "preview.customer@example.com",
       },
     }).then((r) => r.json());
     const otherUserHistoryRes = await fetch(`${baseUrl}/api/v1/store-data`, {
       headers: {
+        ...extraBypassHeaders,
         "x-user-uid": "qa-customer-other-99",
         "x-user-email": "other.person@example.com",
       },
@@ -808,13 +922,22 @@ async function runPreviewCrudE2ECertification() {
     );
   } finally {
     if (browser) await browser.close().catch(() => {});
-    await new Promise((resolve) => server.close(resolve));
+    if (server) await new Promise((resolve) => server.close(resolve));
     setMockMongoDbForTest(null);
 
-    // Restore saved env before post-flight check and clean preview re-seeding
+    // Restore saved env before post-flight check and non-destructive test-fixture cleanup
     for (const k of keysToSave) {
       if (savedEnv[k] === undefined) delete process.env[k];
       else process.env[k] = savedEnv[k];
+    }
+
+    await resetOnlySyntheticTestFixtures(rawPreviewDb, placedOrderIdForCleanup);
+    if (!process.env.PREVIEW_ADMIN_PASSWORD && priorSecurityGuard) {
+      const copy = { ...priorSecurityGuard };
+      delete copy._id;
+      await rawPreviewDb
+        .collection("store_config")
+        .updateOne({ _id: "security_guard" }, { $set: copy }, { upsert: true });
     }
 
     // Verify ZERO mutations occurred on production `ummo_ecommerce`
@@ -826,8 +949,8 @@ async function runPreviewCrudE2ECertification() {
     );
     await atlasClient.close().catch(() => {});
 
-    // Leave `ummo_ecommerce_preview` cleanly seeded with synthetic baseline fixtures
-    await provisionAndVerifyPreviewDatabase();
+    // Run non-destructive verification & snapshot backup check
+    await provisionAndVerifyPreviewDatabase({ destructiveReset: false });
   }
 
   fs.writeFileSync(

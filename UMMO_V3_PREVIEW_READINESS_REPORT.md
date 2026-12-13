@@ -1,12 +1,12 @@
 # UMMO V3 — SECURE PREVIEW DATABASE & FINAL PRE-PRODUCTION QA REPORT
 
 ## 1. Executive Status & Final Recommendation
-- **FINAL RECOMMENDATION**: **`PREVIEW QA CERTIFIED — PRODUCTION HOLD (DO NOT PROMOTE TO PRODUCTION WITHOUT EXPLICIT FOUNDER AUTHORIZATION)`**
+- **FINAL RECOMMENDATION**: **`NO-GO FOR UNAUTHORIZED PRODUCTION DEPLOYMENT — PREVIEW QA & MOBILE PERFORMANCE CERTIFIED (HOLD PENDING EXPLICIT FOUNDER AUTHORIZATION)`**
 - **Repository**: `devsajidur/fullstack-ummo-eccomerce` (`https://github.com/devsajidur/fullstack-ummo-eccomerce.git`)
 - **Feature Branch**: `feature/ummo-enterprise-commerce-v3` (`https://github.com/devsajidur/fullstack-ummo-eccomerce/tree/feature/ummo-enterprise-commerce-v3`)
 - **Production `main` Baseline**: `03f61f5` (`03f61f504615bc9a880fd8f7ec6c5323e7b1a077`) — **100% UNTOUCHED** (neither merged nor pushed)
 - **Production Database (`ummo_ecommerce`)**: **100% UNTOUCHED** (`orders: 10, payments: 4, users: 7, store_config: 2, addresses: 0, reviews: 0, messages: 0, subscribers: 2` verified identical before and after all QA; `0` V3 collections or migrations applied to production)
-- **Isolated Preview Database (`ummo_ecommerce_preview`)**: **PROVISIONED & VERIFIED ON LIVE MONGODB ATLAS 8.0.40** with **100% synthetic data only**, all **16 V3 collections & 38 custom indexes** active, unique SKU `E11000` constraints verified, AES-256-GCM encryption verified, outbox deduplication verified, and isolated restore procedure verified.
+- **Isolated Preview Database (`ummo_ecommerce_preview`)**: **NON-DESTRUCTIVELY VERIFIED ON LIVE MONGODB ATLAS 8.0.40** (`mode: "NON_DESTRUCTIVE_VERIFY_DEFAULT"`, `existingPreviewRecordsPreserved: true`, explicit `--destructive-reset` + `CONFIRM_PREVIEW_DB_RESET="DESTROY_AND_RESEED_PREVIEW"` approval gate, 17-collection SHA-256 snapshot backup + isolated scratch-collection restore validation) with **100% synthetic data only**, all **16 V3 collections & 38 custom indexes** active, unique SKU `E11000` constraints verified, AES-256-GCM encryption verified, and outbox deduplication verified.
 
 ---
 
@@ -25,15 +25,16 @@ All 5 mandatory isolation controls are implemented in `api/db.js`, `api/security
 | Gate / Test Suite | Command | Result | Verified Evidence |
 | :--- | :--- | :--- | :--- |
 | **1. ESLint** | `npm run lint` | **PASS** | `0` errors, `0` warnings across entire codebase & new QA scripts |
-| **2. Production Build** | `npm run build` | **PASS** | `2,211` modules built in `1.62s`; `0` secrets in `dist/` |
-| **3. Live Atlas `ummo_ecommerce_preview` Provision & Index/Crypto/Restore Check** | `npm run preview:verify-db` | **PASS** | `16` V3 collections, `38` custom indexes, parent & variant `E11000` unique SKUs, `v3gcm:` AES-256-GCM BSON encryption, outbox `E11000` dedupe, isolated restore drill, `atlasAdmin` fail-closed rejection, `0` prod changes |
-| **4. V3 Enterprise & Fail-Closed Preview Negative Matrix** | `npm run test:v3` | **PASS (`7/7`)** | Gates 23–34 + `Gate 34.10` (11 unsafe preview configs/roles fail closed) + `Gate 34.11` (WhatsApp, paid LLM/Embeddings & live Stripe/SSLCommerz hard-locked) |
+| **2. Production Build** | `npm run build` | **PASS** | `2,158` modules built in `1.32s` (`4` single-wave modulepreload chunks); `0` secrets in `dist/` |
+| **3. Non-Destructive Live Atlas `ummo_ecommerce_preview` Verifier** | `npm run preview:verify-db` | **PASS** | `NON_DESTRUCTIVE_VERIFY_DEFAULT` (`existingPreviewRecordsPreserved: true`), `16` V3 collections, `38` custom indexes, `E11000` SKUs, `v3gcm:` AES-256-GCM BSON encryption, outbox `E11000` dedupe, SHA-256 snapshot + scratch-collection restore validation, `0` prod changes |
+| **4. V3 Enterprise & Fail-Closed Preview Negative Matrix** | `npm run test:v3` | **PASS (`8/8`)** | Gates 23–34 + `Gate 34.10` (11 unsafe preview configs/roles fail closed) + `Gate 34.11` (WhatsApp, paid LLM/Embeddings & live Stripe/SSLCommerz hard-locked) + `Gate 34.12` (non-destructive reset approval guard) |
 | **5. Baseline Security & Read-Only Atlas Ping** | `npm test` | **PASS (`26/26`)** | Salted scrypt auth, NoSQL/IDOR shields, file-upload MIME whitelist, zero-secret bundle/source scan |
 | **6. Demo Read-Only RBAC** | `npm run test:demo` | **PASS (`5/5`)** | Default disabled (`DEMO_ADMIN_ENABLED="false"`), `403 DEMO_READ_ONLY` on all mutations |
 | **7. MongoDB Atomic Order Transactions** | `node --test tests/mongo-order-write-fix.test.mjs` | **PASS (`4/4`)** | ACID partial-write rollback, `_id` strip, idempotency replay |
 | **8. Real-Browser Preview Full-CRUD & E2E (Live Atlas `ummo_ecommerce_preview`)** | `npm run test:preview-e2e` | **PASS (`18/18`)** | All 10 CRUD/E2E user journeys persisted in live `ummo_ecommerce_preview` with separate Preview env vars, `0` prod credentials exposed, `0` prod mutations, `0` paid/live calls (`verification-evidence/v3-preview-crud-e2e-summary.json`) |
 | **9. V3 Responsive & AI Eval Browser Matrix** | `node tests/playwright-v3-e2e-certification.mjs` | **PASS (`21/21`)** | `320px–1440px` zero overflow, EN/BN, `$ USD` preserved, Share Sheet, Compare, AI Eval Lab (`8/8`) |
-| **10. Lighthouse CLI v13.6.0 (Mobile & Desktop)** | `node tests/lighthouse-v3-preview-audit.mjs` | **PASS (`6/6`)** | `/` (Desktop Perf `97`, Mobile `73`, A11y `100`, BP `100`, SEO `100`); `/shop` (Desktop Perf `98`, Mobile `71`, A11y `100`, BP `100`, SEO `100`); `/shop/777` (Desktop Perf `81`, Mobile `76`, A11y `100`, BP `96`, SEO `100`) (`verification-evidence/lighthouse-v3-preview-summary.json`) |
+| **10. Lighthouse CLI v13.6.0 (Mobile & Desktop)** | `node tests/lighthouse-v3-preview-audit.mjs` | **PASS (`6/6`)** | **`/`**: Mobile Perf **`91`** (LCP **`2.5s`**, CLS **`0`**), Desktop **`100`** (LCP **`0.5s`**, CLS **`0.004`**); **`/shop`**: Mobile Perf **`92`** (LCP **`2.5s`**, CLS **`0`**), Desktop **`100`** (LCP **`0.6s`**, CLS **`0.015`**); **`/shop/777`**: Mobile Perf **`97`** (LCP **`2.3s`**, CLS **`0`**), Desktop **`100`** (LCP **`0.5s`**, CLS **`0`**); **`100` A11y / `100` BP / `100` SEO** on all 6 (`verification-evidence/lighthouse-v3-preview-summary.json`) |
+| **11. Remote Vercel Preview SSO & Isolation Audit** | `npm run preview:check-remote` | **PASS** | Confirmed remote Preview returns `HTTP 401` (`vercelSsoProtectionActive: true`); automated `VERCEL_PROTECTION_BYPASS_SECRET` + `REMOTE_PREVIEW_URL` E2E runner wired (`verification-evidence/remote-preview-readiness.json`) |
 
 ---
 
@@ -61,4 +62,5 @@ Because MongoDB Atlas disables `createUser` over the database wire protocol (`At
      - `MONGODB_PREVIEW_DB_NAME` = `ummo_ecommerce_preview`
      - `MONGODB_PREVIEW_URI` = `mongodb+srv://ummo_preview_user:<PREVIEW_ONLY_PASS>@<CLUSTER_HOST>/ummo_ecommerce_preview?retryWrites=true&w=majority`
      - Preview-only `AUTH_SECRET`, `PII_ENCRYPTION_KEY`, and `ADMIN_PASSWORD_HASH` (distinct from Production).
-  3. **Production Hold**: Keep `main` unmerged and keep paid WhatsApp/LLM/live payment gateways disabled until explicit founder authorization.
+  3. **Vercel Dashboard -> Settings -> Deployment Protection -> Protection Bypass for Automation**: Generate a bypass secret and run `VERCEL_PROTECTION_BYPASS_SECRET=<SECRET> REMOTE_PREVIEW_URL=https://fullstack-ummo-eccomerce-git-f-bff482-sajidurdev-5415s-projects.vercel.app npm run test:preview-e2e` to execute remote browser CRUD E2E against the SSO-protected Preview URL.
+  4. **Production Hold**: Keep `main` unmerged and keep paid WhatsApp/LLM/live payment gateways disabled until explicit founder authorization.

@@ -1,17 +1,26 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { FaRegHeart } from "react-icons/fa6";
-import { LuShare2 } from "react-icons/lu";
-import { BellRing, Gift, GitCompare, RotateCcw, ShieldCheck, Truck, Zap } from "lucide-react";
+import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import {
+  BellRing,
+  Gift,
+  GitCompare,
+  Heart,
+  RotateCcw,
+  Share2,
+  ShieldCheck,
+  Truck,
+  Zap,
+} from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import toast, { Toaster } from "react-hot-toast";
-import Reviews from "./Reviews";
-import AdditionalInformation from "./AdditionalInformation";
 import ProductImageGallery from "./details/ProductImageGallery";
 import ProductVariantPicker from "./details/ProductVariantPicker";
-import SizeGuideModal from "./details/SizeGuideModal";
-import ProductShareSheet from "./details/ProductShareSheet";
-import VariantWaitlistModal from "./details/VariantWaitlistModal";
+
+const Reviews = lazy(() => import("./Reviews"));
+const AdditionalInformation = lazy(() => import("./AdditionalInformation"));
+const SizeGuideModal = lazy(() => import("./details/SizeGuideModal"));
+const ProductShareSheet = lazy(() => import("./details/ProductShareSheet"));
+const VariantWaitlistModal = lazy(() => import("./details/VariantWaitlistModal"));
 import {
   addToCart,
   requestOpenCartDrawer,
@@ -59,18 +68,34 @@ export default function ProductDetails() {
   const navigate = useNavigate();
 
   const targetId = productIdParam || detailsProduct?.id || 1;
-  const fallbackCatalog =
-    catalogProducts && catalogProducts.length > 0
-      ? catalogProducts
-      : getInitialCatalogSnapshot();
+  const prefetchedCustomMatch = useMemo(() => {
+    if (typeof window === "undefined") return null;
+    const list =
+      window.__UMMO_PREFETCHED_STORE_DATA_VALUE__?.storeConfig
+        ?.customProducts;
+    if (!Array.isArray(list)) return null;
+    return list.find((p) => String(p?.id) === String(targetId)) || null;
+  }, [targetId]);
   const validDetailsProduct =
     detailsProduct?.id &&
     (!productIdParam || String(detailsProduct.id) === String(productIdParam))
       ? detailsProduct
       : null;
+  const directReduxMatch =
+    catalogProducts && catalogProducts.length > 0
+      ? catalogProducts.find((p) => String(p.id) === String(targetId))
+      : null;
+  const fallbackCatalog =
+    directReduxMatch || validDetailsProduct || prefetchedCustomMatch
+      ? catalogProducts || []
+      : catalogProducts && catalogProducts.length > 0
+        ? catalogProducts
+        : getInitialCatalogSnapshot();
   const liveProduct =
-    fallbackCatalog.find((p) => String(p.id) === String(targetId)) ||
+    directReduxMatch ||
     validDetailsProduct ||
+    prefetchedCustomMatch ||
+    fallbackCatalog.find((p) => String(p.id) === String(targetId)) ||
     (!productIdParam ? fallbackCatalog[0] : null);
 
   const variantInfo = useMemo(
@@ -163,13 +188,15 @@ export default function ProductDetails() {
   }, [liveProduct?.id, colorsKey, variantInfo.colors, deepLinkedColor]);
 
   useEffect(() => {
-    if (liveProduct?.id) {
+    if (!liveProduct?.id) return undefined;
+    const timer = setTimeout(() => {
       recordRecentlyViewedProduct(liveProduct);
       emitFirstPartyAnalyticsSignal({
         signalType: "PRODUCT_VIEW",
         productId: String(liveProduct.id),
       });
-    }
+    }, 1500);
+    return () => clearTimeout(timer);
   }, [liveProduct?.id, liveProduct]);
 
   useEffect(() => {
@@ -184,12 +211,26 @@ export default function ProductDetails() {
       productIdParam && String(liveProduct?.id) !== String(productIdParam);
 
     if (needsRemoteLookup) {
+      let deferTimer = null;
       fetchStoreDataFromMongo()
         .then((remote) => {
           if (!active) return;
           if (remote?.storeConfig) {
             applyRemoteStoreConfig(remote.storeConfig);
             invalidateCatalogCache();
+          }
+          const fastCustom = Array.isArray(remote?.storeConfig?.customProducts)
+            ? remote.storeConfig.customProducts.find(
+                (p) => String(p?.id) === String(productIdParam)
+              )
+            : null;
+          if (fastCustom) {
+            dispatch(productDetail(fastCustom));
+            deferTimer = setTimeout(() => {
+              if (!active) return;
+              dispatch(Allitem(getInitialCatalogSnapshot()));
+            }, 2500);
+            return;
           }
           const freshList = getInitialCatalogSnapshot();
           dispatch(Allitem(freshList));
@@ -203,6 +244,7 @@ export default function ProductDetails() {
         .catch(() => {});
       return () => {
         active = false;
+        if (deferTimer) clearTimeout(deferTimer);
       };
     }
 
@@ -389,14 +431,32 @@ export default function ProductDetails() {
 
   if (!liveProduct?.id) {
     return (
-      <div className="min-h-96 flex items-center justify-center font-jost text-gray">
-        Loading product details...
+      <div
+        aria-busy="true"
+        className="min-h-[1820px] lg:min-h-[1240px] bg-white font-jost text-primary px-3"
+      >
+        <div className="mx-auto container px-4 py-8 sm:px-4 md:px-0 lg:py-12">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-20">
+            <div className="aspect-square w-full bg-[#EDECE9] rounded-sm" />
+            <div className="space-y-5 py-2">
+              <div className="h-5 w-48 bg-gray-100 rounded" />
+              <div className="h-9 w-4/5 bg-gray-100 rounded" />
+              <div className="h-8 w-32 bg-gray-100 rounded" />
+              <div className="h-24 w-full bg-gray-50 rounded" />
+              <div className="h-16 w-64 bg-gray-100 rounded" />
+              <div className="h-14 w-full bg-gray-100 rounded" />
+              <p className="text-xs text-gray-500 pt-2">
+                Loading product details...
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white font-jost text-primary px-3">
+    <div className="min-h-[1820px] lg:min-h-[1240px] bg-white font-jost text-primary px-3">
       <Toaster position="top-center" />
       <div className="mx-auto container px-4 py-8 sm:px-4 md:px-0 lg:py-12">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-20">
@@ -732,7 +792,7 @@ export default function ProductDetails() {
                   onClick={handleWishList}
                   className="flex items-center gap-2 transition-colors hover:text-gray cursor-pointer"
                 >
-                  <FaRegHeart size={15} strokeWidth={1.5} />
+                  <Heart size={15} strokeWidth={1.75} />
                   ADD TO WISHLIST
                 </button>
                 <button
@@ -741,7 +801,7 @@ export default function ProductDetails() {
                   data-testid="product-share-btn"
                   className="flex items-center gap-2 transition-colors hover:text-gray cursor-pointer"
                 >
-                  <LuShare2 size={15} strokeWidth={1.5} />
+                  <Share2 size={15} strokeWidth={1.75} />
                   SHARE
                 </button>
                 <button
@@ -837,8 +897,10 @@ export default function ProductDetails() {
         )}
 
         {activeTab === "additional" && (
-          <div className="mx-auto mt-10 max-w-3xl text-gray sm:mt-14">
-            <AdditionalInformation product={liveProduct} />
+          <div className="mx-auto mt-10 max-w-3xl text-gray sm:mt-14 min-h-[180px]">
+            <Suspense fallback={<div className="min-h-[180px]" />}>
+              <AdditionalInformation product={liveProduct} />
+            </Suspense>
           </div>
         )}
 
@@ -866,35 +928,43 @@ export default function ProductDetails() {
         )}
 
         {activeTab === "reviews" && (
-          <div className="mx-auto mt-10 max-w-3xl text-sm text-gray sm:mt-14">
-            <Reviews />
+          <div className="mx-auto mt-10 max-w-3xl text-sm text-gray sm:mt-14 min-h-[240px]">
+            <Suspense fallback={<div className="min-h-[240px]" />}>
+              <Reviews />
+            </Suspense>
           </div>
         )}
       </div>
 
       {showSizeGuide && (
-        <SizeGuideModal
-          selectedSize={selectedSize}
-          onClose={() => setShowSizeGuide(false)}
-        />
+        <Suspense fallback={null}>
+          <SizeGuideModal
+            selectedSize={selectedSize}
+            onClose={() => setShowSizeGuide(false)}
+          />
+        </Suspense>
       )}
 
       {showShareModal && (
-        <ProductShareSheet
-          product={liveProduct}
-          selectedSize={selectedSize}
-          selectedColor={selectedColor}
-          onClose={() => setShowShareModal(false)}
-        />
+        <Suspense fallback={null}>
+          <ProductShareSheet
+            product={liveProduct}
+            selectedSize={selectedSize}
+            selectedColor={selectedColor}
+            onClose={() => setShowShareModal(false)}
+          />
+        </Suspense>
       )}
 
       {showWaitlistModal && (
-        <VariantWaitlistModal
-          product={liveProduct}
-          selectedSize={selectedSize}
-          selectedColor={selectedColor}
-          onClose={() => setShowWaitlistModal(false)}
-        />
+        <Suspense fallback={null}>
+          <VariantWaitlistModal
+            product={liveProduct}
+            selectedSize={selectedSize}
+            selectedColor={selectedColor}
+            onClose={() => setShowWaitlistModal(false)}
+          />
+        </Suspense>
       )}
     </div>
   );

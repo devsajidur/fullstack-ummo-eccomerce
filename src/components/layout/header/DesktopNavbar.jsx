@@ -1,7 +1,6 @@
 import React from "react";
 import { Link, NavLink } from "react-router";
-import { IoIosSearch } from "react-icons/io";
-import { Flame, Heart, ShoppingBag, User as UserIcon } from "lucide-react";
+import { Flame, Heart, Search, ShoppingBag, User as UserIcon } from "lucide-react";
 import Flex from "../common/Flex";
 import Image from "../common/Image";
 import { getProductDiscountState } from "../../../utils/discountTimer";
@@ -30,12 +29,14 @@ export default function DesktopNavbar({
     <Flex className="justify-between items-center hidden lg:flex px-4">
       <Flex className="gap-8 xl:gap-11 items-center">
         <Link to="/" aria-label="UOMO Storefront Home" className="shrink-0">
-          <Image
+          <img
             src={Logo}
             alt="UOMO Logo"
             width={112}
             height={28}
-            className="h-7 w-auto"
+            loading="eager"
+            decoding="async"
+            className="w-28 h-7 object-contain"
           />
         </Link>
         <nav aria-label="Main desktop navigation">
@@ -175,7 +176,7 @@ export default function DesktopNavbar({
             onClick={() => setSearchOpen((prev) => !prev)}
             className="p-2 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
           >
-            <IoIosSearch className="text-2xl text-gray-900" />
+            <Search size={20} className="text-gray-900" />
           </button>
           {searchOpen && (
             <div className="absolute right-0 top-12 z-50 w-96 bg-white border border-gray-200 rounded-xl shadow-2xl p-4">
@@ -193,7 +194,7 @@ export default function DesktopNavbar({
                   aria-label="Submit search"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-900"
                 >
-                  <IoIosSearch className="text-xl" />
+                  <Search size={18} />
                 </button>
               </form>
               {searchData.length > 0 && (

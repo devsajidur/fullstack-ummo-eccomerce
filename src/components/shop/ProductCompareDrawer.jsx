@@ -8,16 +8,27 @@ import {
   toggleProductInCompare,
 } from "../../utils/smartSearchAndCompare";
 
-export default function ProductCompareDrawer() {
+export default function ProductCompareDrawer({
+  defaultExpanded = false,
+  onCloseExternal,
+}) {
   const navigate = useNavigate();
   const [items, setItems] = useState(() => getComparedProducts());
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(Boolean(defaultExpanded));
+
+  const closeModal = () => {
+    setExpanded(false);
+    if (typeof onCloseExternal === "function") {
+      onCloseExternal();
+    }
+  };
 
   useEffect(() => {
     return subscribeCompareChanges((next) => {
       setItems(next);
-      if (next.length === 0) setExpanded(false);
+      if (next.length === 0) closeModal();
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (!items || items.length === 0) return null;
@@ -72,7 +83,7 @@ export default function ProductCompareDrawer() {
                 <button
                   type="button"
                   aria-label="Close comparison modal"
-                  onClick={() => setExpanded(false)}
+                  onClick={closeModal}
                   className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 cursor-pointer"
                 >
                   <X size={18} />
@@ -104,7 +115,7 @@ export default function ProductCompareDrawer() {
                             <button
                               type="button"
                               onClick={() => {
-                                setExpanded(false);
+                                closeModal();
                                 navigate(`/shop/${p.id}`);
                               }}
                               className="bg-gray-900 text-white px-2.5 py-1 rounded font-semibold cursor-pointer"

@@ -34,6 +34,7 @@ backend/.env.*
 *.sln
 *.sw?
 
-# Large Playwright binary trace archives & raw Lighthouse dumps (summary JSONs are tracked)
+# Large Playwright binary trace archives, raw Lighthouse dumps & local DB backup snapshots
 verification-evidence/traces/*.zip
 verification-evidence/lighthouse-raw/
+verification-evidence/backups/

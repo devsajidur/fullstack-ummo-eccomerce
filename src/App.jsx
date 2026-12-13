@@ -4,12 +4,12 @@ import { RouterProvider } from "react-router/dom";
 import Rootlayout from "./components/layout/Rootlayout";
 import HomePage from "./pages/HomePage";
 import ShopPage from "./pages/ShopPage";
-import CategoryPage from "./pages/CategoryPage";
-import DiscountsPage from "./pages/DiscountsPage";
-import ShopSingle from "./pages/ShopSingle";
 import ShopDynamicPage from "./pages/ShopDynamicPage";
+import ShopSingle from "./pages/ShopSingle";
 
-// Route-level code splitting for secondary routes
+// Route-level code splitting keeps the initial critical-path bundle lean on mobile 4G
+const CategoryPage = lazy(() => import("./pages/CategoryPage"));
+const DiscountsPage = lazy(() => import("./pages/DiscountsPage"));
 const FeaturedCollectionPage = lazy(
   () => import("./pages/FeaturedCollectionPage")
 );
@@ -31,16 +31,19 @@ const OrderSuccessPage = lazy(() => import("./pages/OrderSuccessPage"));
 const ClickProductPage = lazy(() => import("./pages/ClickProductPage"));
 const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage"));
 
-function PageLoader() {
+function PageLoader({ minHeightClass = "min-h-screen" }) {
   return (
-    <div className="min-h-screen flex items-center justify-center text-xs font-semibold uppercase tracking-widest text-gray-600">
+    <div
+      aria-busy="true"
+      className={`${minHeightClass} flex items-center justify-center text-xs font-semibold uppercase tracking-widest text-gray-500`}
+    >
       Loading...
     </div>
   );
 }
 
-const withSuspense = (Component) => (
-  <Suspense fallback={<PageLoader />}>
+const withSuspense = (Component, minHeightClass = "min-h-screen") => (
+  <Suspense fallback={<PageLoader minHeightClass={minHeightClass} />}>
     <Component />
   </Suspense>
 );
@@ -53,8 +56,14 @@ const router = createBrowserRouter([
       { index: true, Component: HomePage },
       { path: "shop", Component: ShopPage },
       { path: "shop/:id", Component: ShopDynamicPage },
-      { path: "category/:slug", Component: CategoryPage },
-      { path: "discounts", Component: DiscountsPage },
+      {
+        path: "category/:slug",
+        element: withSuspense(CategoryPage, "min-h-[1650px]"),
+      },
+      {
+        path: "discounts",
+        element: withSuspense(DiscountsPage, "min-h-[1650px]"),
+      },
       { path: "featured", element: withSuspense(FeaturedCollectionPage) },
       { path: "shopsingle", Component: ShopSingle },
       { path: "cart", element: withSuspense(CartPage) },

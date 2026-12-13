@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-12-13T03:08:53.308Z",
+  "remotePreviewUrl": "https://fullstack-ummo-eccomerce-git-f-bff482-sajidurdev-5415s-projects.vercel.app",
+  "httpStatus": 401,
+  "vercelSsoProtectionActive": true,
+  "bypassHeaderProvided": false,
+  "remoteHealthInspectable": false,
+  "remoteDbIsolatedAndReady": false,
+  "healthSummary": null,
+  "requiredOwnerActions": [
+    "1. MongoDB Atlas UI -> Database Access -> Add New Database User: Create dedicated user 'ummo_preview_user' with Specific Privileges -> 'readWrite' on 'ummo_ecommerce_preview' ONLY (zero roles on 'admin' or 'ummo_ecommerce').",
+    "2. Vercel Dashboard (team 'sajidurdev-5415s-projects' -> project 'fullstack-ummo-eccomerce') -> Settings -> Environment Variables (Scope: Preview ONLY): Set MONGODB_PREVIEW_DB_NAME='ummo_ecommerce_preview', MONGODB_PREVIEW_URI (using 'ummo_preview_user'), and distinct Preview-only AUTH_SECRET, PII_ENCRYPTION_KEY, and ADMIN_PASSWORD_HASH.",
+    "3. Vercel Dashboard -> Settings -> Deployment Protection -> Protection Bypass for Automation: Generate a bypass secret and run `VERCEL_PROTECTION_BYPASS_SECRET=<secret> REMOTE_PREVIEW_URL=https://fullstack-ummo-eccomerce-git-f-bff482-sajidurdev-5415s-projects.vercel.app npm run test:preview-e2e` to execute remote browser CRUD E2E against the SSO-protected Preview URL."
+  ]
+}

@@ -13,6 +13,7 @@
     "test:preview-e2e": "node tests/playwright-preview-crud-e2e.mjs",
     "migration:dry-run": "node scripts/v3-migration-dry-run.mjs",
     "preview:verify-db": "node scripts/provision-and-verify-preview-db.mjs",
+    "preview:check-remote": "node scripts/verify-remote-preview-readiness.mjs",
     "admin:recover": "node scripts/owner-admin-recovery.mjs",
     "test:demo": "node --experimental-test-module-mocks --test tests/demo-readonly.test.mjs"
   },

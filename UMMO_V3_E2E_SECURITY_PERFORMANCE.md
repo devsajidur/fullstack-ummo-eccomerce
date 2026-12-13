@@ -4,16 +4,27 @@
 | Gate / Suite | Command | Result | Duration |
 | :--- | :--- | :--- | :--- |
 | **ESLint Static Analysis** | `npm run lint` | **PASS** (0 errors, 0 warnings) | ~4s |
-| **Production Vite Build** | `npm run build` | **PASS** (`2,211` modules, route-split `dist/`) | `1.62s` |
+| **Production Vite Build** | `npm run build` | **PASS** (`2,158` modules, single-wave 4-chunk manifest, `0` secrets) | `1.32s` |
 | **V3 Migration Dry-Run & Restore Drill** | `npm run migration:dry-run` | **PASS** (`194` canonical products, `868` variants, `0` live mutations) | ~1.2s |
-| **Live Atlas `ummo_ecommerce_preview` Index/Security Verifier** | `npm run preview:verify-db` | **PASS** (`16` cols, `38` custom indexes, `E11000` SKUs, AES-256-GCM, outbox dedupe, restore drill; `0` prod writes) | ~3.5s |
-| **V3 Enterprise Integration & Fail-Closed Preview Suite** | `npm run test:v3` | **PASS** (`7/7` multi-gate suites incl. `Gate 34.10` fail-closed preview matrix & `Gate 34.11` paid/live lockout) | `0.77s` |
-| **Baseline Security, Payments & MongoDB Suite** | `npm test` | **PASS** (`26/26` tests; live Atlas read-only ping + isolated mocks) | `3.26s` |
-| **Demo RBAC & Read-Only Isolation Suite** | `npm run test:demo` | **PASS** (`5/5` tests; `0` business writes) | `0.83s` |
-| **MongoDB Atomic Order Transaction Suite** | `node --test tests/mongo-order-write-fix.test.mjs` | **PASS** (`4/4` tests; partial-write rollback & `_id` strip) | `0.51s` |
+| **Non-Destructive Live Atlas `ummo_ecommerce_preview` Verifier** | `npm run preview:verify-db` | **PASS** (`NON_DESTRUCTIVE_VERIFY_DEFAULT`, `16` cols, `38` custom indexes, `E11000` SKUs, AES-256-GCM, outbox dedupe, SHA-256 snapshot & scratch restore; `0` prod writes) | ~3.5s |
+| **V3 Enterprise Integration & Fail-Closed Preview Suite** | `npm run test:v3` | **PASS** (`8/8` multi-gate suites incl. `Gate 34.10` fail-closed preview matrix, `Gate 34.11` paid/live lockout & `Gate 34.12` non-destructive reset guard) | `0.71s` |
+| **Baseline Security, Payments & MongoDB Suite** | `npm test` | **PASS** (`26/26` tests; live Atlas read-only ping + isolated mocks) | `3.38s` |
+| **Demo RBAC & Read-Only Isolation Suite** | `npm run test:demo` | **PASS** (`5/5` tests; `0` business writes) | `0.81s` |
+| **MongoDB Atomic Order Transaction Suite** | `node --test tests/mongo-order-write-fix.test.mjs` | **PASS** (`4/4` tests; partial-write rollback & `_id` strip) | `0.55s` |
 | **Playwright Preview Full-CRUD & E2E (Live Atlas `ummo_ecommerce_preview`)** | `npm run test:preview-e2e` | **PASS** (`18/18` real-browser CRUD/E2E assertions, `0` prod mutations, `0` paid/live calls) | `43s` |
 | **Playwright V3 Responsive & Eval Matrix** | `node tests/playwright-v3-e2e-certification.mjs` | **PASS** (`21/21` browser assertions across `320–1440px` & EN/BN) | `18s` |
-| **Lighthouse CLI v13.6.0 (Mobile & Desktop)** | `node tests/lighthouse-v3-preview-audit.mjs` | **PASS** (`100` A11y, `100` SEO, `96–100` BP, Desktop Perf `81–98`, Mobile Perf `71–76`) | `108s` |
+| **Lighthouse CLI v13.6.0 (Mobile & Desktop)** | `node tests/lighthouse-v3-preview-audit.mjs` | **PASS** (Mobile Perf `91` `/`, `92` `/shop`, `97` `/shop/777`; Desktop Perf `100` all 3; LCP `2.3s–2.5s` Mobile / `0.5s–0.6s` Desktop; CLS `0.000–0.015`; `100` A11y, `100` BP, `100` SEO) | `82s` |
+| **Remote Vercel Preview SSO & Isolation Check** | `npm run preview:check-remote` | **PASS** (Fail-closed `HTTP 401` Vercel SSO + owner Preview DB user wiring documented in `verification-evidence/remote-preview-readiness.json`) | `1.1s` |
+
+## 1B. Lighthouse v13.6.0 Before vs. After Remediation Evidence (`verification-evidence/lighthouse-v3-preview-summary.json`)
+| Route & Device | Perf (Before -> After) | LCP (Before -> After) | CLS (Before -> After) | A11y / BP / SEO | Root-Cause Fix Verified |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`/` Mobile** | `73` -> **`91`** | `5.8s` -> **`2.5s` (`2,500ms`)** | `0` -> **`0`** | **`100 / 100 / 100`** | Removed `axios` (`-40 KB`), isolated `vendor-firebase`, Vite 8 single-wave 4-chunk manifest, synchronous AI/Compare pills, eager explicit-dimension header/footer logos |
+| **`/` Desktop** | `97` -> **`100`** | `0.6s` -> **`0.5s` (`507ms`)** | `0.004` -> **`0.004`** | **`100 / 100 / 100`** | Hero preload `/images/slider-hero.webp` + deferred below-fold hydration |
+| **`/shop` Mobile** | `71` -> **`92`** | `5.8s` -> **`2.5s` (`2,490ms`)** | `0` -> **`0`** | **`100 / 100 / 100`** | Eager Hop-1 `<ShopBanner />` (`/images/shop-banner.webp`) + lazy `ShopFilter`/`ShopAllProducts` inside `min-h-[1420px]` |
+| **`/shop` Desktop** | `98` -> **`100`** | `0.6s` -> **`0.6s` (`559ms`)** | `0.015` -> **`0.015`** | **`100 / 100 / 100`** | Single-wave critical path + zero-shift filter container |
+| **`/shop/777` Mobile** | `76` -> **`97`** | `2.9s` -> **`2.3s` (`2,331ms`)** | `0.451` -> **`0`** | **`100 / 100 / 100`** | `<head>` `/api/v1/store-data` prefetch + Frame-0 custom product match + `min-h-[1820px]` loading shell + reserved `min-h-[420px]` `<RelatedProduct />` |
+| **`/shop/777` Desktop** | `81` -> **`100`** | `0.7s` -> **`0.5s` (`515ms`)** | `0.356` -> **`0`** | **`100 / 100 / 100`** | Eliminated 404 `product_777` preload (`1..194` guard) + reserved two-column `min-h-[1240px]` geometry |
 
 ## 2. Responsive Matrix & Bilingual Browser Evidence
 Verified across **`320px`, `360px`, `390px`, `412px`, `768px`, `1024px`, and `1440px`** viewports (`scrollWidth <= innerWidth + 2` on all 7 widths) and both **`EN` and `বাংলা (BN)`** locales:

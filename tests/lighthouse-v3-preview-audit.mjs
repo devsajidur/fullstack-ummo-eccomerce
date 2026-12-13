@@ -10,6 +10,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { createInMemoryMongoMock } from "../api/_services/inMemoryMongoMock.js";
 import { setMockMongoDbForTest } from "../api/db.js";
@@ -44,8 +45,12 @@ const MIME_MAP = {
   ".ico": "image/x-icon",
 };
 
+const COMPRESSIBLE_EXTS = new Set([".html", ".js", ".css", ".json", ".svg", ".xml"]);
+
 function startPreviewAuditServer(port = 4183) {
   const server = http.createServer(async (req, res) => {
+    const acceptEncoding = String(req.headers["accept-encoding"] || "");
+    const supportsGzip = /\bgzip\b/i.test(acceptEncoding);
     const urlObj = new URL(req.url || "/", `http://127.0.0.1:${port}`);
     if (urlObj.pathname.startsWith("/api/") || urlObj.pathname === "/sitemap.xml") {
       return handler(req, res);
@@ -59,10 +64,19 @@ function startPreviewAuditServer(port = 4183) {
       filePath = path.join(DIST_DIR, "index.html");
     }
     const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, {
+    const shouldGzip = supportsGzip && COMPRESSIBLE_EXTS.has(ext);
+    const headers = {
       "Content-Type": MIME_MAP[ext] || "application/octet-stream",
       "Cache-Control": ext === ".html" ? "no-cache" : "public, max-age=31536000, immutable",
-    });
+      "Vary": "Accept-Encoding",
+    };
+    if (shouldGzip) {
+      headers["Content-Encoding"] = "gzip";
+      res.writeHead(200, headers);
+      fs.createReadStream(filePath).pipe(zlib.createGzip({ level: 6 })).pipe(res);
+      return;
+    }
+    res.writeHead(200, headers);
     fs.createReadStream(filePath).pipe(res);
   });
   return new Promise((resolve, reject) => {
@@ -115,8 +129,8 @@ async function runPreviewLighthouse() {
                 { size: "L", color: "Black", stock: 0, price: 140, status: "ACTIVE" },
                 { size: "M", color: "Blue", stock: 6, price: 140, status: "ACTIVE" },
               ],
-              thumbnail: "/images/logo.png",
-              images: ["/images/logo.png"],
+              thumbnail: "/images/category1.webp",
+              images: ["/images/category1.webp", "/images/category2.webp"],
             },
           ],
           deletedIds: [],
@@ -190,9 +204,17 @@ async function runPreviewLighthouse() {
           metrics: {
             fcp: audits["first-contentful-paint"]?.displayValue || "",
             lcp: audits["largest-contentful-paint"]?.displayValue || "",
+            lcpMs: Math.round(audits["largest-contentful-paint"]?.numericValue || 0),
             tbt: audits["total-blocking-time"]?.displayValue || "",
+            tbtMs: Math.round(audits["total-blocking-time"]?.numericValue || 0),
             cls: audits["cumulative-layout-shift"]?.displayValue || "",
+            clsNumeric: Number((audits["cumulative-layout-shift"]?.numericValue || 0).toFixed(4)),
+            si: audits["speed-index"]?.displayValue || "",
           },
+          lcpElement:
+            audits["lcp-breakdown-insight"]?.details?.items?.[1]?.snippet ||
+            audits["lcp-breakdown-insight"]?.details?.items?.[1]?.nodeLabel ||
+            null,
         };
         summary.results.push(entry);
         console.log(

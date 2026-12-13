@@ -9,23 +9,20 @@ const ShopSingle = () => {
   const [showRelated, setShowRelated] = useState(false);
 
   useEffect(() => {
-    const mount = () => setShowRelated(true);
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(mount, { timeout: 600 });
-      return () => window.cancelIdleCallback?.(id);
-    }
-    const timer = setTimeout(mount, 250);
+    const timer = setTimeout(() => setShowRelated(true), 1400);
     return () => clearTimeout(timer);
   }, []);
 
   return (
     <div>
       <ProductDetails />
-      {showRelated && (
-        <Suspense fallback={null}>
-          <RelatedProduct />
-        </Suspense>
-      )}
+      <section className="min-h-[420px] sm:min-h-[460px]">
+        {showRelated && (
+          <Suspense fallback={<div className="min-h-[420px] sm:min-h-[460px]" />}>
+            <RelatedProduct />
+          </Suspense>
+        )}
+      </section>
     </div>
   );
 };

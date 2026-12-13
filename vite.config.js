@@ -43,20 +43,30 @@ export default defineConfig({
     chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes("node_modules/firebase") || id.includes("@firebase")) {
-            return "vendor-firebase";
-          }
-          if (id.includes("node_modules/swiper")) {
-            return "vendor-swiper";
-          }
-          if (
-            id.includes("node_modules/react") ||
-            id.includes("node_modules/react-dom") ||
-            id.includes("node_modules/react-router")
-          ) {
-            return "vendor-react";
-          }
+        codeSplitting: {
+          minSize: 20000,
+          groups: [
+            {
+              name: "vendor-firebase",
+              test: /[\\/]node_modules[\\/](@?firebase)[\\/]|firebase\.config\.js/,
+              priority: 30,
+            },
+            {
+              name: "vendor-react",
+              test: /[\\/]node_modules[\\/](react|react-dom|react-router|scheduler|@reduxjs|redux|react-redux|immer|use-sync-external-store)[\\/]/,
+              priority: 25,
+            },
+            {
+              name: "catalog-seed",
+              test: /[\\/]src[\\/]services[\\/](catalogSeed\.js|seed[\\/])/,
+              priority: 20,
+            },
+            {
+              name: "app-shared",
+              minShareCount: 2,
+              priority: 5,
+            },
+          ],
         },
       },
     },

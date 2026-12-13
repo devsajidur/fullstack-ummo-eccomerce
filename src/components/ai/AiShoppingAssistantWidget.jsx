@@ -23,9 +23,12 @@ const STARTER_PROMPTS = [
   "Track my recent order",
 ];
 
-export default function AiShoppingAssistantWidget() {
+export default function AiShoppingAssistantWidget({
+  defaultOpen = false,
+  onCloseExternal = null,
+}) {
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(defaultOpen));
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [conversationId, setConversationId] = useState("");
@@ -160,7 +163,10 @@ export default function AiShoppingAssistantWidget() {
             <button
               type="button"
               aria-label="Close AI assistant"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false);
+                if (typeof onCloseExternal === "function") onCloseExternal();
+              }}
               className="p-1.5 rounded-lg text-gray-300 hover:bg-white/10 cursor-pointer"
             >
               <X size={17} />

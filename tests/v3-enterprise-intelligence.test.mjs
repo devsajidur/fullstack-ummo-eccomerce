@@ -31,6 +31,10 @@ import {
 import { isDemoAdminEnabled } from "../api/security.js";
 import { runV3MigrationPlan } from "../scripts/v3-migration-dry-run.mjs";
 import {
+  assertDestructivePreviewResetAuthorized,
+  REQUIRED_RESET_APPROVAL_TOKEN,
+} from "../scripts/provision-and-verify-preview-db.mjs";
+import {
   buildSafeProductShareUrl,
   searchCatalogWithTypoAndSynonyms,
 } from "../src/utils/smartSearchAndCompare.js";
@@ -1034,4 +1038,39 @@ test("Gate 34.11: Paid AI, WhatsApp & Live Payment Settlement Hard Lockouts", as
     if (prevVercelEnv === undefined) delete process.env.VERCEL_ENV;
     else process.env.VERCEL_ENV = prevVercelEnv;
   }
+});
+
+test("Gate 34.12: Safe Preview Provisioning Default Non-Destructive Mode & Explicit Destructive Reset Approval Guard", () => {
+  // Default mode is strictly non-destructive (returns false for destructive reset)
+  assert.equal(
+    assertDestructivePreviewResetAuthorized({ destructiveReset: false }),
+    false
+  );
+
+  // Attempting `--destructive-reset` without CONFIRM_PREVIEW_DB_RESET fails closed
+  assert.throws(
+    () =>
+      assertDestructivePreviewResetAuthorized({
+        destructiveReset: true,
+        approvalEnvValue: "",
+      }),
+    (err) => err.code === "PREVIEW_DESTRUCTIVE_RESET_DENIED"
+  );
+  assert.throws(
+    () =>
+      assertDestructivePreviewResetAuthorized({
+        destructiveReset: true,
+        approvalEnvValue: "true",
+      }),
+    (err) => err.code === "PREVIEW_DESTRUCTIVE_RESET_DENIED"
+  );
+
+  // Only exact explicit approval token permits pre-backed-up reset
+  assert.equal(
+    assertDestructivePreviewResetAuthorized({
+      destructiveReset: true,
+      approvalEnvValue: REQUIRED_RESET_APPROVAL_TOKEN,
+    }),
+    true
+  );
 });

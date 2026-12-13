@@ -30,14 +30,16 @@ Schema Version: `V3_SCHEMA_VERSION = 3`
   - `totalPurchasableVariants`: `868` (`uniqueSkusVerified: true`)
   - Isolated Backup & Restore Drill: `10` products + financial order snapshot dumped, simulated loss (`0` docs), restored (`10` docs, `$120.00 USD` order total intact -> `passed: true`).
 
-## 4. Live Isolated `ummo_ecommerce_preview` Atlas Index & Restore Verification
+## 4. Non-Destructive Live `ummo_ecommerce_preview` Atlas Verification & Backup/Restore
 - Command: `npm run preview:verify-db` (`scripts/provision-and-verify-preview-db.mjs`)
+- **Default Safe Mode (`NON_DESTRUCTIVE_VERIFY_DEFAULT`)**: Never erases or overwrites existing `ummo_ecommerce_preview` records during ordinary verification (`existingPreviewRecordsPreserved: true`, using `$setOnInsert` / non-overwriting upserts, uniquely keyed ephemeral constraint probes cleaned up solely by exact probe ID, and asserting `previewCountsAfter[col] >= previewCountsBefore[col]` across all tracked collections).
+- **Explicit Destructive-Reset Guard (`Gate 34.12`)**: Full preview resets are blocked unless **both** `--destructive-reset` CLI flag **and** `CONFIRM_PREVIEW_DB_RESET="DESTROY_AND_RESEED_PREVIEW"` are supplied (`assertDestructivePreviewResetAuthorized()`), and a mandatory pre-reset snapshot backup is written before any collection drop.
 - Executed strictly against **`ummo_ecommerce_preview`** on MongoDB Atlas `8.0.40` (with pre/post read-only snapshots proving **0 changes** to production `ummo_ecommerce`):
   - **16 V3 Collections & 38 Custom Indexes Created & Verified Live**: Including `idx_products_sku_unique` (`unique: true`), `idx_variants_sku_unique` (`unique: true`), `idx_orders_orderId_unique`, `idx_waitlist_idempotency`, and `idx_outbox_idempotency_unique`.
   - **Unique SKU Constraints (`E11000`)**: Live duplicate inserts rejected on both `products.sku` and `product_variants.sku`.
   - **AES-256-GCM Customer Contact Encryption**: Verified raw stored BSON in `ummo_ecommerce_preview.waitlist_requests` contains only `v3gcm:...` ciphertext (`0` plaintext emails or phone numbers).
   - **Notification Outbox Deduplication**: Verified `E11000` rejection of duplicate `idempotencyKey` jobs on live Atlas.
-  - **Isolated Preview Restore Procedure**: Dumped `ummo_ecommerce_preview` collections, simulated collection wipe, restored cleanly, and verified 100% document & SKU integrity.
+  - **SHA-256 Snapshot Backup & Isolated Scratch-Collection Restore Validation**: Exported a 17-collection SHA-256 checksummed snapshot (`verification-evidence/backups/preview-db-snapshot-latest.json`, git-ignored) and validated full restore inside both an isolated in-memory engine and a disposable Atlas scratch collection (`__restore_validation_scratch_<hex>`) without erasing live preview collections (`isolatedRestoreValidated: true`).
 
 ## 5. Verification Classification
 - **IMPLEMENTED**: `api/_services/v3DomainModel.js`, `api/_services/inMemoryMongoMock.js`, `scripts/v3-migration-dry-run.mjs`, `scripts/provision-and-verify-preview-db.mjs`, per-variant stock enforcement in `api/orderService.js`.
