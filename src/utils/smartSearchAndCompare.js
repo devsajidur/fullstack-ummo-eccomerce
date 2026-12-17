@@ -150,7 +150,7 @@ export function toggleProductInCompare(product) {
     discountPercentage: Number(product.discountPercentage || 0),
     stock: Number(product.stock ?? 20),
     rating: Number(product.rating || 4.5),
-    warrantyInfo: product.warrantyInfo || "100% Authentic UOMO Guarantee",
+    warrantyInfo: product.warrantyInfo || "30-Day Standard Return Policy",
     thumbnail: product.thumbnail || product.image || "",
     sizes: product.sizes || [],
     colors: product.colors || [],

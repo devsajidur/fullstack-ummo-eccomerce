@@ -147,7 +147,7 @@ export function buildProductSeoConfig(product, discountState, taxonomy) {
 
   const seoTitle = `${product.title} — $${price}${discountLabel} | ${deptName}`;
   const seoDesc = `${product.title} by ${product.brand || "UOMO"} ($${price}${discountLabel}). ${
-    product.description || "Authentic quality with fast delivery and 30-day returns at UOMO."
+    product.description || "Curated quality with tracked delivery and 30-day returns at UOMO."
   }`;
 
   const offerObj = {

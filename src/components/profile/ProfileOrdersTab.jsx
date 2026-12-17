@@ -46,7 +46,11 @@ function getStepIndex(status) {
   return idx === -1 ? 0 : idx;
 }
 
-export default function ProfileOrdersTab({ orders, onCancelOrder }) {
+export default function ProfileOrdersTab({
+  orders,
+  onCancelOrder,
+  onRequestReturn,
+}) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -194,6 +198,15 @@ export default function ProfileOrdersTab({ orders, onCancelOrder }) {
                 >
                   Invoice
                 </Link>
+                {!isCancelled && onRequestReturn && (
+                  <button
+                    type="button"
+                    onClick={() => onRequestReturn(resolvedOrderId)}
+                    className="text-xs font-bold text-[#142A22] border border-[#142A22]/30 min-h-[36px] px-3 py-1.5 rounded-lg hover:bg-[#E6F1EC] cursor-pointer"
+                  >
+                    Return / Refund
+                  </button>
+                )}
                 {status === "PENDING" && (
                   <button
                     type="button"
@@ -212,26 +225,76 @@ export default function ProfileOrdersTab({ orders, onCancelOrder }) {
                 <XCircle size={16} /> This order was cancelled.
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
-                {TRACKING_STEPS.map((step, idx) => {
-                  const Icon = step.icon;
-                  const done = idx <= currentStep;
-                  return (
+              <div className="space-y-2.5 mb-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {TRACKING_STEPS.map((step, idx) => {
+                    const Icon = step.icon;
+                    const done = idx <= currentStep;
+                    return (
+                      <div
+                        key={step.key}
+                        className={`flex flex-col items-center text-center p-2 rounded-lg border ${
+                          done
+                            ? "border-[#142A22] bg-[#E6F1EC] text-[#142A22]"
+                            : "border-gray-200 bg-gray-50 text-gray-400"
+                        }`}
+                      >
+                        <Icon size={15} />
+                        <span className="text-[11px] font-semibold mt-1">
+                          {step.label}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                {order.shippingTracking &&
+                  (order.shippingTracking.carrierName ||
+                    order.shippingTracking.trackingNumber ||
+                    order.shippingTracking.dispatchHub ||
+                    (Array.isArray(order.shippingTracking.timeline) &&
+                      order.shippingTracking.timeline.length > 0)) && (
                     <div
-                      key={step.key}
-                      className={`flex flex-col items-center text-center p-2 rounded-lg border ${
-                        done
-                          ? "border-emerald-500 bg-emerald-50/50 text-emerald-800"
-                          : "border-gray-200 bg-gray-50 text-gray-400"
-                      }`}
+                      data-testid={`order-shipping-tracking-${resolvedOrderId}`}
+                      className="bg-[#FAF9F7] border border-[#E5E2DA] px-3.5 py-2.5 text-xs space-y-1.5"
                     >
-                      <Icon size={15} />
-                      <span className="text-[11px] font-semibold mt-1">
-                        {step.label}
-                      </span>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-[#142A22] flex items-center gap-1.5">
+                          <Truck size={13} />
+                          Actual Dispatch Tracking
+                        </span>
+                        <span className="hybrid-mono text-[11px] text-[#4A4945]">
+                          {[
+                            order.shippingTracking.carrierName,
+                            order.shippingTracking.trackingNumber
+                              ? `Tracking #${order.shippingTracking.trackingNumber}`
+                              : "",
+                            order.shippingTracking.dispatchHub
+                              ? `Hub: ${order.shippingTracking.dispatchHub}`
+                              : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </div>
+                      {Array.isArray(order.shippingTracking.timeline) &&
+                        order.shippingTracking.timeline.slice(0, 3).map((cp) => (
+                          <div
+                            key={cp.checkpointId || cp.occurredAt}
+                            className="text-[11px] text-[#4A4945] flex flex-wrap items-center justify-between gap-1 border-t border-[#ECEAE3] pt-1"
+                          >
+                            <span>
+                              <strong>{cp.status}</strong>
+                              {cp.hub ? ` (${cp.hub})` : ""}: {cp.note}
+                            </span>
+                            <span className="hybrid-mono text-[10px] text-gray-500">
+                              {cp.occurredAt
+                                ? new Date(cp.occurredAt).toLocaleString()
+                                : ""}
+                            </span>
+                          </div>
+                        ))}
                     </div>
-                  );
-                })}
+                  )}
               </div>
             )}
 

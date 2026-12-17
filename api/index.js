@@ -1,10 +1,12 @@
 import { getMongoDb } from "./db.js";
 import {
+  ADMIN_SESSION_COOKIE,
   isDemoAdminBlockedRequest,
   sendJson,
   syncSecurityGuardFromDb,
   resolveCaller,
   sendDemoReadOnlyForbidden,
+  validateAdminCsrfRequest,
 } from "./security.js";
 import { handleSeoAndHealthRoutes } from "./_routes/seoAndHealthRoutes.js";
 import { handleAdminAndMediaRoutes } from "./_routes/adminAndMediaRoutes.js";
@@ -14,8 +16,10 @@ import { handlePaymentRoutes } from "./_routes/paymentRoutes.js";
 import { handleCustomerAndInboxRoutes } from "./_routes/customerAndInboxRoutes.js";
 import { handleV3CatalogWaitlistAndNotificationRoutes } from "./_routes/v3CatalogWaitlistAndNotificationRoutes.js";
 import { handleV3AiSupportAndAnalyticsRoutes } from "./_routes/v3AiSupportAndAnalyticsRoutes.js";
+import { handleV4EnterpriseRbacAndOpsRoutes } from "./_routes/v4EnterpriseRbacAndOpsRoutes.js";
 
 const ROUTE_DISPATCHERS = [
+  handleV4EnterpriseRbacAndOpsRoutes,
   handleAdminAndMediaRoutes,
   handleStoreAndCouponRoutes,
   handleOrderRoutes,
@@ -36,14 +40,19 @@ export default async function handler(req, res) {
     urlObj.pathname.replace(/^\/api\/v1/, "").replace(/^\/api/, "") || "/";
 
   try {
+    const rawCookie = String(req.headers?.cookie || req.headers?.Cookie || "");
     const hasAdminAuthHeader = Boolean(
       req.headers?.["x-admin-token"] ||
         req.headers?.["X-Admin-Token"] ||
+        req.headers?.["x-admin-key"] ||
         req.headers?.authorization ||
+        rawCookie.includes(`${ADMIN_SESSION_COOKIE}=`) ||
         path.startsWith("/admin")
     );
     const securityDb = hasAdminAuthHeader
-      ? await getMongoDb({ forceRetry: path === "/admin/login" })
+      ? await getMongoDb({
+          forceRetry: path === "/admin/login" || path === "/admin/auth/google",
+        })
       : null;
     if (securityDb) {
       await syncSecurityGuardFromDb(securityDb);
@@ -56,6 +65,14 @@ export default async function handler(req, res) {
       urlObj.searchParams.has("_method") || urlObj.searchParams.has("__seo")
     )) {
       return sendDemoReadOnlyForbidden(req, res);
+    }
+
+    const csrfStatus = validateAdminCsrfRequest(req, caller, method, path);
+    if (!csrfStatus.ok) {
+      return sendJson(req, res, 403, {
+        error: csrfStatus.error,
+        code: csrfStatus.code || "CSRF_TOKEN_INVALID",
+      });
     }
 
     if (

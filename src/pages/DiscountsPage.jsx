@@ -180,39 +180,39 @@ const DiscountsPage = () => {
           </span>
         </nav>
 
-        {/* Hero Banner */}
-        <div className="rounded-2xl bg-gradient-to-r from-[#111827] via-[#1f2937] to-[#7f1d1d] text-white p-5 sm:p-8 md:p-10 mb-6 shadow-md">
+        {/* Unified Hybrid Editorial Hero Banner */}
+        <div className="border border-[#224236] bg-[#142A22] text-[#FAF9F7] p-5 sm:p-8 md:p-10 mb-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C32929] text-white text-[11px] font-extrabold uppercase tracking-wider mb-3">
+              <span className="hybrid-mono inline-flex items-center gap-1.5 px-3 py-1 bg-[#C8231E] text-white text-[11px] font-extrabold uppercase tracking-[0.14em] mb-3">
                 <Flame size={13} />
-                Verified Markdowns • Up to {maxDiscountPct}% OFF
+                Verified Markdowns • Up to {maxDiscountPct}% {t("product.off", "OFF")}
               </span>
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight">
-                {t("discounts.heroTitle", "Today's Best Deals & Discounts")}
+              <h1 className="hybrid-serif text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight">
+                {t("discounts.heroTitle", "Verified Markdowns & Seasonal Archive")}
               </h1>
-              <p className="text-xs sm:text-sm text-gray-100 mt-2 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#C7D7D0] mt-2 leading-relaxed">
                 {t(
                   "discounts.heroSubtitle",
-                  "Verified markdowns across Men, Women, Kids, Beauty, Electronics & Lifestyle collections."
+                  "Transparent original vs. sale USD pricing across Men, Women, Kids, Beauty, Electronics & Living."
                 )}
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-3 shrink-0">
-              <div className="bg-black/40 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-3 text-center">
-                <span className="block text-xl sm:text-2xl font-extrabold text-white">
+              <div className="bg-[#0D1C16] border border-white/15 px-4 py-3 text-center">
+                <span className="hybrid-mono block text-xl sm:text-2xl font-extrabold text-white">
                   {allDiscountedProducts.length}
                 </span>
-                <span className="text-[11px] text-white uppercase tracking-wider">
+                <span className="hybrid-mono text-[10px] text-[#C7D7D0] uppercase tracking-wider">
                   Active Deals
                 </span>
               </div>
-              <div className="bg-black/40 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-3 text-center">
-                <span className="block text-xl sm:text-2xl font-extrabold text-amber-300">
+              <div className="bg-[#0D1C16] border border-white/15 px-4 py-3 text-center">
+                <span className="hybrid-mono block text-xl sm:text-2xl font-extrabold text-[#E8C496]">
                   -{maxDiscountPct}%
                 </span>
-                <span className="text-[11px] text-white uppercase tracking-wider">
+                <span className="hybrid-mono text-[10px] text-[#C7D7D0] uppercase tracking-wider">
                   Top Discount
                 </span>
               </div>

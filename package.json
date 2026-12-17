@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "node --test tests/security-and-mongodb.test.mjs",
     "test:v3": "node --test tests/v3-enterprise-intelligence.test.mjs",
+    "test:v4": "node --test tests/v4-rbac-security-and-payments.test.mjs",
     "test:preview-e2e": "node tests/playwright-preview-crud-e2e.mjs",
     "migration:dry-run": "node scripts/v3-migration-dry-run.mjs",
     "preview:verify-db": "node scripts/provision-and-verify-preview-db.mjs",

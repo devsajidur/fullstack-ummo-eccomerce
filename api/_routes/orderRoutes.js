@@ -9,6 +9,7 @@ import {
 import {
   asSafeId,
   parseJsonBody,
+  requireAdminPermission,
   resolveCaller,
   sendJson,
 } from "../security.js";
@@ -189,7 +190,11 @@ export async function handleOrderRoutes({ req, res, method, path }) {
       return true;
     }
 
-    if (!caller.isAdmin) {
+    if (caller.isAdmin) {
+      if (!requireAdminPermission(req, res, caller, "orders.update")) {
+        return true;
+      }
+    } else {
       if (!caller.uid || String(targetOrder.userUid) !== caller.uid) {
         sendJson(req, res, 403, {
           error: "Forbidden: You cannot modify another customer's order.",

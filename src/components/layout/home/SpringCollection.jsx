@@ -1,26 +1,15 @@
 import React, { useEffect, useState } from "react";
 import Image from "../common/Image";
 import { Link } from "react-router";
+import { ArrowRight } from "lucide-react";
 import { getStoredFeaturedCollection } from "../../../services/api";
 import { getCloudinaryBannerUrl } from "../../../services/cloudinary";
-import { pad2, useNowTick } from "../../../utils/discountTimer";
+import { useLocalization } from "../../../i18n/LocalizationContext";
 
 const SpringImage = getCloudinaryBannerUrl("springImage", 700);
 
-function getRemainingCountdown(isoDate, nowMs) {
-  if (!isoDate) return null;
-  const endMs = Date.parse(isoDate);
-  if (!Number.isFinite(endMs) || endMs <= nowMs) return null;
-  const totalSec = Math.floor((endMs - nowMs) / 1000);
-  return {
-    days: Math.floor(totalSec / 86400),
-    hours: Math.floor((totalSec % 86400) / 3600),
-    minutes: Math.floor((totalSec % 3600) / 60),
-    seconds: totalSec % 60,
-  };
-}
-
 const SpringCollection = () => {
+  const { t, formatDate } = useLocalization();
   const [featured, setFeatured] = useState(() => getStoredFeaturedCollection());
 
   useEffect(() => {
@@ -38,109 +27,94 @@ const SpringCollection = () => {
     };
   }, []);
 
-  const hasTimerConfig =
-    featured?.timerEnabled !== false && Boolean(featured?.countdownDate);
-  const nowMs = useNowTick(hasTimerConfig);
-
   if (featured?.enabled === false) {
     return null;
   }
 
-  const countdown = hasTimerConfig
-    ? getRemainingCountdown(featured.countdownDate, nowMs)
-    : null;
   const discountPct = Math.max(0, Number(featured?.discountPercentage || 0));
   const rawCta = String(featured?.ctaText || "").trim();
   const ctaLabel =
-    !rawCta || rawCta.toUpperCase() === "NOW" ? "SHOP NOW" : rawCta;
+    !rawCta || rawCta.toUpperCase() === "NOW"
+      ? t("home.shopNow", "SHOP NOW")
+      : rawCta;
   const selectedCount = Array.isArray(featured?.productIds)
     ? featured.productIds.length
     : 0;
 
+  // Countdown timers are restricted strictly to eligible single-product pages (PDP).
+  // Here on the editorial capsule plate, display the authoritative campaign validity date if configured.
+  const validThroughDate =
+    featured?.countdownDate && Number.isFinite(Date.parse(featured.countdownDate))
+      ? formatDate(featured.countdownDate)
+      : "";
+
   return (
     <section
       data-testid="featured-collection-section"
-      style={{ backgroundColor: featured.bgColor || "#ebebeb" }}
-      className="pt-6 md:pt-14 mt-10 md:mt-0 px-3 sm:px-4 overflow-x-hidden"
+      className="py-8 md:py-12 mt-8 px-3 sm:px-4 overflow-x-hidden"
     >
       <div className="container mx-auto">
-        <div className="flex flex-col sm:flex-row pl-2 sm:pl-6 md:pl-10 py-6 md:py-10 justify-between items-start sm:items-center gap-6">
-          <div className="max-w-xl">
+        <div className="bg-[#142A22] text-[#FAF9F7] border border-[#224236] grid grid-cols-1 md:grid-cols-12 items-center overflow-hidden">
+          <div className="md:col-span-7 p-6 sm:p-9 lg:p-12">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h3 className="md:text-sm text-xs font-semibold leading-6 text-[#c32929] flex items-center gap-2.5 uppercase">
-                <span className="w-6 sm:w-10 h-0.5 bg-[#c32929] inline-block" />
-                {featured.tag || "DEAL OF THE WEEK"}
-              </h3>
+              <span className="hybrid-mono text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#E8C496] uppercase flex items-center gap-2">
+                <span className="w-6 h-[1.5px] bg-[#E8C496] inline-block" />
+                {featured.tag || "SPECIAL EDITORIAL CAPSULE"}
+              </span>
               {discountPct > 0 && (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#c32929] text-white">
-                  Up to {discountPct}% Off
+                <span className="inline-flex items-center px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider bg-[#C8231E] text-white">
+                  -{discountPct}% {t("product.off", "OFF")}
                 </span>
               )}
             </div>
 
-            <h2 className="uppercase text-2xl sm:text-3xl md:text-5xl xl:text-[64px] leading-tight font-normal text-primary mt-1.5">
+            <h2 className="hybrid-serif text-2xl sm:text-4xl lg:text-5xl leading-tight text-[#FAF9F7] mt-3">
               <span className="font-bold">
                 {featured.titleBold || "Spring"}
               </span>{" "}
-              {featured.titleRegular || "Collection"}
+              <span className="italic font-normal">
+                {featured.titleRegular || "Collection"}
+              </span>
             </h2>
 
-            <p className="text-xs sm:text-sm text-gray-700 mt-2 max-w-md leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#C7D7D0] mt-3 max-w-lg leading-relaxed">
               {featured.description ||
                 "Explore curated seasonal essentials with verified markdowns across Women, Men, and Lifestyle collections."}
             </p>
 
-            {countdown && (
-              <div
-                data-testid="featured-collection-countdown"
-                className="flex flex-wrap items-center gap-2 sm:gap-3 mt-4"
-              >
-                {[
-                  { label: "Days", val: pad2(countdown.days) },
-                  { label: "Hours", val: pad2(countdown.hours) },
-                  { label: "Mins", val: pad2(countdown.minutes) },
-                  { label: "Secs", val: pad2(countdown.seconds) },
-                ].map((unit) => (
-                  <div
-                    key={unit.label}
-                    className="bg-white/90 border border-black/10 rounded-xl px-2.5 sm:px-3.5 py-1.5 text-center min-w-[54px] shadow-2xs"
-                  >
-                    <div className="text-sm sm:text-lg font-bold text-gray-900 tabular-nums leading-tight">
-                      {unit.val}
-                    </div>
-                    <div className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                      {unit.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
+            {validThroughDate && (
+              <p className="hybrid-mono text-[11px] text-[#E8C496] mt-3">
+                {t("home.campaignValidUntil", "Offer Valid Through")}:{" "}
+                <strong>{validThroughDate}</strong>
+              </p>
             )}
 
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-4">
               <Link
                 to="/featured"
                 data-testid="featured-shop-now-btn"
-                className="inline-flex items-center justify-center bg-primary text-white hover:bg-gray-800 transition-colors uppercase font-semibold text-xs sm:text-sm tracking-wider px-6 py-3 rounded-lg"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#FAF9F7] text-[#142A22] hover:bg-[#E8C496] hover:text-[#0D0E11] transition-colors uppercase font-extrabold text-xs tracking-[0.14em] px-6 py-3"
               >
-                {ctaLabel}
+                <span>{ctaLabel}</span>
+                <ArrowRight size={15} />
               </Link>
               {selectedCount > 0 && (
-                <span className="text-xs font-medium text-gray-600">
-                  {selectedCount} Curated Styles
+                <span className="hybrid-mono text-xs text-[#C7D7D0]">
+                  {selectedCount} {t("home.curatedStyles", "Curated Pieces")}
                 </span>
               )}
             </div>
           </div>
 
-          <div className="self-center sm:self-end shrink-0">
+          <div className="md:col-span-5 h-full flex items-center justify-center bg-[#0F201A] p-5 sm:p-8">
             <Image
-              className="w-44 xs:w-52 sm:w-72 md:w-80 object-cover rounded-xl"
+              className="w-full max-w-[300px] sm:max-w-[340px] aspect-square object-cover border border-white/15"
               src={featured.image || SpringImage}
               alt={`${featured.titleBold || "Spring"} ${
                 featured.titleRegular || "Collection"
               }`}
-              width={320}
-              height={320}
+              width={340}
+              height={340}
               loading="lazy"
             />
           </div>

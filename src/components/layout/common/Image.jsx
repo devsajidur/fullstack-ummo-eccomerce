@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  IMAGE_LOADING_PLACEHOLDER,
   PRODUCT_IMAGE_PLACEHOLDER,
   resolveProductImage,
 } from "../../../utils/productImage";
@@ -131,7 +132,9 @@ const Image = ({
   }
 
   const activeSrc =
-    isEager || inView ? finalSrc || PRODUCT_IMAGE_PLACEHOLDER : PRODUCT_IMAGE_PLACEHOLDER;
+    isEager || inView
+      ? finalSrc || PRODUCT_IMAGE_PLACEHOLDER
+      : IMAGE_LOADING_PLACEHOLDER;
 
   return (
     <img

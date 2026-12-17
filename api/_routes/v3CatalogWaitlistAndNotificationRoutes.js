@@ -6,8 +6,8 @@ import {
 import {
   asSafeId,
   parseJsonBody,
+  requireAdminPermission,
   resolveCaller,
-  sendDemoReadOnlyForbidden,
   sendJson,
 } from "../security.js";
 import {
@@ -40,19 +40,8 @@ import {
 import { INITIAL_CATALOG_SEED } from "../../src/services/catalogSeed.js";
 import { normalizeColorList, normalizeSizeList } from "../../src/utils/productVariants.js";
 
-function requireOwnerAdmin(req, res, caller) {
-  if (caller.isDemoAdmin) {
-    sendDemoReadOnlyForbidden(req, res);
-    return false;
-  }
-  if (!caller.isAdmin) {
-    sendJson(req, res, caller.isAuthenticated ? 403 : 401, {
-      error: "Owner Administrator authorization required.",
-      code: "OWNER_ADMIN_REQUIRED",
-    });
-    return false;
-  }
-  return true;
+function requireScopedAdmin(req, res, caller, permission) {
+  return requireAdminPermission(req, res, caller, permission);
 }
 
 export async function handleV3CatalogWaitlistAndNotificationRoutes({
@@ -72,7 +61,7 @@ export async function handleV3CatalogWaitlistAndNotificationRoutes({
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "products.view")) return true;
 
     const format = String(urlObj.searchParams.get("format") || "json").toLowerCase();
     const csv = generateBulkCsvTemplate();
@@ -102,7 +91,7 @@ export async function handleV3CatalogWaitlistAndNotificationRoutes({
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "products.export")) return true;
 
     const csv = exportCatalogToBulkCsv(state);
     const format = String(urlObj.searchParams.get("format") || "json").toLowerCase();
@@ -132,7 +121,7 @@ export async function handleV3CatalogWaitlistAndNotificationRoutes({
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "products.view")) return true;
 
     const jobs = (state.v3?.bulkImportJobs || []).map((j) => ({
       importJobId: j.importJobId,
@@ -168,7 +157,7 @@ export async function handleV3CatalogWaitlistAndNotificationRoutes({
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "products.create")) return true;
 
     let previewJob;
     await commitDurableMongoWrite(async (db) => {
@@ -211,7 +200,7 @@ export async function handleV3CatalogWaitlistAndNotificationRoutes({
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "products.approve")) return true;
 
     const importJobId = asSafeId(body.importJobId, 64);
     if (!importJobId) {
@@ -255,7 +244,7 @@ export async function handleV3CatalogWaitlistAndNotificationRoutes({
     const { sanitized: body } = await parseJsonBody(req);
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "products.update")) return true;
 
     const importJobId = asSafeId(body.importJobId, 64);
     const existing = (state.v3?.bulkImportJobs || []).find(
@@ -300,7 +289,7 @@ export async function handleV3CatalogWaitlistAndNotificationRoutes({
     const { sanitized: body } = await parseJsonBody(req);
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "products.approve")) return true;
 
     const importJobId = asSafeId(body.importJobId, 64);
     if (!importJobId) {
@@ -338,7 +327,7 @@ export async function handleV3CatalogWaitlistAndNotificationRoutes({
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "inventory.update")) return true;
 
     const productId = asSafeId(body.productId, 64);
     const size = asSafeId(body.size || "", 32);
@@ -577,7 +566,7 @@ export async function handleV3CatalogWaitlistAndNotificationRoutes({
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "inventory.view")) return true;
 
     const summary = buildAdminWaitlistDemandSummary(state);
     sendJson(req, res, 200, { status: "ok", ...summary });
@@ -592,7 +581,7 @@ export async function handleV3CatalogWaitlistAndNotificationRoutes({
     const { sanitized: body } = await parseJsonBody(req);
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "inventory.approve")) return true;
 
     let report;
     await commitDurableMongoWrite(async (db) => {

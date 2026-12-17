@@ -216,6 +216,16 @@ export function sanitizeBanners(raw) {
       return s;
     });
   }
+  if (merged.shopHeader && typeof merged.shopHeader === "object") {
+    const rawShopTitle = String(merged.shopHeader.title || "").trim();
+    merged.shopHeader = {
+      ...DEFAULT_BANNERS.shopHeader,
+      ...merged.shopHeader,
+      title: rawShopTitle.toUpperCase().includes("HUP BATA")
+        ? "ALL COLLECTIONS"
+        : rawShopTitle || "ALL COLLECTIONS",
+    };
+  }
   return merged;
 }
 

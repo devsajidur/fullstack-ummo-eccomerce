@@ -10,10 +10,10 @@
 function matchesFilter(doc, filter = {}) {
   if (!filter || typeof filter !== "object") return true;
   if (Array.isArray(filter.$or)) {
-    return filter.$or.some((sub) => matchesFilter(doc, sub));
+    if (!filter.$or.some((sub) => matchesFilter(doc, sub))) return false;
   }
   if (Array.isArray(filter.$and)) {
-    return filter.$and.every((sub) => matchesFilter(doc, sub));
+    if (!filter.$and.every((sub) => matchesFilter(doc, sub))) return false;
   }
   for (const [key, expected] of Object.entries(filter)) {
     if (key.startsWith("$")) continue;
@@ -21,6 +21,11 @@ function matchesFilter(doc, filter = {}) {
       ? key.split(".").reduce((acc, part) => (acc ? acc[part] : undefined), doc)
       : doc?.[key];
     if (expected && typeof expected === "object" && !Array.isArray(expected)) {
+      if ("$exists" in expected) {
+        const exists = actual !== undefined;
+        if (exists !== Boolean(expected.$exists)) return false;
+        continue;
+      }
       if ("$in" in expected && Array.isArray(expected.$in)) {
         if (!expected.$in.includes(actual)) return false;
         continue;

@@ -21,24 +21,37 @@ import {
 import toast, { Toaster } from "react-hot-toast";
 import {
   Heart,
-  LayoutDashboard, LifeBuoy,
+  LayoutDashboard,
+  LifeBuoy,
   LogOut,
   MapPin,
   Package,
   RefreshCw,
+  RotateCcw,
   Settings,
   ShoppingBag,
   Truck,
 } from "lucide-react";
 import ProfileOrdersTab from "../components/profile/ProfileOrdersTab";
 import ProfileAddressesTab from "../components/profile/ProfileAddressesTab";
-import ProfileSettingsTab from "../components/profile/ProfileSettingsTab"; import ProfileSupportAndPrivacyTab from "../components/profile/ProfileSupportAndPrivacyTab";
+import ProfileSettingsTab from "../components/profile/ProfileSettingsTab";
+import ProfileSupportAndPrivacyTab from "../components/profile/ProfileSupportAndPrivacyTab";
+import ProfileReturnsAndLockerTab from "../components/profile/ProfileReturnsAndLockerTab";
 import { useLocalization } from "../i18n/LocalizationContext";
 
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
 });
+
+const ALLOWED_TABS = [
+  "overview",
+  "orders",
+  "returns",
+  "addresses",
+  "support",
+  "settings",
+];
 
 const ProfilePage = () => {
   const navigate = useNavigate();
@@ -53,6 +66,7 @@ const ProfilePage = () => {
   );
   const [orders, setOrders] = useState([]);
   const [syncing, setSyncing] = useState(false);
+  const [rmaOrderId, setRmaOrderId] = useState("");
 
   // Account Settings State
   const [displayName, setDisplayName] = useState("");
@@ -73,10 +87,7 @@ const ProfilePage = () => {
 
   useEffect(() => {
     const tabParam = searchParams.get("tab");
-    if (
-      tabParam &&
-      ["overview", "orders", "addresses", "support", "settings"].includes(tabParam)
-    ) {
+    if (tabParam && ALLOWED_TABS.includes(tabParam)) {
       setActiveTab(tabParam);
     }
   }, [searchParams]);
@@ -84,6 +95,12 @@ const ProfilePage = () => {
   const handleTabChange = (nextTab) => {
     setActiveTab(nextTab);
     setSearchParams({ tab: nextTab });
+  };
+
+  const handleOpenReturnForOrder = (orderId) => {
+    setRmaOrderId(String(orderId || ""));
+    setActiveTab("returns");
+    setSearchParams({ tab: "returns" });
   };
 
   useEffect(() => {
@@ -275,23 +292,23 @@ const ProfilePage = () => {
     return (
       <Container>
         <div className="py-16 px-4 text-center max-w-md mx-auto">
-          <h2 className="text-xl sm:text-2xl font-bold text-primary mb-2 uppercase">
-            Sign In Required
+          <h2 className="hybrid-serif text-xl sm:text-2xl font-bold text-[#121316] mb-2">
+            {t("auth.signInTitle", "Sign In Required")}
           </h2>
-          <p className="text-xs sm:text-sm text-gray-600 mb-6">
-            Please sign in to view your orders, track deliveries, and manage
-            your account settings.
+          <p className="text-xs sm:text-sm text-[#64635E] mb-6">
+            Please sign in to view your orders, track deliveries, request returns,
+            and manage your Personal Shopping Locker.
           </p>
           <div className="flex justify-center gap-3">
             <Link
               to="/login"
-              className="bg-primary text-white px-6 min-h-[44px] flex items-center text-xs font-bold uppercase tracking-wider rounded-lg"
+              className="bg-[#142A22] text-white px-6 min-h-[44px] flex items-center text-xs font-bold uppercase tracking-wider"
             >
               Sign In
             </Link>
             <Link
               to="/register"
-              className="border border-primary text-primary px-6 min-h-[44px] flex items-center text-xs font-bold uppercase tracking-wider rounded-lg"
+              className="border border-[#121316] text-[#121316] px-6 min-h-[44px] flex items-center text-xs font-bold uppercase tracking-wider bg-white"
             >
               Register
             </Link>
@@ -306,9 +323,7 @@ const ProfilePage = () => {
     .reduce((sum, o) => sum + Number(o.total ?? o.totalAmount ?? 0), 0);
 
   const activeDeliveries = orders.filter(
-    (o) =>
-      o.status !== "CANCELLED" &&
-      o.status !== "DELIVERED"
+    (o) => o.status !== "CANCELLED" && o.status !== "DELIVERED"
   );
 
   const navTabs = [
@@ -319,30 +334,40 @@ const ProfilePage = () => {
     },
     {
       id: "orders",
-      label: `${t("profile.orders", "My Orders")} (${orders.length})`,
+      label: `${t("profile.orders", "Orders & Tracking")} (${orders.length})`,
       icon: Package,
+    },
+    {
+      id: "returns",
+      label: `${t("profile.returns", "Returns & Locker")} (${wishProduct.length})`,
+      icon: RotateCcw,
     },
     {
       id: "addresses",
       label: `${t("profile.addresses", "Addresses")} (${addresses.length})`,
-      icon: MapPin, }, { id: "support", label: "Support, Waitlist & Privacy", icon: LifeBuoy,
+      icon: MapPin,
+    },
+    {
+      id: "support",
+      label: t("profile.support", "Support & Restock"),
+      icon: LifeBuoy,
     },
     {
       id: "settings",
-      label: t("profile.settings", "Account Settings"),
+      label: t("profile.settings", "Security & Alerts"),
       icon: Settings,
     },
   ];
 
   return (
-    <section className="py-6 sm:py-10 px-3 sm:px-4 bg-gray-50/60 min-h-[80vh]">
+    <section className="py-6 sm:py-10 px-3 sm:px-4 bg-[#FAF9F7] min-h-[80vh]">
       <Toaster />
       <Container>
         <div className="max-w-5xl mx-auto">
-          {/* Customer Profile Header Card (No Public Admin Panel Link per Gate 1 & Gate 9) */}
-          <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          {/* Unified Hybrid Clientèle Personal Shopping Header (Zero Public Admin Links) */}
+          <div className="bg-[#142A22] text-[#FAF9F7] border border-[#224236] p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-gray-900 bg-gray-100 shrink-0">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[#E8C496] bg-[#0D1C16] shrink-0">
                 <Image
                   className="w-full h-full object-cover"
                   src={
@@ -354,13 +379,13 @@ const ProfilePage = () => {
                 />
               </div>
               <div className="min-w-0">
-                <span className="inline-block text-[10px] font-bold uppercase tracking-widest bg-gray-900 text-white px-2.5 py-0.5 rounded-full">
-                  Verified Customer
+                <span className="hybrid-mono inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-[#E8C496]">
+                  CLIENTÈLE PERSONAL LOCKER · VERIFIED
                 </span>
-                <h1 className="text-lg sm:text-2xl font-bold text-gray-900 mt-1 truncate">
+                <h1 className="hybrid-serif text-lg sm:text-2xl font-bold text-[#FAF9F7] mt-1 truncate">
                   {displayName || user.displayName || "Uomo Customer"}
                 </h1>
-                <p className="text-xs sm:text-sm text-gray-500 truncate">
+                <p className="text-xs sm:text-sm text-[#C7D7D0] truncate">
                   {user.email}
                 </p>
               </div>
@@ -370,7 +395,7 @@ const ProfilePage = () => {
               <button
                 type="button"
                 onClick={() => loadCustomerOrdersAndProfile(user)}
-                className="inline-flex items-center gap-1.5 text-xs font-bold border border-gray-200 bg-white px-3.5 min-h-[40px] rounded-lg hover:bg-gray-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold border border-white/25 bg-white/10 text-white px-3.5 min-h-[40px] hover:bg-white/20 cursor-pointer"
               >
                 <RefreshCw
                   size={14}
@@ -381,7 +406,7 @@ const ProfilePage = () => {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 text-xs font-bold bg-red-600 text-white px-4 min-h-[40px] rounded-lg hover:bg-red-700 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold bg-[#C8231E] text-white px-4 min-h-[40px] hover:bg-red-700 cursor-pointer"
               >
                 <LogOut size={14} />
                 {t("profile.logout", "Sign Out")}
@@ -389,44 +414,44 @@ const ProfilePage = () => {
             </div>
           </div>
 
-          {/* 4-Card Responsive Customer KPI Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mt-4 sm:mt-6">
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                {t("profile.totalOrders", "Total Orders")}
+          {/* 4-Card Responsive Customer Telemetry Strip */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mt-4 sm:mt-5">
+            <div className="bg-white border border-[#E5E2DA] p-4">
+              <span className="hybrid-mono text-[10px] font-bold uppercase tracking-wider text-[#64635E]">
+                {t("profile.totalOrders", "Orders Placed")}
               </span>
-              <p className="text-xl sm:text-2xl font-extrabold text-gray-900 mt-1">
+              <p className="hybrid-mono text-xl sm:text-2xl font-extrabold text-[#121316] mt-1">
                 {orders.length}
               </p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+            <div className="bg-white border border-[#E5E2DA] p-4">
+              <span className="hybrid-mono text-[10px] font-bold uppercase tracking-wider text-[#64635E]">
                 {t("profile.activeOrdersCount", "Active Deliveries")}
               </span>
-              <p className="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">
+              <p className="hybrid-mono text-xl sm:text-2xl font-extrabold text-[#142A22] mt-1">
                 {activeDeliveries.length}
               </p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                {t("profile.savedWishlist", "Saved in Wishlist")}
+            <div className="bg-white border border-[#E5E2DA] p-4">
+              <span className="hybrid-mono text-[10px] font-bold uppercase tracking-wider text-[#64635E]">
+                {t("profile.savedWishlist", "Saved Pieces")}
               </span>
-              <p className="text-xl sm:text-2xl font-extrabold text-[#C32929] mt-1">
+              <p className="hybrid-mono text-xl sm:text-2xl font-extrabold text-[#C8231E] mt-1">
                 {wishProduct.length}
               </p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                {t("profile.totalSpent", "Total Spent")}
+            <div className="bg-white border border-[#E5E2DA] p-4">
+              <span className="hybrid-mono text-[10px] font-bold uppercase tracking-wider text-[#64635E]">
+                {t("profile.totalSpent", "Settled Spend (USD)")}
               </span>
-              <p className="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">
+              <p className="hybrid-mono text-xl sm:text-2xl font-extrabold text-[#142A22] mt-1">
                 {currency.format(totalSpent)}
               </p>
             </div>
           </div>
 
-          {/* Mobile-Friendly Scrollable Navigation Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 mt-6 mb-5 border-b border-gray-200 no-scrollbar">
+          {/* Mobile-Friendly Navigation Tabs */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mt-5 mb-5 border-b border-[#E5E2DA] no-scrollbar">
             {navTabs.map((tab) => {
               const IconComponent = tab.icon;
               const isActive = activeTab === tab.id;
@@ -435,10 +460,10 @@ const ProfilePage = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => handleTabChange(tab.id)}
-                  className={`inline-flex items-center gap-2 px-4 min-h-[42px] rounded-t-lg text-xs font-bold uppercase tracking-wider whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-2 px-3.5 min-h-[42px] text-xs font-bold uppercase tracking-wider whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
                     isActive
-                      ? "border-gray-900 text-gray-900 bg-white"
-                      : "border-transparent text-gray-500 hover:text-gray-800"
+                      ? "border-[#142A22] text-[#142A22] bg-white"
+                      : "border-transparent text-[#64635E] hover:text-[#121316]"
                   }`}
                 >
                   <IconComponent size={15} />
@@ -451,18 +476,17 @@ const ProfilePage = () => {
           {/* Tab Content */}
           {activeTab === "overview" && (
             <div className="space-y-6">
-              {/* Active Deliveries Card */}
-              <div className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6">
+              <div className="bg-white border border-[#E5E2DA] p-4 sm:p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-gray-900 flex items-center gap-2">
-                    <Truck size={17} className="text-amber-600" />
-                    {t("profile.activeDeliveries", "Active Deliveries")} (
+                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#121316] flex items-center gap-2">
+                    <Truck size={17} className="text-[#142A22]" />
+                    {t("profile.activeDeliveries", "In-Transit Parcels")} (
                     {activeDeliveries.length})
                   </h2>
                   <button
                     type="button"
                     onClick={() => handleTabChange("orders")}
-                    className="text-xs font-bold text-gray-900 underline cursor-pointer"
+                    className="text-xs font-bold text-[#142A22] underline cursor-pointer"
                   >
                     View All Orders
                   </button>
@@ -471,49 +495,50 @@ const ProfilePage = () => {
                   <ProfileOrdersTab
                     orders={activeDeliveries.slice(0, 2)}
                     onCancelOrder={handleCancelCustomerOrder}
+                    onRequestReturn={handleOpenReturnForOrder}
                   />
                 ) : (
-                  <p className="text-xs text-gray-500 py-3">
+                  <p className="text-xs text-[#64635E] py-3">
                     No active deliveries in transit right now.
                   </p>
                 )}
               </div>
 
-              {/* Quick Shortcuts */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                <Link
-                  to="/wishlist"
-                  className="bg-white border border-gray-200 rounded-xl p-4 flex items-center justify-between hover:border-gray-900 transition-colors"
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <button
+                  type="button"
+                  onClick={() => handleTabChange("returns")}
+                  className="bg-white border border-[#E5E2DA] p-4 flex items-center justify-between hover:border-[#142A22] transition-colors text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-red-50 text-[#C32929] flex items-center justify-center">
+                    <div className="w-10 h-10 bg-red-50 text-[#C8231E] flex items-center justify-center">
                       <Heart size={18} />
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold uppercase text-gray-900">
-                        My Wishlist
+                      <h3 className="text-xs font-bold uppercase text-[#121316]">
+                        Saved Locker &amp; Returns
                       </h3>
-                      <p className="text-[11px] text-gray-500">
-                        {wishProduct.length} saved items
+                      <p className="text-[11px] text-[#64635E]">
+                        {wishProduct.length} saved items • RMA Portal
                       </p>
                     </div>
                   </div>
-                </Link>
+                </button>
 
                 <Link
                   to="/discounts"
-                  className="bg-white border border-gray-200 rounded-xl p-4 flex items-center justify-between hover:border-gray-900 transition-colors"
+                  className="bg-white border border-[#E5E2DA] p-4 flex items-center justify-between hover:border-[#142A22] transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
+                    <div className="w-10 h-10 bg-[#E6F1EC] text-[#142A22] flex items-center justify-center">
                       <ShoppingBag size={18} />
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold uppercase text-gray-900">
-                        Today&apos;s Deals
+                      <h3 className="text-xs font-bold uppercase text-[#121316]">
+                        Verified Markdowns
                       </h3>
-                      <p className="text-[11px] text-gray-500">
-                        Explore verified discounts
+                      <p className="text-[11px] text-[#64635E]">
+                        Original vs. sale USD pricing
                       </p>
                     </div>
                   </div>
@@ -522,17 +547,17 @@ const ProfilePage = () => {
                 <button
                   type="button"
                   onClick={() => handleTabChange("addresses")}
-                  className="bg-white border border-gray-200 rounded-xl p-4 flex items-center justify-between hover:border-gray-900 transition-colors text-left cursor-pointer"
+                  className="bg-white border border-[#E5E2DA] p-4 flex items-center justify-between hover:border-[#142A22] transition-colors text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                    <div className="w-10 h-10 bg-[#F2F0EA] text-[#121316] flex items-center justify-center">
                       <MapPin size={18} />
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold uppercase text-gray-900">
+                      <h3 className="text-xs font-bold uppercase text-[#121316]">
                         Saved Addresses
                       </h3>
-                      <p className="text-[11px] text-gray-500">
+                      <p className="text-[11px] text-[#64635E]">
                         {addresses.length} delivery locations
                       </p>
                     </div>
@@ -546,6 +571,15 @@ const ProfilePage = () => {
             <ProfileOrdersTab
               orders={orders}
               onCancelOrder={handleCancelCustomerOrder}
+              onRequestReturn={handleOpenReturnForOrder}
+            />
+          )}
+
+          {activeTab === "returns" && (
+            <ProfileReturnsAndLockerTab
+              orders={orders}
+              wishItems={wishProduct}
+              initialOrderId={rmaOrderId}
             />
           )}
 
@@ -559,8 +593,13 @@ const ProfilePage = () => {
             />
           )}
 
-          {activeTab === "support" && <ProfileSupportAndPrivacyTab user={user} />} {activeTab === "settings" && (
+          {activeTab === "support" && (
+            <ProfileSupportAndPrivacyTab user={user} />
+          )}
+
+          {activeTab === "settings" && (
             <ProfileSettingsTab
+              userUid={user.uid}
               userEmail={user.email}
               displayName={displayName}
               setDisplayName={setDisplayName}

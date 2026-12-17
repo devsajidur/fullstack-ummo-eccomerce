@@ -2,9 +2,11 @@ import React from "react";
 import categorydata from "../../../api/categorydata.json";
 import Image from "../common/Image";
 import { useNavigate } from "react-router";
+import { useLocalization } from "../../../i18n/LocalizationContext";
 
 const Category = () => {
   const navigate = useNavigate();
+  const { t } = useLocalization();
   const isMobileViewport =
     typeof window !== "undefined" && window.innerWidth < 768;
 
@@ -21,56 +23,76 @@ const Category = () => {
     }
   }
 
+  function resolveTileLabel(item) {
+    const num = Number(item.id);
+    if (num === 1) return t("dept.women", "WOMEN");
+    if (num === 2) return t("dept.men", "MEN");
+    if (num === 3) return t("dept.kids", "KIDS");
+    return t("dept.giftCards", "E-GIFT CARDS");
+  }
+
   return (
-    <div className="xl:mt-20 lg:mt-10 mt-4 px-3 xl:px-0 mb-3">
+    <section className="xl:mt-14 lg:mt-10 mt-5 px-3 xl:px-0 mb-4">
       <div className="container">
-        <div className="flex flex-col md:grid md:grid-cols-4 gap-3.75 md:gap-3 lg:gap-7.5">
+        <div className="flex flex-col md:grid md:grid-cols-4 gap-3.5 md:gap-4 lg:gap-6">
           {categorydata.map((item) => (
             <div
               key={item.id}
               onClick={() => handleNavigateDepartment(item.id)}
-              className={`h-64 sm:h-71.25 md:h-auto lg:h-auto w-full relative rounded-lg overflow-hidden cursor-pointer group ${
+              className={`h-64 sm:h-72 md:h-auto w-full relative border border-[#E5E2DA] bg-[#F2F0EA] overflow-hidden cursor-pointer group ${
                 item.id == 1
-                  ? "col-span-2 row-span-2"
+                  ? "md:col-span-2 md:row-span-2 md:min-h-[440px]"
                   : item.id == 2
-                    ? "col-span-2"
-                    : ""
+                    ? "md:col-span-2 md:min-h-[212px]"
+                    : "md:min-h-[212px]"
               }`}
             >
               <Image
-                className="h-full w-full object-cover object-[80%] transition-transform duration-500 group-hover:scale-105"
+                className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
+                  item.id == 4 ? "object-right" : "object-[80%]"
+                }`}
                 src={item.image}
                 alt={`${item.name} collection`}
                 width={
-                  isMobileViewport ? (item.id == 1 ? 360 : 300) : 480
+                  isMobileViewport ? (item.id == 1 ? 360 : 300) : 520
                 }
                 height={320}
                 loading={item.id == 1 ? "eager" : "lazy"}
                 fetchPriority={item.id == 1 ? "high" : "low"}
               />
-              <div className="absolute bottom-6 left-6 sm:bottom-10 sm:left-10 md:bottom-3 pr-2 md:left-3 lg:left-5 lg:bottom-5 xl:bottom-10 xl:left-10">
-                <h3 className="uppercase text-xs md:text-[12px] lg:text-sm leading-6 font-semibold tracking-wider text-primary">
-                  hot list
-                </h3>
-                <h2 className="uppercase font-medium text-[20px] sm:text-[22px] md:text-[16px] lg:text-[18px] xl:text-[26px] text-primary">
-                  <span className="font-bold block lg:inline">{item.name}</span>{" "}
-                  collection
+              <div className="absolute inset-0 bg-gradient-to-r from-[#FAF9F7]/90 via-[#FAF9F7]/45 to-transparent pointer-events-none" />
+              <div className="absolute bottom-5 left-5 sm:bottom-8 sm:left-8 md:bottom-4 md:left-4 lg:left-6 lg:bottom-6 pr-3 max-w-[68%]">
+                <span className="hybrid-mono uppercase text-[10px] font-bold tracking-[0.18em] text-[#142A22]">
+                  {t("home.hotList", "Curated Edit")}
+                </span>
+                <h2 className="hybrid-serif text-[20px] sm:text-[24px] md:text-[18px] lg:text-[22px] xl:text-[26px] text-[#121316] leading-tight mt-0.5">
+                  <span className="font-bold">{resolveTileLabel(item)}</span>{" "}
+                  {Number(item.id) !== 4 && (
+                    <span className="font-normal">
+                      {t("home.collection", "Collection")}
+                    </span>
+                  )}
                 </h2>
                 {item.id == 4 && (
-                  <p className="text-[13px] lg:text-sm md:text-[12px] leading-5 lg:leading-6 md:leading-4 font-normal text-primary max-w-53.25 xl:mt-2 mb-3 xl:mb-4 md:mb-1">
-                    Surprise someone with the gift they really want.
+                  <p className="text-xs leading-relaxed text-[#4A4945] max-w-[210px] mt-1 mb-2">
+                    {t(
+                      "home.giftCardDesc",
+                      "Instant digital & physical Atelier gift vouchers in USD."
+                    )}
                   </p>
                 )}
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex items-center gap-2 mt-2">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleNavigateDepartment(item.id);
                     }}
-                    className='uppercase text-primary font-bold text-xs lg:text-sm cursor-pointer md:text-[12px] leading-6 after:content-[""] after:w-8 group-hover:after:w-14 after:duration-300 after:h-0.5 after:bg-primary after:absolute after:bottom-0 relative after:left-0'
+                    className='uppercase text-[#121316] font-extrabold text-[11px] tracking-[0.14em] cursor-pointer leading-6 after:content-[""] after:w-8 group-hover:after:w-14 after:duration-300 after:h-[1.5px] after:bg-[#142A22] after:absolute after:bottom-0 relative after:left-0'
                   >
-                    {item.id == 4 ? "DISCOVER DEALS" : "SHOP NOW"}
+                    {item.id == 4
+                      ? t("home.discoverDeals", "DISCOVER OFFERS")
+                      : t("home.shopNow", "SHOP NOW")}
                   </button>
                 </div>
               </div>
@@ -78,7 +100,7 @@ const Category = () => {
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

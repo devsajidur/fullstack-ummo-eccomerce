@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
 import { Flame } from "lucide-react";
-import Image from "../layout/common/Image";
 import AutoSlideStrip from "../layout/common/AutoSlideStrip";
 import { setShopOptions } from "../../slices/productSlice";
 import { getStoredBanners } from "../../services/api";
@@ -50,40 +49,29 @@ const ShopBanner = () => {
     dispatch(setShopOptions({ category: tab.category }));
   }
 
-  const isMobileViewport =
-    typeof window !== "undefined" && window.innerWidth < 768;
-  const bannerWidth = isMobileViewport ? 480 : 960;
-
   return (
     <div>
-      <div className="2xl:px-5 relative overflow-hidden">
-        <Image
-          className="w-full h-[180px] sm:h-[240px] lg:h-[280px] object-cover"
-          src={shopHeader.image || "/images/shop-banner.webp"}
-          alt={shopHeader.title || "Shop Banner"}
-          width={bannerWidth}
-          height={280}
-          loading="eager"
-          fetchPriority="high"
-        />
-
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3 sm:px-6">
-          <h1 className="font-bold text-2xl sm:text-4xl lg:text-[52px] text-black uppercase tracking-tight leading-tight">
+      <div className="bg-[#0D0E11] text-[#FAF9F7] border-b border-[#24262D] relative overflow-hidden">
+        <div className="container mx-auto px-4 sm:px-6 py-7 sm:py-10 flex flex-col items-center justify-center text-center">
+          <span className="hybrid-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C496] mb-2">
+            UOMO ATELIER · 194 VERIFIED SKUS
+          </span>
+          <h1 className="hybrid-serif font-bold text-2xl sm:text-4xl lg:text-[48px] text-[#FAF9F7] tracking-tight leading-tight">
             {activeTab.label === "ALL"
               ? shopHeader.title || "ALL COLLECTIONS"
               : activeTab.label}
           </h1>
-          <ul className="flex justify-center flex-wrap gap-x-3 sm:gap-x-5 gap-y-1.5 mt-3 max-w-4xl">
+          <ul className="flex justify-center flex-wrap gap-x-3 sm:gap-x-5 gap-y-1.5 mt-4 max-w-4xl">
             {SHOP_BANNER_TABS.map((item) => {
               const isSelected = activeCategory === item.category;
               return (
                 <li
                   key={item.id}
                   onClick={() => handleSelectCategory(item)}
-                  className={`font-medium text-[11px] sm:text-xs lg:text-sm whitespace-nowrap cursor-pointer relative pb-0.5 transition-colors after:content-[''] after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-black after:transition-all after:duration-300 ${
+                  className={`hybrid-mono text-[10px] sm:text-xs tracking-[0.12em] whitespace-nowrap cursor-pointer relative pb-1 transition-colors after:content-[''] after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:bg-[#E8C496] after:transition-all after:duration-300 ${
                     isSelected
-                      ? "text-black font-bold after:w-full"
-                      : "text-black/80 hover:text-black after:w-0 hover:after:w-2/3"
+                      ? "text-[#FAF9F7] font-extrabold after:w-full"
+                      : "text-[#A7A9B4] hover:text-white after:w-0 hover:after:w-2/3"
                   }`}
                 >
                   {item.label}

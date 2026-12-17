@@ -47,10 +47,10 @@ export default function ProductVariantPicker({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedSize(sz)}
-                  className={`min-w-11 h-10 px-3 text-xs font-semibold border rounded-sm cursor-pointer transition-all ${
+                  className={`min-w-[44px] min-h-[44px] px-3.5 text-xs font-bold border cursor-pointer transition-all ${
                     active
-                      ? "border-primary bg-primary text-white shadow-xs"
-                      : "border-gray-300 bg-white text-primary hover:border-primary"
+                      ? "border-[#121316] bg-[#121316] text-white shadow-2xs"
+                      : "border-[#D8D5CC] bg-white text-[#121316] hover:border-[#142A22]"
                   }`}
                 >
                   {sz}
@@ -78,10 +78,10 @@ export default function ProductVariantPicker({
                   aria-pressed={active}
                   aria-label={`Select ${variantInfo.colorLabel.toLowerCase()} ${col.name}`}
                   onClick={() => setSelectedColor(col.name)}
-                  className={`inline-flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full border text-xs font-medium cursor-pointer transition-all ${
+                  className={`inline-flex items-center gap-2 pl-2 pr-3.5 min-h-[44px] border text-xs font-semibold cursor-pointer transition-all ${
                     active
-                      ? "border-primary bg-gray-900 text-white shadow-xs"
-                      : "border-gray-200 bg-gray-50 text-gray-800 hover:border-gray-400"
+                      ? "border-[#142A22] bg-[#142A22] text-white shadow-2xs"
+                      : "border-[#D8D5CC] bg-white text-[#121316] hover:border-[#142A22]"
                   }`}
                 >
                   <span

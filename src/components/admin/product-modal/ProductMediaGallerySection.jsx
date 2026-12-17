@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
+  Camera,
   ImagePlus,
   Star,
   Trash2,
@@ -94,7 +95,28 @@ export default function ProductMediaGallerySection({
             />
           </label>
 
-          <label className="inline-flex items-center gap-1.5 border border-gray-900 text-gray-900 hover:bg-gray-100 px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 bg-[#142A22] hover:bg-[#0D0E11] text-white px-3 min-h-[38px] rounded-lg text-[11px] font-bold cursor-pointer">
+            <Camera size={13} />
+            {uploadingField === "cameraShot"
+              ? "Uploading..."
+              : "Camera Capture"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              capture="environment"
+              className="hidden"
+              disabled={Boolean(uploadingField)}
+              onChange={(e) =>
+                onCloudinaryFileUpload(
+                  e.target.files?.[0],
+                  productForm.thumbnail ? "galleryImage" : "thumbnail",
+                  "ummo_products"
+                )
+              }
+            />
+          </label>
+
+          <label className="inline-flex items-center gap-1.5 border border-gray-900 text-gray-900 hover:bg-gray-100 px-3 min-h-[38px] rounded-lg text-[11px] font-bold cursor-pointer">
             <ImagePlus size={13} />
             {uploadingField === "galleryImage"
               ? "Uploading..."

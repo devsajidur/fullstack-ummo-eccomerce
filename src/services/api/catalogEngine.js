@@ -58,6 +58,40 @@ export function notifyCatalogSubscribers() {
   });
 }
 
+function sanitizeProductGalleryImages(images, fallbackPrimary) {
+  const rawList = Array.isArray(images) ? images : [];
+  const cleaned = [];
+  const seen = new Set();
+  for (const raw of rawList) {
+    const url =
+      typeof raw === "string"
+        ? raw.trim()
+        : String(raw?.url || raw?.secure_url || raw?.src || "").trim();
+    if (!url) continue;
+    // Strip unverified external dummyjson placeholder URLs in favor of verified Cloudinary assets
+    if (url.includes("dummyjson.com")) continue;
+    if (
+      url.includes("banner.png") ||
+      url.includes("singleBigimage.png") ||
+      url.includes("SpringCollection.png")
+    ) {
+      continue;
+    }
+    if (!seen.has(url)) {
+      seen.add(url);
+      cleaned.push(url);
+    }
+  }
+  if (fallbackPrimary && !seen.has(fallbackPrimary)) {
+    cleaned.unshift(fallbackPrimary);
+  }
+  return cleaned.length > 0
+    ? cleaned
+    : fallbackPrimary
+      ? [fallbackPrimary]
+      : [];
+}
+
 function getDefaultProductTimer(item, index) {
   if (item?.discountEndTime && item.discountEndTime !== "none") {
     return item.discountEndTime;
@@ -218,10 +252,10 @@ function mergeWithAdminCatalog(baseProducts) {
       department: item.department || tax.department,
       subcategory: item.subcategory || tax.subcategory,
       thumbnail: cloudinaryThumb,
-      images: [
-        cloudinaryThumb,
-        ...(Array.isArray(item.images) ? item.images.slice(1) : []),
-      ],
+      images: sanitizeProductGalleryImages(
+        [cloudinaryThumb, ...(Array.isArray(item.images) ? item.images.slice(1) : [])],
+        cloudinaryThumb
+      ),
       discountPercentage: defaultDiscount,
       discountEndTime: defaultTimer,
       isFeaturedCollectionItem: featuredIdSet.has(idStr),
@@ -229,9 +263,18 @@ function mergeWithAdminCatalog(baseProducts) {
 
     if (customMap.has(idStr)) {
       const adminOverride = customMap.get(idStr);
+      const overridePrimary =
+        adminOverride.thumbnail && !String(adminOverride.thumbnail).includes("dummyjson.com")
+          ? adminOverride.thumbnail
+          : cloudinaryThumb;
       const combined = {
         ...enrichedBase,
         ...adminOverride,
+        thumbnail: overridePrimary,
+        images: sanitizeProductGalleryImages(
+          adminOverride.images || enrichedBase.images,
+          overridePrimary
+        ),
         isFeaturedCollectionItem: featuredIdSet.has(idStr),
         discountEndTime:
           adminOverride.discountEndTime !== undefined

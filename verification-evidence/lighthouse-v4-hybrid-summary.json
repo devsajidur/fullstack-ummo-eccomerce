@@ -1,0 +1,206 @@
+{
+  "executedAt": "2026-12-17T11:59:16.210Z",
+  "environment": "isolated-v4-hybrid-preview",
+  "targetDatabase": "ummo_ecommerce_preview",
+  "targets": {
+    "performance": 90,
+    "accessibility": 95,
+    "bestPractices": 95
+  },
+  "results": [
+    {
+      "page": "home",
+      "route": "/",
+      "mode": "mobile",
+      "scores": {
+        "performance": 92,
+        "accessibility": 96,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.9 s",
+        "lcp": "2.5 s",
+        "lcpMs": 2488,
+        "tbt": "270 ms",
+        "tbtMs": 266,
+        "cls": "0",
+        "clsNumeric": 0,
+        "si": "1.2 s"
+      },
+      "failingA11y": [
+        {
+          "id": "color-contrast",
+          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "page": "home",
+      "route": "/",
+      "mode": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 96,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.3 s",
+        "lcp": "0.5 s",
+        "lcpMs": 548,
+        "tbt": "0 ms",
+        "tbtMs": 0,
+        "cls": "0.009",
+        "clsNumeric": 0.0091,
+        "si": "0.4 s"
+      },
+      "failingA11y": [
+        {
+          "id": "color-contrast",
+          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "page": "shop",
+      "route": "/shop",
+      "mode": "mobile",
+      "scores": {
+        "performance": 92,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.9 s",
+        "lcp": "3.2 s",
+        "lcpMs": 3202,
+        "tbt": "130 ms",
+        "tbtMs": 129,
+        "cls": "0",
+        "clsNumeric": 0,
+        "si": "1.2 s"
+      },
+      "failingA11y": []
+    },
+    {
+      "page": "shop",
+      "route": "/shop",
+      "mode": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 96,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.3 s",
+        "lcp": "0.8 s",
+        "lcpMs": 792,
+        "tbt": "60 ms",
+        "tbtMs": 61,
+        "cls": "0.003",
+        "clsNumeric": 0.0033,
+        "si": "0.6 s"
+      },
+      "failingA11y": [
+        {
+          "id": "color-contrast",
+          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "page": "discounts",
+      "route": "/discounts",
+      "mode": "mobile",
+      "scores": {
+        "performance": 95,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.9 s",
+        "lcp": "2.7 s",
+        "lcpMs": 2698,
+        "tbt": "140 ms",
+        "tbtMs": 139,
+        "cls": "0",
+        "clsNumeric": 0,
+        "si": "1.3 s"
+      },
+      "failingA11y": []
+    },
+    {
+      "page": "discounts",
+      "route": "/discounts",
+      "mode": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.3 s",
+        "lcp": "0.6 s",
+        "lcpMs": 639,
+        "tbt": "0 ms",
+        "tbtMs": 0,
+        "cls": "0",
+        "clsNumeric": 0,
+        "si": "0.5 s"
+      },
+      "failingA11y": []
+    },
+    {
+      "page": "product-777",
+      "route": "/shop/777",
+      "mode": "mobile",
+      "scores": {
+        "performance": 92,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.9 s",
+        "lcp": "2.6 s",
+        "lcpMs": 2584,
+        "tbt": "260 ms",
+        "tbtMs": 255,
+        "cls": "0",
+        "clsNumeric": 0,
+        "si": "1.3 s"
+      },
+      "failingA11y": []
+    },
+    {
+      "page": "product-777",
+      "route": "/shop/777",
+      "mode": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.3 s",
+        "lcp": "0.5 s",
+        "lcpMs": 544,
+        "tbt": "0 ms",
+        "tbtMs": 0,
+        "cls": "0",
+        "clsNumeric": 0,
+        "si": "0.4 s"
+      },
+      "failingA11y": []
+    }
+  ]
+}

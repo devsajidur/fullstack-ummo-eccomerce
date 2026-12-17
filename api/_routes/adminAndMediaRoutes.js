@@ -7,25 +7,32 @@ import {
   getFullState,
 } from "../db.js";
 import {
+  ADMIN_SESSION_COOKIE,
   ADMIN_TOKEN_TTL_MS,
   asSafeEmail,
   asSafeId,
   checkAdminLoginRateLimitDurable,
+  clearAdminAuthCookies,
   clearAdminLoginFailuresDurable,
   createAdminSessionToken,
   DEMO_ADMIN_UID,
   DEMO_ADMIN_TOKEN_TTL_MS,
   isDemoAdminEnabled,
+  isLegacyOwnerAuthEnabled,
   getDemoAdminEmail,
   getMasterAdminEmail,
   getOwnerAuthSecuritySummary,
   isAuthSecretConfigured,
   MASTER_ADMIN_UID,
   parseJsonBody,
+  parseRequestCookies,
   recordAdminLoginFailureDurable,
+  requireAdminPermission,
+  requireSuperOwner,
   resolveCaller,
   revokeAdminSessionTokenDurable,
   sendJson,
+  setAdminAuthCookies,
   setOwnerAdminPasswordDurable,
   syncSecurityGuardFromDb,
   verifyAdminPasswordCredentials,
@@ -85,6 +92,14 @@ export async function handleAdminAndMediaRoutes({
   if (path === "/admin/login") {
     if (method !== "POST") {
       sendJson(req, res, 405, { error: "Method not allowed" });
+      return true;
+    }
+    if (!isLegacyOwnerAuthEnabled()) {
+      sendJson(req, res, 403, {
+        error:
+          "Legacy password login has been retired. Sign in with your verified Google SUPER_OWNER or invited staff account.",
+        code: "LEGACY_AUTH_RETIRED",
+      });
       return true;
     }
     if (!isAuthSecretConfigured()) {
@@ -203,12 +218,25 @@ export async function handleAdminAndMediaRoutes({
         matchingDbUser?.username ||
         "UOMO Store Administrator",
       role: "ADMIN",
+      adminRole: "SUPER_OWNER",
+      isSuperOwner: true,
     };
-    const adminToken = createAdminSessionToken(adminUser);
+    const adminToken = createAdminSessionToken({
+      ...adminUser,
+      adminRole: "SUPER_OWNER",
+      authProvider: "LEGACY_OWNER",
+    });
+    const csrfToken = setAdminAuthCookies(
+      req,
+      res,
+      adminToken,
+      ADMIN_TOKEN_TTL_MS
+    );
 
     sendJson(req, res, 200, {
       status: "ok",
       adminToken,
+      csrfToken,
       expiresAt: new Date(Date.now() + ADMIN_TOKEN_TTL_MS).toISOString(),
       user: adminUser,
     });
@@ -251,17 +279,7 @@ export async function handleAdminAndMediaRoutes({
 
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!caller.isAdmin) {
-      sendJson(req, res, caller.isAuthenticated ? 403 : 401, {
-        error: "Owner administrator authentication required.",
-      });
-      return true;
-    }
-    if (caller.isDemoAdmin) {
-      sendJson(req, res, 403, {
-        error: "Demo administrator accounts cannot change the owner password.",
-        demoRestricted: true,
-      });
+    if (!requireSuperOwner(req, res, caller)) {
       return true;
     }
 
@@ -335,16 +353,20 @@ export async function handleAdminAndMediaRoutes({
       sendJson(req, res, 405, { error: "Method not allowed" });
       return true;
     }
+    const cookies = parseRequestCookies(req);
     const tokenHeader =
       req.headers?.["x-admin-token"] ||
       req.headers?.["X-Admin-Token"] ||
       (String(req.headers?.authorization || "").startsWith("Bearer ")
         ? String(req.headers.authorization).slice(7).trim()
-        : "");
+        : "") ||
+      cookies[ADMIN_SESSION_COOKIE] ||
+      "";
     const revoked = await revokeAdminSessionTokenDurable(
       String(tokenHeader || ""),
       securityDb
     );
+    clearAdminAuthCookies(req, res);
     sendJson(req, res, 200, {
       status: "ok",
       revoked,
@@ -364,19 +386,34 @@ export async function handleAdminAndMediaRoutes({
       sendJson(req, res, 200, {
         status: "ok",
         isAdmin: true,
+        csrfToken: caller.csrfToken || undefined,
         user: {
           uid: caller.uid || ownerSummary.ownerUid || MASTER_ADMIN_UID,
           email: caller.email || ownerSummary.ownerEmail || getMasterAdminEmail(),
           role: "ADMIN",
+          adminRole: caller.adminRole || "SUPER_OWNER",
+          isSuperOwner: Boolean(caller.isSuperOwner),
+          isStaffAdmin: Boolean(caller.isStaffAdmin),
+          staffId: caller.staffId || null,
+          authProvider: caller.authProvider || "LEGACY_OWNER",
+          permissions: caller.permissions || {},
           ...(caller.isDemoAdmin ? { isDemo: true } : {}),
         },
-        securityStatus: caller.isDemoAdmin ? { demoReadOnly: true } : {
-          ...ownerSummary,
-          mongoConnected: Boolean(securityDb),
-          cloudinarySigningConfigured: Boolean(
-            getCloudinarySecret() && getCloudinaryApiKey()
-          ),
-        },
+        securityStatus: caller.isDemoAdmin
+          ? { demoReadOnly: true }
+          : caller.isSuperOwner
+            ? {
+                ...ownerSummary,
+                mongoConnected: Boolean(securityDb),
+                cloudinarySigningConfigured: Boolean(
+                  getCloudinarySecret() && getCloudinaryApiKey()
+                ),
+              }
+            : {
+                roleScoped: true,
+                adminRole: caller.adminRole,
+                mongoConnected: Boolean(securityDb),
+              },
       });
       return true;
     }
@@ -408,10 +445,7 @@ export async function handleAdminAndMediaRoutes({
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!caller.isAdmin) {
-      sendJson(req, res, 403, {
-        error: "Admin authorization required to upload media assets.",
-      });
+    if (!requireAdminPermission(req, res, caller, "media.create")) {
       return true;
     }
 

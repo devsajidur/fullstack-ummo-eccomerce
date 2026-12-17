@@ -255,3 +255,59 @@
   width: 0;
   height: 0;
 }
+
+/* Unified Custom Hybrid Design Tokens (C02 Foundation + C01 Editorial + C03 Product-First) */
+html, body {
+  background-color: #FAF9F7;
+  color: #121316;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[lang="bn"] body {
+  font-family: "Jost", "Noto Sans Bengali", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+  line-height: 1.65;
+}
+
+.hybrid-paper-masthead {
+  background-color: #FAF9F6;
+  background-image: radial-gradient(rgba(18, 19, 22, 0.032) 1px, transparent 0);
+  background-size: 14px 14px;
+}
+
+.hybrid-serif {
+  font-family: Georgia, "Times New Roman", Times, serif;
+}
+
+html[lang="bn"] .hybrid-serif {
+  font-family: "Noto Sans Bengali", Georgia, serif;
+}
+
+.hybrid-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.plinth-stone {
+  background-color: #F2F0EA;
+}
+
+.plinth-mint {
+  background-color: #E6F1EC;
+}
+
+.plinth-ice {
+  background-color: #EDF1F6;
+}
+
+.safe-area-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

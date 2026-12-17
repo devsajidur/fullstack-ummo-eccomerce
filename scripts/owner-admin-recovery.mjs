@@ -28,6 +28,11 @@ import {
   setOwnerAdminPasswordDurable,
   validateOwnerPasswordPolicy,
 } from "../api/security.js";
+import {
+  getSuperOwnerEmail,
+  loadAuthoritativeGoogleRbac,
+  resetSuperOwnerUidBindingForLocalCliRecovery,
+} from "../api/_services/enterpriseRbacService.js";
 
 loadServerEnv();
 
@@ -81,9 +86,10 @@ async function readNonInteractiveStdinLines() {
 
 async function main() {
   const cliArgs = process.argv.slice(2);
-  if (cliArgs.length > 0) {
+  const SAFE_FLAGS = new Set(["--status", "--reset-google-uid"]);
+  if (cliArgs.some((arg) => !SAFE_FLAGS.has(arg))) {
     console.error(
-      "[SECURITY BLOCK] Do not pass passwords or arguments on the command line (CLI arguments leak into shell history). Run `npm run admin:recover` and enter the password at the hidden prompt."
+      "[SECURITY BLOCK] Do not pass passwords or raw secrets on the command line (CLI arguments leak into shell history). Allowed flags: --status, --reset-google-uid, or no flags for hidden password recovery."
     );
     process.exitCode = 1;
     return;
@@ -94,6 +100,67 @@ async function main() {
       "[CONFIG ERROR] MONGODB_URI is not configured. Ensure `.env.local` contains your MongoDB Atlas connection string before running owner recovery."
     );
     process.exitCode = 1;
+    return;
+  }
+
+  if (cliArgs.includes("--status")) {
+    const db = await getMongoDb({ forceRetry: true, timeoutMs: 8000 });
+    if (!db) {
+      console.error("[DB ERROR] Unable to connect to MongoDB.");
+      process.exitCode = 1;
+      return;
+    }
+    try {
+      const rbac = await loadAuthoritativeGoogleRbac(db);
+      console.log("=== UMMO V4 — GOOGLE SUPER_OWNER RECOVERY STATUS ===");
+      console.log(`  Database              : ${db.databaseName}`);
+      console.log(`  Pinned SUPER_OWNER    : ${rbac.superOwner.email}`);
+      console.log(`  UID Bound (Immutable) : ${Boolean(rbac.superOwner.uid)}`);
+      console.log(`  Bound At              : ${rbac.superOwner.boundAt || "Awaiting first Google sign-in"}`);
+      console.log(`  Session Version       : ${rbac.superOwner.sessionVersion}`);
+      console.log(`  Active Staff Count    : ${rbac.staff.filter((s) => s.status === "ACTIVE").length}`);
+    } finally {
+      await closeMongoConnection();
+    }
+    return;
+  }
+
+  if (cliArgs.includes("--reset-google-uid")) {
+    const superEmail = getSuperOwnerEmail();
+    console.log("=== UMMO V4 — GOOGLE SUPER_OWNER UID RE-BOOTSTRAP RECOVERY ===");
+    console.log(`  Pinned SUPER_OWNER : ${superEmail}`);
+    console.log(
+      "  Effect             : Clears immutable UID lock and increments sessionVersion so all active owner sessions are revoked immediately, allowing the next verified Google sign-in from sajidur.dev@gmail.com to re-bind.\n"
+    );
+    const confirmPhrase = process.stdin.isTTY
+      ? await readHiddenPrompt("Type REBIND-SUPER-OWNER (hidden) to confirm: ")
+      : (await readNonInteractiveStdinLines()).newPassword;
+
+    if (confirmPhrase.trim() !== "REBIND-SUPER-OWNER") {
+      console.error("[ABORTED] Confirmation phrase did not match. No database changes made.");
+      process.exitCode = 1;
+      return;
+    }
+    const db = await getMongoDb({ forceRetry: true, timeoutMs: 8000 });
+    if (!db) {
+      console.error("[DB ERROR] Unable to connect to MongoDB.");
+      process.exitCode = 1;
+      return;
+    }
+    try {
+      const updated = await resetSuperOwnerUidBindingForLocalCliRecovery({
+        db,
+        newFirebaseUid: "",
+        reason: "Interactive local CLI --reset-google-uid recovery",
+      });
+      console.log("[GOOGLE OWNER RECOVERY READY]");
+      console.log(`  SUPER_OWNER Email     : ${updated.email}`);
+      console.log(`  New Session Version   : ${updated.sessionVersion}`);
+      console.log("  Prior Sessions Revoked: YES");
+      console.log("  Next Step             : Sign in at /admin using Google (sajidur.dev@gmail.com).");
+    } finally {
+      await closeMongoConnection();
+    }
     return;
   }
 

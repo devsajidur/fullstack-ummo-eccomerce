@@ -9,14 +9,20 @@ import {
   asSafeEmail,
   asSafeId,
   canAccessUser,
+  hasAdminPermission,
   parseJsonBody,
+  requireAdminPermission,
   resolveCaller,
   sendJson,
 } from "../security.js";
 import { validateCouponEligibility } from "../orderService.js";
 import { getConfiguredGatewaysStatus } from "../paymentService.js";
 import { triggerRestockNotificationsForVariant } from "../_services/waitlistAndNotificationService.js";
-import { buildCanonicalVariantKey } from "../_services/v3DomainModel.js";
+import {
+  buildCanonicalVariantKey,
+  maskContactDisplay,
+  recordAuditLog,
+} from "../_services/v3DomainModel.js";
 
 export async function handleStoreAndCouponRoutes({
   req,
@@ -45,24 +51,54 @@ export async function handleStoreAndCouponRoutes({
     }
 
     if (caller.isAdmin) {
+      const canViewOrders = hasAdminPermission(caller, "orders.view");
+      const canViewCustomers = hasAdminPermission(caller, "customers.view");
+      const canExportCustomers = hasAdminPermission(caller, "customers.export");
+      const canViewPayments =
+        hasAdminPermission(caller, "payments.view") ||
+        hasAdminPermission(caller, "refunds.view");
+      const canViewMarketing = hasAdminPermission(caller, "marketing.view");
+
+      const maskPii = !caller.isSuperOwner && !canExportCustomers && !canViewCustomers;
+      const rawOrders = canViewOrders
+        ? requestedUid
+          ? state.orders.filter((o) => String(o.userUid || o.id) === requestedUid)
+          : state.orders
+        : [];
+      const projectedOrders = maskPii
+        ? rawOrders.map((o) => ({
+            ...o,
+            email: maskContactDisplay(o.email || ""),
+            phone: maskContactDisplay(o.phone || ""),
+            streetAddress: o.streetAddress ? "***" : "",
+          }))
+        : rawOrders;
+
+      const rawUsers = canViewCustomers ? state.users : [];
+      const projectedUsers =
+        !caller.isSuperOwner && !canExportCustomers
+          ? rawUsers.map((u) => ({
+              ...u,
+              phone: u.phone ? maskContactDisplay(u.phone) : "",
+            }))
+          : rawUsers;
+
       sendJson(req, res, 200, {
         status: "ok",
         source,
         storeConfig: state.storeConfig,
-        orders: requestedUid
-          ? state.orders.filter(
-              (o) => String(o.userUid || o.id) === requestedUid
-            )
-          : state.orders,
-        payments: state.payments || [],
+        orders: projectedOrders,
+        payments: canViewPayments ? state.payments || [] : [],
         paymentGateways: getConfiguredGatewaysStatus(),
-        users: state.users,
-        addresses: requestedUid
-          ? state.addresses[requestedUid] || []
-          : state.addresses,
+        users: projectedUsers,
+        addresses: canViewCustomers
+          ? requestedUid
+            ? state.addresses[requestedUid] || []
+            : state.addresses
+          : {},
         reviews: productId ? state.reviews[productId] || [] : state.reviews,
-        messages: state.messages,
-        subscribers: state.subscribers,
+        messages: canViewCustomers ? state.messages : [],
+        subscribers: canViewMarketing ? state.subscribers : [],
       });
       return true;
     }
@@ -133,6 +169,133 @@ export async function handleStoreAndCouponRoutes({
       return true;
     }
 
+    // Granular server-side RBAC enforcement for every mutated storeConfig domain
+    if (!caller.isSuperOwner) {
+      let attemptedRecognizedSection = false;
+      if (Array.isArray(body.coupons)) {
+        attemptedRecognizedSection = true;
+        if (
+          !requireAdminPermission(
+            req,
+            res,
+            caller,
+            ["coupons.create", "coupons.update", "coupons.delete"],
+            { mode: "any" }
+          )
+        ) {
+          return true;
+        }
+      }
+      if (Array.isArray(body.discountCampaigns)) {
+        attemptedRecognizedSection = true;
+        if (
+          !requireAdminPermission(
+            req,
+            res,
+            caller,
+            ["discounts.create", "discounts.update", "discounts.delete"],
+            { mode: "any" }
+          )
+        ) {
+          return true;
+        }
+      }
+      if (body.banners && typeof body.banners === "object") {
+        attemptedRecognizedSection = true;
+        if (
+          !requireAdminPermission(
+            req,
+            res,
+            caller,
+            ["content.create", "content.update", "content.approve"],
+            { mode: "any" }
+          )
+        ) {
+          return true;
+        }
+      }
+      if (body.featuredCollection && typeof body.featuredCollection === "object") {
+        attemptedRecognizedSection = true;
+        if (
+          !requireAdminPermission(
+            req,
+            res,
+            caller,
+            ["marketing.create", "marketing.update", "content.update"],
+            { mode: "any" }
+          )
+        ) {
+          return true;
+        }
+      }
+      if (body.customTaxonomy && typeof body.customTaxonomy === "object") {
+        attemptedRecognizedSection = true;
+        if (
+          !requireAdminPermission(
+            req,
+            res,
+            caller,
+            ["categories.create", "categories.update", "categories.delete"],
+            { mode: "any" }
+          )
+        ) {
+          return true;
+        }
+      }
+      if (Array.isArray(body.deletedIds)) {
+        attemptedRecognizedSection = true;
+        const prevDeleted = new Set(
+          (state.storeConfig?.deletedIds || []).map((id) => String(id))
+        );
+        const hasNewDeletion = body.deletedIds.some(
+          (id) => !prevDeleted.has(String(id))
+        );
+        if (
+          hasNewDeletion &&
+          !requireAdminPermission(req, res, caller, "products.delete")
+        ) {
+          return true;
+        }
+      }
+      if (Array.isArray(body.customProducts)) {
+        attemptedRecognizedSection = true;
+        const prevCustomIds = new Set(
+          (state.storeConfig?.customProducts || []).map((p) => String(p.id))
+        );
+        const createsBrandNewCustom = body.customProducts.some(
+          (p) => p && Number(p.id) > 194 && !prevCustomIds.has(String(p.id))
+        );
+        if (createsBrandNewCustom) {
+          if (!requireAdminPermission(req, res, caller, "products.create")) {
+            return true;
+          }
+        } else if (
+          !requireAdminPermission(
+            req,
+            res,
+            caller,
+            ["products.update", "products.create", "inventory.update"],
+            { mode: "any" }
+          )
+        ) {
+          return true;
+        }
+      }
+      if (body.cartRules && typeof body.cartRules === "object") {
+        attemptedRecognizedSection = true;
+        if (!requireAdminPermission(req, res, caller, "shipping.approve")) {
+          return true;
+        }
+      }
+      if (!attemptedRecognizedSection) {
+        sendJson(req, res, 403, {
+          error: "Forbidden: Unrecognized or unauthorized store configuration mutation.",
+          code: "RBAC_PERMISSION_DENIED",
+        });
+        return true;
+      }
+    }
+
     const updatedConfig = {
       ...state.storeConfig,
       ...(Array.isArray(body.coupons) ? { coupons: body.coupons } : {}),
@@ -176,6 +339,13 @@ export async function handleStoreAndCouponRoutes({
           { $set: updatedConfig },
           { upsert: true }
         );
+      await recordAuditLog(state, db, {
+        action: "STORE_CONFIG_UPDATED",
+        caller,
+        targetType: "store_config",
+        targetId: "global",
+        summary: `Store configuration updated by ${caller.email || "admin"} (${caller.adminRole || "SUPER_OWNER"}).`,
+      });
 
       if (Array.isArray(body.customProducts)) {
         const tempState = { ...state, storeConfig: updatedConfig };

@@ -197,11 +197,12 @@ function buildSyntheticProduct777(nowIso) {
     stock: 6,
     status: "ACTIVE",
     thumbnail:
-      "https://res.cloudinary.com/wxjt7d8q/image/upload/f_auto,q_auto,w_600/ummo_products/product_12",
+      "https://res.cloudinary.com/wxjt7d8q/image/upload/f_auto,q_auto,w_600/ummo_products/product_85",
     image:
-      "https://res.cloudinary.com/wxjt7d8q/image/upload/f_auto,q_auto,w_600/ummo_products/product_12",
+      "https://res.cloudinary.com/wxjt7d8q/image/upload/f_auto,q_auto,w_600/ummo_products/product_85",
     images: [
-      "https://res.cloudinary.com/wxjt7d8q/image/upload/f_auto,q_auto,w_600/ummo_products/product_12",
+      "https://res.cloudinary.com/wxjt7d8q/image/upload/f_auto,q_auto,w_600/ummo_products/product_85",
+      "https://res.cloudinary.com/wxjt7d8q/image/upload/f_auto,q_auto,w_600/ummo_products/product_83",
     ],
     sizes: ["L", "M"],
     colors: [
@@ -418,16 +419,67 @@ export async function provisionAndVerifyPreviewDatabase({
         updatedAt: nowIso,
       });
     } else {
-      const has777 = (existingGlobal.customProducts || []).some(
+      const existing777 = (existingGlobal.customProducts || []).find(
         (p) => String(p.id) === "777"
       );
-      if (!has777) {
+      if (!existing777) {
         await previewDb
           .collection("store_config")
           .updateOne(
             { _id: "global" },
             { $push: { customProducts: syntheticProduct777 } }
           );
+      } else {
+        let customNeedsHeal = false;
+        const healedCustom = (existingGlobal.customProducts || []).map((p) => {
+          if (!p || typeof p !== "object") return p;
+          let nextP = { ...p };
+          if (
+            String(nextP.id) === "777" &&
+            String(nextP.thumbnail || "").includes("product_12")
+          ) {
+            nextP = {
+              ...nextP,
+              thumbnail: syntheticProduct777.thumbnail,
+              image: syntheticProduct777.image,
+              images: syntheticProduct777.images,
+            };
+            customNeedsHeal = true;
+          }
+          if (Array.isArray(nextP.images)) {
+            const cleanImgs = nextP.images.filter(
+              (u) => !String(u || "").includes("dummyjson.com")
+            );
+            if (cleanImgs.length !== nextP.images.length) {
+              nextP.images =
+                cleanImgs.length > 0
+                  ? cleanImgs
+                  : nextP.thumbnail
+                    ? [nextP.thumbnail]
+                    : [];
+              customNeedsHeal = true;
+            }
+          }
+          return nextP;
+        });
+
+        const patchFields = {};
+        if (customNeedsHeal) {
+          patchFields.customProducts = healedCustom;
+        }
+        if (
+          existingGlobal.banners?.shopHeader?.title &&
+          String(existingGlobal.banners.shopHeader.title)
+            .toUpperCase()
+            .includes("HUP BATA")
+        ) {
+          patchFields["banners.shopHeader.title"] = "ALL COLLECTIONS";
+        }
+        if (Object.keys(patchFields).length > 0) {
+          await previewDb
+            .collection("store_config")
+            .updateOne({ _id: "global" }, { $set: patchFields });
+        }
       }
     }
 

@@ -119,9 +119,10 @@ async function runV3BrowserCertification() {
               { size: "M", color: "Blue", stock: 4, price: 140, status: "ACTIVE" },
             ],
             thumbnail:
-              "https://res.cloudinary.com/wxjt7d8q/image/upload/f_auto,q_auto,w_600/ummo_products/product_12",
+              "https://res.cloudinary.com/wxjt7d8q/image/upload/f_auto,q_auto,w_600/ummo_products/product_85",
             images: [
-              "https://res.cloudinary.com/wxjt7d8q/image/upload/f_auto,q_auto,w_600/ummo_products/product_12",
+              "https://res.cloudinary.com/wxjt7d8q/image/upload/f_auto,q_auto,w_600/ummo_products/product_85",
+              "https://res.cloudinary.com/wxjt7d8q/image/upload/f_auto,q_auto,w_600/ummo_products/product_83",
             ],
           },
         ],

@@ -28,7 +28,7 @@ const Header = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const { t } = useLocalization();
+  const { t, lang, toggleLang } = useLocalization();
 
   const [user, setUser] = useState(null);
   const [open, setOpen] = useState(false);
@@ -314,7 +314,7 @@ const Header = () => {
 
   return (
     <>
-      <header className="py-3 lg:py-6 border-b border-[#eee] sticky top-0 z-40 bg-white/95 backdrop-blur-md">
+      <header className="py-2.5 lg:py-4 border-b border-[#E5E2DA] sticky top-0 z-40 hybrid-paper-masthead/95 backdrop-blur-md">
         <div
           role="status"
           aria-live="polite"
@@ -369,24 +369,33 @@ const Header = () => {
           </Link>
 
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={toggleLang}
+              aria-label="Toggle language between English and Bangla"
+              data-testid="mobile-header-locale-toggle"
+              className="min-h-[36px] px-2.5 rounded-md border border-[#D5D2C8] bg-white text-[11px] font-bold text-[#142A22] cursor-pointer"
+            >
+              {lang === "bn" ? "EN" : "বাংলা"}
+            </button>
             <Link
               to="/discounts"
               aria-label="View Today's Discounts"
-              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-[#C32929] hover:bg-red-50 transition-colors"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-[#C8231E] hover:bg-red-50 transition-colors"
             >
-              <Flame size={20} />
+              <Flame size={19} />
             </Link>
             <button
               type="button"
               aria-label={`Open Shopping Bag (${totalCartItems})`}
               onClick={openCartDrawerWithFocusSave}
-              className="relative min-w-[44px] min-h-[44px] -mr-1 flex items-center justify-center rounded-lg text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+              className="relative min-w-[44px] min-h-[44px] -mr-1 flex items-center justify-center rounded-lg text-[#121316] hover:bg-black/5 transition-colors cursor-pointer"
             >
               <ShoppingBag size={21} />
               <span
                 aria-hidden="true"
                 data-testid="mobile-header-cart-count"
-                className="absolute top-1.5 right-1.5 bg-[#C32929] h-4 min-w-[16px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center leading-none"
+                className="absolute top-1.5 right-1.5 bg-[#142A22] h-4 min-w-[16px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center leading-none"
               >
                 {totalCartItems}
               </span>

@@ -334,10 +334,11 @@ export function validateAndBuildServerOrder(body, state, caller, idempotencyKey 
       throw err;
     }
 
-    const qty = Number(rawItem?.quantity);
+    const rawQtyVal = rawItem?.quantity ?? rawItem?.quentity;
+    const qty = Number(rawQtyVal);
     if (!Number.isInteger(qty) || qty < 1 || qty > 99) {
       const err = new Error(
-        `Invalid quantity (${rawItem?.quantity}) for product ${itemId}. Must be an integer between 1 and 99.`
+        `Invalid quantity (${rawQtyVal}) for product ${itemId}. Must be an integer between 1 and 99.`
       );
       err.statusCode = 400;
       throw err;

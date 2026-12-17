@@ -1,5 +1,7 @@
 import {
   loginAdminWithServer,
+  loginAdminWithGoogleIdToken,
+  saveAdminCsrfToken,
   apiClient,
   logoutAdminWithServer,
   syncUserToMongo,
@@ -14,8 +16,14 @@ async function loadFirebaseAuth() {
   ]);
   cachedFirebaseModule = {
     auth: fbConfig.auth,
+    googleProvider: fbConfig.googleProvider,
+    browserPopupRedirectResolver: fbConfig.browserPopupRedirectResolver,
+    warmGoogleAuthPopup: fbConfig.warmGoogleAuthPopup,
     onAuthStateChanged: fbAuth.onAuthStateChanged,
     signInWithEmailAndPassword: fbAuth.signInWithEmailAndPassword,
+    signInWithPopup: fbAuth.signInWithPopup,
+    signInWithRedirect: fbAuth.signInWithRedirect,
+    getRedirectResult: fbAuth.getRedirectResult,
     signOut: fbAuth.signOut,
   };
   return cachedFirebaseModule;
@@ -57,6 +65,7 @@ const DEFAULT_AVATAR =
   "https://static.vecteezy.com/system/resources/thumbnails/009/292/244/small/default-avatar-icon-of-social-media-user-vector.jpg";
 
 export const MASTER_ADMIN_UID = "admin-ummo-master";
+export const SUPER_OWNER_EMAIL = "sajidur.dev@gmail.com";
 export const DEFAULT_ADMIN_EMAIL =
   import.meta.env.VITE_ADMIN_EMAIL || "admin@ummo.com";
 
@@ -153,7 +162,7 @@ export function isUserAdmin(user = getSessionUser()) {
   return Boolean(getAdminSessionToken());
 }
 
-export function setSessionUser(user, { adminToken = "" } = {}) {
+export function setSessionUser(user, { adminToken = "", csrfToken = "" } = {}) {
   if (!user) return null;
   const isVerifiedAdmin = String(user.role || "").toUpperCase() === "ADMIN";
   const normalized = {
@@ -163,6 +172,20 @@ export function setSessionUser(user, { adminToken = "" } = {}) {
     username: user.username || user.displayName || user.name || "Customer",
     photoURL: user.photoURL || user.profile_picture || DEFAULT_AVATAR,
     role: isVerifiedAdmin ? "ADMIN" : "CUSTOMER",
+    adminRole: isVerifiedAdmin
+      ? user.adminRole || (user.isDemo ? "DEMO_ADMIN" : "SUPER_OWNER")
+      : "NONE",
+    isSuperOwner: isVerifiedAdmin
+      ? user.isSuperOwner !== undefined
+        ? Boolean(user.isSuperOwner)
+        : !user.isDemo
+      : false,
+    staffId: isVerifiedAdmin ? user.staffId || null : null,
+    authProvider: user.authProvider || "FIREBASE",
+    permissions:
+      isVerifiedAdmin && user.permissions && typeof user.permissions === "object"
+        ? user.permissions
+        : {},
     isDemo: Boolean(user.isDemo),
   };
   try {
@@ -173,13 +196,18 @@ export function setSessionUser(user, { adminToken = "" } = {}) {
     } else if (!isVerifiedAdmin) {
       saveAdminSessionToken("");
     }
+    if (csrfToken) {
+      saveAdminCsrfToken(csrfToken);
+    } else if (!isVerifiedAdmin) {
+      saveAdminCsrfToken("");
+    }
     window.dispatchEvent(
       new CustomEvent("ummo:auth-changed", { detail: normalized })
     );
   } catch {
     // ignore
   }
-  if (!normalized.isDemo) syncUserToMongo({
+  if (!normalized.isDemo && !isVerifiedAdmin) syncUserToMongo({
     uid: normalized.uid,
     email: normalized.email,
     username: normalized.username,
@@ -281,7 +309,98 @@ export async function authenticateAdminLogin(email, password) {
 
   return setSessionUser(adminUser, {
     adminToken: serverResult?.adminToken || "",
+    csrfToken: serverResult?.csrfToken || "",
   });
+}
+
+/**
+ * Authenticates an Administrator (SUPER_OWNER `sajidur.dev@gmail.com` or invited Staff)
+ * using verified Firebase Google OAuth + server-side RS256 ID token verification.
+ */
+export async function authenticateAdminWithGoogle() {
+  const fb = await loadFirebaseAuth();
+  if (typeof fb.warmGoogleAuthPopup === "function") {
+    fb.warmGoogleAuthPopup();
+  }
+
+  let firebaseUser;
+  try {
+    const result = await fb.signInWithPopup(
+      fb.auth,
+      fb.googleProvider,
+      fb.browserPopupRedirectResolver
+    );
+    firebaseUser = result?.user || null;
+  } catch (popupErr) {
+    const code = String(popupErr?.code || "");
+    if (
+      code === "auth/popup-blocked" ||
+      code === "auth/operation-not-supported-in-this-environment"
+    ) {
+      await fb.signInWithRedirect(
+        fb.auth,
+        fb.googleProvider,
+        fb.browserPopupRedirectResolver
+      );
+      return null;
+    }
+    throw new Error(
+      code === "auth/popup-closed-by-user"
+        ? "Google sign-in window was closed before completing verification."
+        : popupErr?.message || "Google authentication failed.",
+      { cause: popupErr }
+    );
+  }
+
+  if (!firebaseUser) {
+    throw new Error("No verified Google user returned from Firebase.");
+  }
+
+  const idToken = await firebaseUser.getIdToken(true);
+  try {
+    const serverAuth = await loginAdminWithGoogleIdToken(idToken);
+    return setSessionUser(serverAuth.user, {
+      adminToken: serverAuth.adminToken || "",
+      csrfToken: serverAuth.csrfToken || "",
+    });
+  } catch (serverErr) {
+    try {
+      await fb.signOut(fb.auth);
+    } catch {
+      // ignore
+    }
+    throw serverErr;
+  }
+}
+
+export async function resumeAdminGoogleRedirectIfPresent() {
+  try {
+    const fb = await loadFirebaseAuth();
+    const redirectRes = await fb.getRedirectResult(
+      fb.auth,
+      fb.browserPopupRedirectResolver
+    );
+    if (!redirectRes?.user) return null;
+    const idToken = await redirectRes.user.getIdToken(true);
+    const serverAuth = await loginAdminWithGoogleIdToken(idToken);
+    return setSessionUser(serverAuth.user, {
+      adminToken: serverAuth.adminToken || "",
+      csrfToken: serverAuth.csrfToken || "",
+    });
+  } catch {
+    return null;
+  }
+}
+
+export function hasAdminPermissionClient(
+  permissionKey,
+  user = getSessionUser()
+) {
+  if (!user || String(user.role || "").toUpperCase() !== "ADMIN") return false;
+  if (user.isDemo) return false;
+  if (user.isSuperOwner || user.adminRole === "SUPER_OWNER") return true;
+  if (!permissionKey) return true;
+  return Boolean(user.permissions?.[permissionKey] === true);
 }
 
 export async function clearSessionUser() {
@@ -297,6 +416,7 @@ export async function clearSessionUser() {
     localStorage.removeItem(ACTIVE_USER_KEY);
     localStorage.removeItem("ummo_admin_unlocked");
     saveAdminSessionToken("");
+    saveAdminCsrfToken("");
     window.dispatchEvent(new CustomEvent("ummo:auth-changed", { detail: null }));
   } catch {
     // ignore
@@ -336,15 +456,13 @@ export function onUserChanged(callback) {
         unsubFirebase = fb.onAuthStateChanged(fb.auth, (u) => {
           firebaseUser = u;
           if (u) {
-            const isMasterEmail =
-              u.email?.toLowerCase() === DEFAULT_ADMIN_EMAIL.toLowerCase();
             const normalized = {
               uid: u.uid,
               email: u.email || "",
               username: u.displayName || u.email?.split("@")[0] || "Customer",
               displayName: u.displayName || u.email?.split("@")[0] || "Customer",
               photoURL: u.photoURL || DEFAULT_AVATAR,
-              role: isMasterEmail ? "ADMIN" : "CUSTOMER",
+              role: "CUSTOMER",
             };
             try {
               if (!localStorage.getItem(ACTIVE_USER_KEY)) {

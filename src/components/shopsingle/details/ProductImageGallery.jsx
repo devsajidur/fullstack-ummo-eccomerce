@@ -29,16 +29,16 @@ export default function ProductImageGallery({
                 setActiveImageIdx(idx);
               }}
               aria-label={`View ${resolvedAlt} image ${idx + 1}`}
-              className={`w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-sm bg-[#EDECE9] p-1 shrink-0 cursor-pointer transition-all ${
+              className={`w-16 h-16 sm:w-20 sm:h-20 border plinth-stone p-1.5 shrink-0 cursor-pointer transition-all ${
                 !showVideo && activeImageIdx === idx
-                  ? "border-primary"
-                  : "border-transparent opacity-70 hover:opacity-100"
+                  ? "border-[#142A22] ring-1 ring-[#142A22]"
+                  : "border-[#E5E2DA] opacity-75 hover:opacity-100"
               }`}
             >
               <Image
                 src={imgUrl}
                 alt={`${resolvedAlt} view ${idx + 1}`}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain mix-blend-multiply"
                 width={80}
                 height={80}
                 loading="lazy"
@@ -62,7 +62,7 @@ export default function ProductImageGallery({
         </div>
       )}
 
-      <div className="relative flex-1 bg-[#EDECE9] rounded-sm overflow-hidden">
+      <div className="relative flex-1 plinth-stone border border-[#E5E2DA] overflow-hidden">
         {showVideo && videoUrl ? (
           <video
             src={videoUrl}
@@ -76,7 +76,7 @@ export default function ProductImageGallery({
             className={`cursor-zoom-in overflow-hidden ${zoomed ? "cursor-zoom-out" : ""}`}
           >
             <Image
-              className={`aspect-square w-full object-contain transition-transform duration-300 ${
+              className={`aspect-square w-full object-contain p-4 sm:p-6 mix-blend-multiply transition-transform duration-300 ${
                 zoomed ? "scale-150" : "scale-100"
               }`}
               src={activeImage}
@@ -90,8 +90,8 @@ export default function ProductImageGallery({
         )}
 
         {discountState?.isDiscountActive && (
-          <span className="absolute top-3 left-3 bg-[#D6001C] text-white text-xs font-bold px-3 py-1 rounded-sm shadow">
-            -{discountState.discountPercent}% OFF
+          <span className="hybrid-mono absolute top-3 left-3 bg-[#C8231E] text-white text-xs font-extrabold px-3 py-1 shadow-xs">
+            -{discountState.discountPercentage ?? discountState.discountPercent}% OFF
           </span>
         )}
 

@@ -129,6 +129,10 @@ export const V3_COLLECTION_INDEX_SPECS = Object.freeze({
     { name: "idx_audit_id_unique", key: { auditId: 1 }, unique: true },
     { name: "idx_audit_time", key: { occurredAt: -1 } },
   ],
+  return_requests: [
+    { name: "idx_returns_id_unique", key: { returnId: 1 }, unique: true },
+    { name: "idx_returns_order_user", key: { orderId: 1, userUid: 1, createdAt: -1 } },
+  ],
 });
 
 export function generateCanonicalSlug(title = "", fallbackId = "") {

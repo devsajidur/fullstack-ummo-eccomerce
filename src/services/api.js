@@ -1,10 +1,28 @@
 export {
   apiClient,
   setAccessToken,
+  saveAdminCsrfToken,
+  getAdminCsrfToken,
   loginAdminWithServer,
+  loginAdminWithGoogleIdToken,
+  fetchAdminAuthConfig,
   logoutAdminWithServer,
   verifyAdminSessionWithServer,
   changeAdminPasswordWithServer,
+  fetchAdminRbacSchema,
+  fetchAdminRbacStaff,
+  inviteAdminStaffMember,
+  mutateAdminStaffMember,
+  adjustInventoryStepperWithServer,
+  fetchInventoryMovementsWithServer,
+  updateOrderShippingWithServer,
+  fetchReturnsWithServer,
+  submitReturnRequestWithServer,
+  processAdminReturnWithServer,
+  fetchCustomerPreferencesWithServer,
+  saveCustomerPreferencesWithServer,
+  fetchAdminAuditLogsWithServer,
+  fetchAdminReportsSummaryWithServer,
 } from "./api/httpClient";
 
 export {
