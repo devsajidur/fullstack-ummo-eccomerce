@@ -2,8 +2,12 @@ import React from "react";
 import { Toaster } from "react-hot-toast";
 import {
   Archive,
+  BarChart3,
+  BellRing,
+  Bot,
   CreditCard,
   ExternalLink,
+  FileSpreadsheet,
   Flame,
   FolderTree,
   Image as ImageIcon,
@@ -23,9 +27,11 @@ export const ADMIN_MODULES = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "orders", label: "Orders", icon: ShoppingCart },
   { id: "products", label: "Products", icon: Package },
+  { id: "bulk-import", label: "Bulk Import Center", icon: FileSpreadsheet, ownerOnly: true },
   { id: "featured", label: "Featured Collection", icon: Sparkles },
   { id: "categories", label: "Categories", icon: FolderTree },
   { id: "inventory", label: "Inventory", icon: Archive },
+  { id: "waitlist", label: "Waitlist & Outbox", icon: BellRing, ownerOnly: true },
   { id: "discounts", label: "Discounts", icon: Flame },
   { id: "coupons", label: "Coupons", icon: Tag },
   { id: "customers", label: "Customers", icon: Users },
@@ -34,8 +40,10 @@ export const ADMIN_MODULES = [
     label: "Payments & Refunds",
     icon: CreditCard,
   },
+  { id: "ai-center", label: "AI & Automation", icon: Bot, ownerOnly: true },
+  { id: "analytics-crm", label: "Analytics & CRM", icon: BarChart3, ownerOnly: true },
   { id: "banners", label: "Banners & CMS", icon: ImageIcon },
-  { id: "security", label: "Account Security", icon: ShieldCheck },
+  { id: "security", label: "Account Security", icon: ShieldCheck, ownerOnly: true },
 ];
 
 export default function AdminNavigationShell({
@@ -49,8 +57,11 @@ export default function AdminNavigationShell({
   onSignOut,
   children,
 }) {
+  const visibleModules = ADMIN_MODULES.filter(
+    (m) => !(authUser?.isDemo && m.ownerOnly)
+  );
   const activeModuleObj =
-    ADMIN_MODULES.find((m) => m.id === activeTab) || ADMIN_MODULES[0];
+    visibleModules.find((m) => m.id === activeTab) || visibleModules[0];
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -134,7 +145,7 @@ export default function AdminNavigationShell({
             </div>
 
             <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
-              {ADMIN_MODULES.map((mod) => {
+              {visibleModules.map((mod) => {
                 const Icon = mod.icon;
                 const active = activeTab === mod.id;
                 return (

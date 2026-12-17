@@ -1,19 +1,20 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { HiOutlineBars3CenterLeft } from "react-icons/hi2";
-import { Flame, ShoppingBag } from "lucide-react";
+import { Flame, Menu, ShoppingBag } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import Container from "./common/Container";
-import Image from "./common/Image";
 import DesktopNavbar from "./header/DesktopNavbar";
-import MobileNavDrawer from "./header/MobileNavDrawer";
-import SlideOverCartDrawer from "./header/SlideOverCartDrawer";
+
+const MobileNavDrawer = lazy(() => import("./header/MobileNavDrawer"));
+const SlideOverCartDrawer = lazy(() => import("./header/SlideOverCartDrawer"));
 import { clearSessionUser, onUserChanged } from "../../services/authSession";
 import {
+  emitFirstPartyAnalyticsSignal,
   fetchCatalogProducts,
   getInitialCatalogSnapshot,
   initStoreConfigSync,
 } from "../../services/api";
+import { searchCatalogWithTypoAndSynonyms } from "../../utils/smartSearchAndCompare";
 import {
   CART_DRAWER_OPEN_EVENT,
   RemoveItem,
@@ -35,10 +36,30 @@ const Header = () => {
   const [cartAnnouncement, setCartAnnouncement] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [expandedDept, setExpandedDept] = useState("");
-  const [products, setProducts] = useState(() => getInitialCatalogSnapshot());
+  const [products, setProducts] = useState([]);
   const [searchValue, setSearchValue] = useState("");
   const [searchData, setSearchData] = useState([]);
   const lastTriggerRef = useRef(null);
+
+  useEffect(() => {
+    if (products.length > 0) return undefined;
+    if (open || addCart || searchOpen) {
+      setProducts(getInitialCatalogSnapshot());
+      return undefined;
+    }
+    if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(
+        () => setProducts((prev) => (prev.length > 0 ? prev : getInitialCatalogSnapshot())),
+        { timeout: 1400 }
+      );
+      return () => window.cancelIdleCallback?.(id);
+    }
+    const timer = setTimeout(
+      () => setProducts((prev) => (prev.length > 0 ? prev : getInitialCatalogSnapshot())),
+      900
+    );
+    return () => clearTimeout(timer);
+  }, [open, addCart, searchOpen, products.length]);
 
   const data = useSelector(
     (state) => state.cart.products || state.cart.cart || []
@@ -188,18 +209,13 @@ const Header = () => {
       setSearchData([]);
       return;
     }
-    const q = val.toLowerCase().trim();
-    const filterData = effectiveCatalog
-      .filter(
-        (item) =>
-          item.isVisible !== false &&
-          item.status !== "draft" &&
-          (item.title?.toLowerCase().includes(q) ||
-            item.category?.toLowerCase().includes(q) ||
-            item.department?.toLowerCase().includes(q) ||
-            item.brand?.toLowerCase().includes(q))
-      )
-      .slice(0, 8);
+    const visibleItems = effectiveCatalog.filter(
+      (item) => item.isVisible !== false && item.status !== "draft"
+    );
+    const filterData = searchCatalogWithTypoAndSynonyms(visibleItems, val).slice(
+      0,
+      8
+    );
     setSearchData(filterData);
   };
 
@@ -207,6 +223,16 @@ const Header = () => {
     e.preventDefault();
     const q = searchValue.trim();
     if (!q) return;
+    const visibleItems = effectiveCatalog.filter(
+      (item) => item.isVisible !== false && item.status !== "draft"
+    );
+    const hits = searchCatalogWithTypoAndSynonyms(visibleItems, q);
+    if (hits.length === 0) {
+      emitFirstPartyAnalyticsSignal({
+        signalType: "SEARCH_ZERO_RESULT",
+        query: q,
+      });
+    }
     setOpen(false);
     setSearchOpen(false);
     navigate(`/shop?q=${encodeURIComponent(q)}`);
@@ -326,17 +352,19 @@ const Header = () => {
               onClick={() => setOpen(true)}
               className="min-w-[44px] min-h-[44px] -ml-1 flex items-center justify-center rounded-lg text-gray-900 hover:bg-gray-100 active:bg-gray-200 transition-colors cursor-pointer"
             >
-              <HiOutlineBars3CenterLeft className="text-[26px]" />
+              <Menu size={24} />
             </button>
           </div>
 
           <Link to="/" aria-label="UOMO Storefront Home" className="shrink-0">
-            <Image
+            <img
               src={Logo}
               alt="UOMO Logo"
-              width={102}
-              height={25}
-              className="h-6 w-auto"
+              width={96}
+              height={24}
+              loading="eager"
+              decoding="async"
+              className="w-24 h-6 object-contain"
             />
           </Link>
 
@@ -369,39 +397,43 @@ const Header = () => {
       </header>
 
       {open && (
-        <MobileNavDrawer
-          t={t}
-          user={user}
-          wishCount={wishProduct.length}
-          totalCartItems={totalCartItems}
-          expandedDept={expandedDept}
-          setExpandedDept={setExpandedDept}
-          primaryDepartments={primaryDepartments}
-          secondaryDepartments={secondaryDepartments}
-          searchValue={searchValue}
-          setSearchValue={setSearchValue}
-          searchData={searchData}
-          setSearchData={setSearchData}
-          onSearchInput={handleSearchInput}
-          onSearchSubmit={handleSearchSubmit}
-          onClose={() => setOpen(false)}
-          onSignOut={handleSignOut}
-          navigate={navigate}
-        />
+        <Suspense fallback={null}>
+          <MobileNavDrawer
+            t={t}
+            user={user}
+            wishCount={wishProduct.length}
+            totalCartItems={totalCartItems}
+            expandedDept={expandedDept}
+            setExpandedDept={setExpandedDept}
+            primaryDepartments={primaryDepartments}
+            secondaryDepartments={secondaryDepartments}
+            searchValue={searchValue}
+            setSearchValue={setSearchValue}
+            searchData={searchData}
+            setSearchData={setSearchData}
+            onSearchInput={handleSearchInput}
+            onSearchSubmit={handleSearchSubmit}
+            onClose={() => setOpen(false)}
+            onSignOut={handleSignOut}
+            navigate={navigate}
+          />
+        </Suspense>
       )}
 
       {addCart && (
-        <SlideOverCartDrawer
-          t={t}
-          items={data}
-          catalogProducts={effectiveCatalog}
-          totalCartItems={totalCartItems}
-          subtotalAmount={subtotalAmount}
-          announcement={cartAnnouncement}
-          onDeleteItem={handleDeleteCartItem}
-          onClose={closeCartDrawerAndRestoreFocus}
-          navigate={navigate}
-        />
+        <Suspense fallback={null}>
+          <SlideOverCartDrawer
+            t={t}
+            items={data}
+            catalogProducts={effectiveCatalog}
+            totalCartItems={totalCartItems}
+            subtotalAmount={subtotalAmount}
+            announcement={cartAnnouncement}
+            onDeleteItem={handleDeleteCartItem}
+            onClose={closeCartDrawerAndRestoreFocus}
+            navigate={navigate}
+          />
+        </Suspense>
       )}
     </>
   );

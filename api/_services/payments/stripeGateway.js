@@ -27,11 +27,16 @@ export async function createStripeTestCheckoutSession({
 
   const stripeMode = (process.env.STRIPE_MODE || "test").toLowerCase();
   const stripeSecret = process.env.STRIPE_SECRET_KEY || "";
+  const isPreview =
+    String(process.env.VERCEL_ENV || process.env.UMMO_ENV || "")
+      .trim()
+      .toLowerCase() === "preview";
   if (stripeMode !== "test" || stripeSecret.startsWith("sk_live_")) {
     const err = new Error(
       "Live Stripe keys are prohibited. Only STRIPE_MODE=test with sk_test_ keys is permitted."
     );
-    err.statusCode = 400;
+    err.statusCode = 403;
+    err.code = "LIVE_PAYMENT_FORBIDDEN";
     throw err;
   }
 
@@ -68,7 +73,7 @@ export async function createStripeTestCheckoutSession({
   let checkoutUrl = `${originUrl}/ordercomplete?orderId=${encodeURIComponent(order.orderId)}&gateway=stripe&session_id=${encodeURIComponent(sessionId)}&sandbox=1`;
   let providerMode = "test-simulated";
 
-  if (stripeSecret.startsWith("sk_test_") && typeof fetchImpl === "function") {
+  if (!isPreview && stripeSecret.startsWith("sk_test_") && typeof fetchImpl === "function") {
     const params = new URLSearchParams();
     params.append("mode", "payment");
     params.append(

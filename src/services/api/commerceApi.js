@@ -1,6 +1,17 @@
 import { apiClient } from "./httpClient";
 
 export async function fetchStoreDataFromMongo(params = {}) {
+  const hasParams = params && Object.keys(params).length > 0;
+  if (
+    !hasParams &&
+    typeof window !== "undefined" &&
+    window.__UMMO_PREFETCHED_STORE_DATA__
+  ) {
+    const prefetchedPromise = window.__UMMO_PREFETCHED_STORE_DATA__;
+    window.__UMMO_PREFETCHED_STORE_DATA__ = null;
+    const data = await prefetchedPromise;
+    if (data) return data;
+  }
   const response = await apiClient.get("/store-data", { params });
   return response.data;
 }

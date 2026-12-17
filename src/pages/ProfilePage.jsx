@@ -21,7 +21,7 @@ import {
 import toast, { Toaster } from "react-hot-toast";
 import {
   Heart,
-  LayoutDashboard,
+  LayoutDashboard, LifeBuoy,
   LogOut,
   MapPin,
   Package,
@@ -32,7 +32,7 @@ import {
 } from "lucide-react";
 import ProfileOrdersTab from "../components/profile/ProfileOrdersTab";
 import ProfileAddressesTab from "../components/profile/ProfileAddressesTab";
-import ProfileSettingsTab from "../components/profile/ProfileSettingsTab";
+import ProfileSettingsTab from "../components/profile/ProfileSettingsTab"; import ProfileSupportAndPrivacyTab from "../components/profile/ProfileSupportAndPrivacyTab";
 import { useLocalization } from "../i18n/LocalizationContext";
 
 const currency = new Intl.NumberFormat("en-US", {
@@ -75,7 +75,7 @@ const ProfilePage = () => {
     const tabParam = searchParams.get("tab");
     if (
       tabParam &&
-      ["overview", "orders", "addresses", "settings"].includes(tabParam)
+      ["overview", "orders", "addresses", "support", "settings"].includes(tabParam)
     ) {
       setActiveTab(tabParam);
     }
@@ -325,7 +325,7 @@ const ProfilePage = () => {
     {
       id: "addresses",
       label: `${t("profile.addresses", "Addresses")} (${addresses.length})`,
-      icon: MapPin,
+      icon: MapPin, }, { id: "support", label: "Support, Waitlist & Privacy", icon: LifeBuoy,
     },
     {
       id: "settings",
@@ -559,7 +559,7 @@ const ProfilePage = () => {
             />
           )}
 
-          {activeTab === "settings" && (
+          {activeTab === "support" && <ProfileSupportAndPrivacyTab user={user} />} {activeTab === "settings" && (
             <ProfileSettingsTab
               userEmail={user.email}
               displayName={displayName}

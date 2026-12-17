@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import { Play, ZoomIn, ZoomOut } from "lucide-react";
 import Image from "../../layout/common/Image";
 
 export default function ProductImageGallery({
@@ -7,26 +8,36 @@ export default function ProductImageGallery({
   activeImageIdx,
   setActiveImageIdx,
   productTitle,
+  imageAlt = "",
+  videoUrl = "",
   discountState,
 }) {
+  const [zoomed, setZoomed] = useState(false);
+  const [showVideo, setShowVideo] = useState(false);
+  const resolvedAlt = imageAlt || productTitle || "UOMO Product";
+
   return (
     <div className="flex flex-col-reverse gap-3 sm:flex-row">
-      {galleryImages.length > 1 && (
+      {(galleryImages.length > 1 || videoUrl) && (
         <div className="flex sm:flex-col gap-2.5 overflow-x-auto sm:overflow-visible no-scrollbar">
-          {galleryImages.slice(0, 5).map((imgUrl, idx) => (
+          {galleryImages.slice(0, 6).map((imgUrl, idx) => (
             <button
               key={idx}
               type="button"
-              onClick={() => setActiveImageIdx(idx)}
+              onClick={() => {
+                setShowVideo(false);
+                setActiveImageIdx(idx);
+              }}
+              aria-label={`View ${resolvedAlt} image ${idx + 1}`}
               className={`w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-sm bg-[#EDECE9] p-1 shrink-0 cursor-pointer transition-all ${
-                activeImageIdx === idx
+                !showVideo && activeImageIdx === idx
                   ? "border-primary"
                   : "border-transparent opacity-70 hover:opacity-100"
               }`}
             >
               <Image
                 src={imgUrl}
-                alt={`${productTitle} view ${idx + 1}`}
+                alt={`${resolvedAlt} view ${idx + 1}`}
                 className="w-full h-full object-contain"
                 width={80}
                 height={80}
@@ -35,22 +46,64 @@ export default function ProductImageGallery({
               />
             </button>
           ))}
+          {videoUrl && (
+            <button
+              type="button"
+              onClick={() => setShowVideo(true)}
+              aria-label="Play product video"
+              className={`w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-sm bg-gray-900 text-white flex flex-col items-center justify-center shrink-0 cursor-pointer text-[10px] font-bold ${
+                showVideo ? "border-primary" : "border-transparent opacity-80"
+              }`}
+            >
+              <Play size={16} />
+              <span className="mt-1">VIDEO</span>
+            </button>
+          )}
         </div>
       )}
+
       <div className="relative flex-1 bg-[#EDECE9] rounded-sm overflow-hidden">
-        <Image
-          className="aspect-square w-full object-contain"
-          src={activeImage}
-          alt={productTitle}
-          loading="eager"
-          fetchPriority="high"
-          width={420}
-          height={420}
-        />
-        {discountState.isDiscountActive && (
+        {showVideo && videoUrl ? (
+          <video
+            src={videoUrl}
+            controls
+            playsInline
+            className="aspect-square w-full object-contain bg-black"
+          />
+        ) : (
+          <div
+            onClick={() => setZoomed((z) => !z)}
+            className={`cursor-zoom-in overflow-hidden ${zoomed ? "cursor-zoom-out" : ""}`}
+          >
+            <Image
+              className={`aspect-square w-full object-contain transition-transform duration-300 ${
+                zoomed ? "scale-150" : "scale-100"
+              }`}
+              src={activeImage}
+              alt={resolvedAlt}
+              loading="eager"
+              fetchPriority="high"
+              width={420}
+              height={420}
+            />
+          </div>
+        )}
+
+        {discountState?.isDiscountActive && (
           <span className="absolute top-3 left-3 bg-[#D6001C] text-white text-xs font-bold px-3 py-1 rounded-sm shadow">
             -{discountState.discountPercent}% OFF
           </span>
+        )}
+
+        {!showVideo && (
+          <button
+            type="button"
+            aria-label={zoomed ? "Zoom out product image" : "Zoom in product image"}
+            onClick={() => setZoomed((z) => !z)}
+            className="absolute bottom-3 right-3 bg-white/90 hover:bg-white text-gray-800 p-2 rounded-full shadow-xs cursor-pointer"
+          >
+            {zoomed ? <ZoomOut size={16} /> : <ZoomIn size={16} />}
+          </button>
         )}
       </div>
     </div>

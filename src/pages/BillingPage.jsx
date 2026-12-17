@@ -1,6 +1,12 @@
+import { useEffect } from "react";
 import BillingInformation from "../components/billing/BillingInformation";
+import { emitFirstPartyAnalyticsSignal } from "../services/api";
 
 export default function BillingPage() {
+  useEffect(() => {
+    emitFirstPartyAnalyticsSignal({ signalType: "CHECKOUT_START" });
+  }, []);
+
   return (
    <div className="container mt-16.25 mb-25 px-2.5 xl:px-0">
     <h2 className='text-[25px] sm:text-[35px] font-bold text-primary uppercase'>SHIPPING AND CHECKOUT</h2>

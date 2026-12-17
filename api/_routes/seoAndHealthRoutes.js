@@ -1,8 +1,9 @@
 import {
   CLOUDINARY_CLOUD_NAME,
-  DB_NAME,
+  evaluatePreviewDatabaseIsolation,
   getCloudinaryApiKey,
   getCloudinarySecret,
+  getEffectiveDbName,
   getFullState,
   getLastMongoDiagnostic,
   getLastWriteDiagnostic,
@@ -10,6 +11,9 @@ import {
   getMongoUriDiagnostic,
   inspectMongoWritePermissions,
   isMongoConfigured,
+  isPreviewProdDbWriteBlocked,
+  isVercelPreviewDeployment,
+  verifyServerSidePreviewPermissions,
 } from "../db.js";
 import {
   getOwnerAuthSecuritySummary,
@@ -52,7 +56,10 @@ export async function handleSeoAndHealthRoutes({
     }
     const { state } = await getFullState();
     const productId = urlObj.searchParams.get("id") || "";
-    const rendered = buildProductBotSeoHtml(productId, state);
+    const rendered = buildProductBotSeoHtml(productId, state, undefined, {
+      size: urlObj.searchParams.get("size") || "",
+      color: urlObj.searchParams.get("color") || "",
+    });
     res.statusCode = rendered.statusCode;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=180, s-maxage=180");
@@ -82,6 +89,15 @@ export async function handleSeoAndHealthRoutes({
         : rawWc === undefined
           ? null
           : "NON_STANDARD";
+    const previewEval = evaluatePreviewDatabaseIsolation(process.env);
+    let previewServerPermissions = null;
+    if (previewEval.isPreview && db && previewEval.targetDbName) {
+      previewServerPermissions = await verifyServerSidePreviewPermissions(
+        db,
+        previewEval.targetDbName
+      );
+    }
+    const effectiveDbName = getEffectiveDbName();
     const ownerSummary = getOwnerAuthSecuritySummary();
     sendJson(req, res, 200, {
       status: db ? "ok" : "degraded",
@@ -103,7 +119,32 @@ export async function handleSeoAndHealthRoutes({
       cloudinarySigningConfigured: Boolean(
         getCloudinaryApiKey() && getCloudinarySecret()
       ),
-      database: `${DB_NAME} (MongoDB Atlas)`,
+      database: effectiveDbName
+        ? `${effectiveDbName} (MongoDB Atlas)`
+        : "UNCONFIGURED_PREVIEW_ISOLATION",
+      vercelEnv: String(process.env.VERCEL_ENV || "local"),
+      isPreviewDeployment: isVercelPreviewDeployment(),
+      previewProdDbWriteProtected:
+        previewEval.isPreview &&
+        (!previewEval.isolated || !previewServerPermissions?.verified),
+      previewIsolation: previewEval.isPreview
+        ? {
+            configIsolated: previewEval.isolated,
+            reasonCode:
+              previewEval.reasonCode ||
+              previewServerPermissions?.reasonCode ||
+              (db ? null : getLastMongoDiagnostic()?.code) ||
+              null,
+            targetDbName: previewEval.targetDbName || null,
+            serverPermissionsVerified: Boolean(
+              previewServerPermissions?.verified
+            ),
+            productionWritePreventedByServer: Boolean(
+              previewServerPermissions?.productionWritePreventedByServer
+            ),
+          }
+        : null,
+      paidServicesDisabled: true,
       cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
       firebaseAuthProject: "ummo-eccomerce",
     });

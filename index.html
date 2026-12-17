@@ -65,9 +65,44 @@
           } else if (!isMob && p === "/discounts") {
             urls.push(base + "w_280,c_limit/ummo_products/product_124");
           } else if (p.indexOf("/shop/") === 0) {
-            var id = p.split("/")[2];
-            if (id && /^\d+$/.test(id)) {
-              urls.push(base + "w_420,c_limit/ummo_products/product_" + id);
+            var id = decodeURIComponent((p.split("/")[2] || "").split("?")[0]);
+            var numId = id && /^\d+$/.test(id) ? parseInt(id, 10) : 0;
+            if (numId >= 1 && numId <= 194) {
+              urls.push(base + "w_420,c_limit/ummo_products/product_" + numId);
+            } else if (id) {
+              window.__UMMO_PREFETCHED_STORE_DATA__ = fetch("/api/v1/store-data", {
+                headers: { Accept: "application/json" }
+              })
+                .then(function (r) {
+                  return r.ok ? r.json() : null;
+                })
+                .then(function (data) {
+                  window.__UMMO_PREFETCHED_STORE_DATA_VALUE__ = data;
+                  try {
+                    var list = (data && data.storeConfig && data.storeConfig.customProducts) || [];
+                    for (var j = 0; j < list.length; j++) {
+                      if (String(list[j].id) === String(id)) {
+                        var heroImg =
+                          (list[j].images && list[j].images[0]) ||
+                          list[j].thumbnail ||
+                          list[j].image;
+                        if (heroImg) {
+                          var pl = document.createElement("link");
+                          pl.rel = "preload";
+                          pl.as = "image";
+                          pl.href = heroImg;
+                          pl.setAttribute("fetchpriority", "high");
+                          document.head.appendChild(pl);
+                        }
+                        break;
+                      }
+                    }
+                  } catch (err) {}
+                  return data;
+                })
+                .catch(function () {
+                  return null;
+                });
             }
           }
           for (var i = 0; i < urls.length; i++) {

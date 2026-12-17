@@ -44,6 +44,10 @@ import AdminBannersTab from "../components/admin/AdminBannersTab";
 import AdminCouponsTab from "../components/admin/AdminCouponsTab";
 import AdminCustomersTab from "../components/admin/AdminCustomersTab";
 import AdminSecurityTab from "../components/admin/AdminSecurityTab";
+import AdminBulkImportTab from "../components/admin/AdminBulkImportTab";
+import AdminWaitlistDemandTab from "../components/admin/AdminWaitlistDemandTab";
+import AdminAiControlCenterTab from "../components/admin/AdminAiControlCenterTab";
+import AdminAnalyticsFinOpsTab from "../components/admin/AdminAnalyticsFinOpsTab";
 import {
   AdminForbiddenGate,
   AdminLoginPortal,
@@ -598,6 +602,49 @@ export default function AdminDashboardPage() {
           onDeleteProduct={handleDeleteProduct}
           onResetCatalog={handleResetCatalog}
         />
+      )}
+
+      {activeTab === "bulk-import" && !authUser.isDemo && (
+        <AdminBulkImportTab
+          onCatalogMutated={() => {
+            fetchStoreDataFromMongo().then((data) => {
+              if (data?.storeConfig) applyRemoteStoreConfig(data.storeConfig);
+              invalidateCatalogCache();
+              fetchCatalogProducts(200).then((list) => {
+                setProducts(list);
+                dispatch(Allitem(list));
+                dispatch(addProduct(list));
+              });
+            });
+          }}
+        />
+      )}
+
+      {activeTab === "waitlist" && !authUser.isDemo && (
+        <AdminWaitlistDemandTab
+          onCatalogMutated={() => {
+            fetchStoreDataFromMongo().then((data) => {
+              if (data?.storeConfig) applyRemoteStoreConfig(data.storeConfig);
+              invalidateCatalogCache();
+              fetchCatalogProducts(200).then((list) => {
+                setProducts(list);
+                dispatch(Allitem(list));
+                dispatch(addProduct(list));
+              });
+            });
+          }}
+        />
+      )}
+
+      {activeTab === "ai-center" && !authUser.isDemo && (
+        <AdminAiControlCenterTab
+          products={products}
+          onApplyProductDraft={handleUpdateProductDirect}
+        />
+      )}
+
+      {activeTab === "analytics-crm" && !authUser.isDemo && (
+        <AdminAnalyticsFinOpsTab />
       )}
 
       {activeTab === "featured" && (

@@ -21,7 +21,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|LinkedInBot|Discordbot|Slackbot|Pinterest).*"
+          "value": ".*(facebookexternalhit|Facebot|Messenger|WhatsApp|Twitterbot|TelegramBot|LinkedInBot|Discordbot|Slackbot|Pinterest|Googlebot|bingbot|Applebot).*"
         }
       ],
       "destination": "/api/index.js?__seo=product&id=:id"

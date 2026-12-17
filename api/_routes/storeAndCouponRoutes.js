@@ -15,6 +15,8 @@ import {
 } from "../security.js";
 import { validateCouponEligibility } from "../orderService.js";
 import { getConfiguredGatewaysStatus } from "../paymentService.js";
+import { triggerRestockNotificationsForVariant } from "../_services/waitlistAndNotificationService.js";
+import { buildCanonicalVariantKey } from "../_services/v3DomainModel.js";
 
 export async function handleStoreAndCouponRoutes({
   req,
@@ -162,6 +164,10 @@ export async function handleStoreAndCouponRoutes({
       updatedAt: new Date().toISOString(),
     };
 
+    const prevCustomMap = new Map(
+      (state.storeConfig?.customProducts || []).map((p) => [String(p.id), p])
+    );
+
     await commitDurableMongoWrite(async (db) => {
       await db
         .collection("store_config")
@@ -170,6 +176,57 @@ export async function handleStoreAndCouponRoutes({
           { $set: updatedConfig },
           { upsert: true }
         );
+
+      if (Array.isArray(body.customProducts)) {
+        const tempState = { ...state, storeConfig: updatedConfig };
+        for (const nextProd of body.customProducts) {
+          if (!nextProd || nextProd.active === false || nextProd.status === "ARCHIVED") {
+            continue;
+          }
+          const pid = String(nextProd.id);
+          const prevProd = prevCustomMap.get(pid);
+          if (Array.isArray(nextProd.variants) && nextProd.variants.length > 0) {
+            const prevVarMap = new Map(
+              (prevProd?.variants || []).map((v) => [
+                buildCanonicalVariantKey(v.size, v.color),
+                Number(v.stock ?? 0),
+              ])
+            );
+            for (const nv of nextProd.variants) {
+              const vk = buildCanonicalVariantKey(nv.size, nv.color);
+              const beforeStock = prevVarMap.has(vk) ? prevVarMap.get(vk) : 0;
+              const afterStock = Number(nv.stock ?? 0);
+              if (beforeStock <= 0 && afterStock > 0) {
+                await triggerRestockNotificationsForVariant(
+                  {
+                    productId: pid,
+                    size: nv.size || "",
+                    color: nv.color || "",
+                    previousStock: beforeStock,
+                    newStock: afterStock,
+                  },
+                  tempState,
+                  db,
+                  caller
+                );
+              }
+            }
+          } else if (prevProd && Number(prevProd.stock ?? 0) <= 0 && Number(nextProd.stock ?? 0) > 0) {
+            await triggerRestockNotificationsForVariant(
+              {
+                productId: pid,
+                size: "",
+                color: "",
+                previousStock: Number(prevProd.stock ?? 0),
+                newStock: Number(nextProd.stock ?? 0),
+              },
+              tempState,
+              db,
+              caller
+            );
+          }
+        }
+      }
     });
 
     state.storeConfig = updatedConfig;

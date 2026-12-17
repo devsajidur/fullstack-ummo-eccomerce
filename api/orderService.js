@@ -1,4 +1,9 @@
 import { asSafeEmail, asSafeId } from "./security.js";
+import {
+  buildCanonicalVariantKey,
+  recomputeParentStockFromVariants,
+  resolveAuthoritativeVariantInventory,
+} from "./_services/v3DomainModel.js";
 
 const SHIPPING_RATES = {
   flat: 8,
@@ -345,30 +350,61 @@ export function validateAndBuildServerOrder(body, state, caller, idempotencyKey 
       throw err;
     }
 
-    // Inventory check
-    const authoritativeStock =
+    const rawSizeVal = rawItem?.size ?? rawItem?.selectedSize;
+    const resolvedSize =
+      rawSizeVal === undefined ? "M" : asSafeId(rawSizeVal, 32);
+    const rawColorVal = rawItem?.color ?? rawItem?.selectedColor;
+    const resolvedColor =
+      rawColorVal === undefined ? "Black" : asSafeId(rawColorVal, 32);
+
+    // Gate 23 & Gate 26 — Variant-specific inventory check (falls back to parent stock when no variant matrix exists)
+    const fallbackItemStock =
       catalogOverride?.stock !== undefined
         ? Number(catalogOverride.stock)
         : rawItem?.stock !== undefined
           ? Number(rawItem.stock)
           : 25;
+    const variantInv = catalogOverride
+      ? resolveAuthoritativeVariantInventory(
+          catalogOverride,
+          resolvedSize,
+          resolvedColor,
+          fallbackItemStock
+        )
+      : {
+          hasVariantMatrix: false,
+          stock: fallbackItemStock,
+          priceOverride: null,
+          variantKey: buildCanonicalVariantKey(resolvedSize, resolvedColor),
+        };
+    const authoritativeStock = variantInv.stock;
 
-    if (Number.isNaN(authoritativeStock) || authoritativeStock <= 0 || qty > authoritativeStock) {
+    if (
+      variantInv.status === "ARCHIVED" ||
+      Number.isNaN(authoritativeStock) ||
+      authoritativeStock <= 0 ||
+      qty > authoritativeStock
+    ) {
+      const variantLabel = [resolvedColor, resolvedSize].filter(Boolean).join(" / ");
       const err = new Error(
-        `Insufficient stock for "${catalogOverride?.title || rawItem?.title || itemId}". Available: ${Math.max(0, authoritativeStock)}, requested: ${qty}.`
+        `Insufficient stock for "${catalogOverride?.title || rawItem?.title || itemId}"${variantLabel && variantInv.hasVariantMatrix ? ` (${variantLabel})` : ""}. Available: ${Math.max(0, authoritativeStock)}, requested: ${qty}.`
       );
       err.statusCode = 400;
       throw err;
     }
 
-    // Price integrity check (including active Featured Collection discount)
+    // Price integrity check (including variant priceOverride and active Featured Collection discount)
     const featuredPct = getActiveFeaturedDiscountForId(
       itemId,
       featuredCollection
     );
     let unitPrice;
-    if (catalogOverride && Number(catalogOverride.price) > 0) {
-      unitPrice = computeEffectiveServerPrice(catalogOverride, featuredPct);
+    if (catalogOverride && (Number(variantInv.priceOverride) > 0 || Number(catalogOverride.price) > 0)) {
+      const pricedProduct =
+        Number(variantInv.priceOverride) > 0
+          ? { ...catalogOverride, price: Number(variantInv.priceOverride), originalPrice: Number(variantInv.priceOverride) }
+          : catalogOverride;
+      unitPrice = computeEffectiveServerPrice(pricedProduct, featuredPct);
     } else {
       if (
         rawItem?.discountEndTime &&
@@ -437,12 +473,6 @@ export function validateAndBuildServerOrder(body, state, caller, idempotencyKey 
       catalogOverride,
       rawItem
     );
-    const rawSizeVal = rawItem?.size ?? rawItem?.selectedSize;
-    const resolvedSize =
-      rawSizeVal === undefined ? "M" : asSafeId(rawSizeVal, 32);
-    const rawColorVal = rawItem?.color ?? rawItem?.selectedColor;
-    const resolvedColor =
-      rawColorVal === undefined ? "Black" : asSafeId(rawColorVal, 32);
     const resolvedTitle = asSafeId(
       catalogOverride?.title ||
         rawItem?.productNameSnapshot ||
@@ -458,11 +488,13 @@ export function validateAndBuildServerOrder(body, state, caller, idempotencyKey 
       "";
     const validatedMessage = sanitizeProductMessage(rawItemMsg);
     const variantId = `${itemId}-${resolvedSize || "std"}-${resolvedColor || "std"}`;
+    const variantKey = buildCanonicalVariantKey(resolvedSize, resolvedColor);
 
     validatedItems.push({
       id: itemId,
       productId: itemId,
       variantId,
+      variantKey,
       title: resolvedTitle,
       productNameSnapshot: resolvedTitle,
       price: unitPrice,
@@ -627,17 +659,61 @@ export function deductOrderInventory(
       : [];
 
   const qtyByProduct = new Map();
+  const qtyByProductVariant = new Map();
   for (const item of orderItems) {
     const id = String(item.id || item.productId);
-    qtyByProduct.set(id, (qtyByProduct.get(id) || 0) + Number(item.quantity || 1));
+    const qty = Number(item.quantity || 1);
+    qtyByProduct.set(id, (qtyByProduct.get(id) || 0) + qty);
+    const vKey =
+      item.variantKey ||
+      buildCanonicalVariantKey(
+        item.size ?? item.selectedSize ?? "",
+        item.color ?? item.selectedColor ?? ""
+      );
+    const composite = `${id}::${vKey}`;
+    qtyByProductVariant.set(composite, (qtyByProductVariant.get(composite) || 0) + qty);
   }
 
   state.storeConfig.customProducts = state.storeConfig.customProducts.map((p) => {
-    const deduct = qtyByProduct.get(String(p.id));
+    const pid = String(p.id);
+    const deduct = qtyByProduct.get(pid);
     if (!deduct) return p;
-    const currentStock = Number(p.stock ?? 25);
+
+    let updated = { ...p };
+    let mutatedVariant = false;
+
+    if (Array.isArray(updated.variants) && updated.variants.length > 0) {
+      updated.variants = updated.variants.map((v) => {
+        const vk = buildCanonicalVariantKey(v.size, v.color);
+        const vDeduct = qtyByProductVariant.get(`${pid}::${vk}`);
+        if (!vDeduct) return v;
+        mutatedVariant = true;
+        return {
+          ...v,
+          stock: Math.max(0, Number(v.stock ?? 0) - vDeduct),
+        };
+      });
+    }
+
+    if (updated.variantStockMap && typeof updated.variantStockMap === "object") {
+      const nextMap = { ...updated.variantStockMap };
+      for (const [vk, curVal] of Object.entries(nextMap)) {
+        const vDeduct = qtyByProductVariant.get(`${pid}::${vk}`);
+        if (vDeduct) {
+          mutatedVariant = true;
+          nextMap[vk] = Math.max(0, Number(curVal ?? 0) - vDeduct);
+        }
+      }
+      updated.variantStockMap = nextMap;
+    }
+
+    if (mutatedVariant) {
+      return recomputeParentStockFromVariants(updated);
+    }
+
+    const currentStock = Number(updated.stock ?? 25);
     return {
-      ...p,
+      ...updated,
       stock: Math.max(0, currentStock - deduct),
     };
   });
@@ -667,17 +743,61 @@ export function restockOrderInventory(state, orderItemsOrOrder) {
       : [];
 
   const qtyByProduct = new Map();
+  const qtyByProductVariant = new Map();
   for (const item of orderItems) {
     const id = String(item.id || item.productId);
-    qtyByProduct.set(id, (qtyByProduct.get(id) || 0) + Number(item.quantity || 1));
+    const qty = Number(item.quantity || 1);
+    qtyByProduct.set(id, (qtyByProduct.get(id) || 0) + qty);
+    const vKey =
+      item.variantKey ||
+      buildCanonicalVariantKey(
+        item.size ?? item.selectedSize ?? "",
+        item.color ?? item.selectedColor ?? ""
+      );
+    const composite = `${id}::${vKey}`;
+    qtyByProductVariant.set(composite, (qtyByProductVariant.get(composite) || 0) + qty);
   }
 
   state.storeConfig.customProducts = state.storeConfig.customProducts.map((p) => {
-    const addBack = qtyByProduct.get(String(p.id));
+    const pid = String(p.id);
+    const addBack = qtyByProduct.get(pid);
     if (!addBack) return p;
-    const currentStock = Number(p.stock ?? 25);
+
+    let updated = { ...p };
+    let mutatedVariant = false;
+
+    if (Array.isArray(updated.variants) && updated.variants.length > 0) {
+      updated.variants = updated.variants.map((v) => {
+        const vk = buildCanonicalVariantKey(v.size, v.color);
+        const vAdd = qtyByProductVariant.get(`${pid}::${vk}`);
+        if (!vAdd) return v;
+        mutatedVariant = true;
+        return {
+          ...v,
+          stock: Math.max(0, Number(v.stock ?? 0) + vAdd),
+        };
+      });
+    }
+
+    if (updated.variantStockMap && typeof updated.variantStockMap === "object") {
+      const nextMap = { ...updated.variantStockMap };
+      for (const [vk, curVal] of Object.entries(nextMap)) {
+        const vAdd = qtyByProductVariant.get(`${pid}::${vk}`);
+        if (vAdd) {
+          mutatedVariant = true;
+          nextMap[vk] = Math.max(0, Number(curVal ?? 0) + vAdd);
+        }
+      }
+      updated.variantStockMap = nextMap;
+    }
+
+    if (mutatedVariant) {
+      return recomputeParentStockFromVariants(updated);
+    }
+
+    const currentStock = Number(updated.stock ?? 25);
     return {
-      ...p,
+      ...updated,
       stock: currentStock + addBack,
     };
   });

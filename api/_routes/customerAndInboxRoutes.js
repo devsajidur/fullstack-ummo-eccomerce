@@ -14,6 +14,8 @@ import {
   resolveCaller,
   sendJson,
 } from "../security.js";
+import { isVerifiedBuyerForProduct } from "../_services/analyticsFinOpsAndCrmService.js";
+import { V3_COLLECTIONS } from "../_services/v3DomainModel.js";
 
 export async function handleCustomerAndInboxRoutes({
   req,
@@ -255,11 +257,19 @@ export async function handleCustomerAndInboxRoutes({
         });
         return true;
       }
+      const caller = resolveCaller(req, state);
+      const safeComment = String(rev.comment || "")
+        .replace(/<\s*\/?\s*(script|iframe|object|embed|svg)[^>]*>/gi, "")
+        .replace(/[<>]/g, "")
+        .trim()
+        .slice(0, 1000);
       const cleanReview = {
         id: asSafeId(rev.id || `REV-${Date.now()}`, 64),
         reviewerName: asSafeId(rev.reviewerName || "Customer", 80),
         rating: Math.round(rating),
-        comment: asSafeId(rev.comment, 1000),
+        comment: safeComment,
+        verifiedBuyer: isVerifiedBuyerForProduct(state, caller, productId),
+        moderationStatus: "APPROVED",
         date: new Date().toISOString(),
       };
       if (!cleanReview.comment) {
@@ -306,19 +316,54 @@ export async function handleCustomerAndInboxRoutes({
         });
         return true;
       }
+      const nowIso = new Date().toISOString();
+      const msgId = asSafeId(body.id || `MSG-${Date.now()}`, 64);
+      const linkedTicketId = `TKT-${msgId.replace(/^MSG-/, "")}`;
       const msg = {
-        id: asSafeId(body.id || `MSG-${Date.now()}`, 64),
+        id: msgId,
+        ticketId: linkedTicketId,
         name,
         email,
         message,
-        createdAt: new Date().toISOString(),
+        createdAt: nowIso,
+      };
+      const caller = resolveCaller(req, state);
+      const ticketDoc = {
+        ticketId: linkedTicketId,
+        userUid: caller?.uid || "guest",
+        contactEmail: email,
+        identityVerified: Boolean(caller?.isAuthenticated),
+        channelRef: "CONTACT_FORM",
+        orderId: asSafeId(body.orderId || "", 64) || null,
+        subject: asSafeId(body.subject || `Contact Inquiry from ${name}`, 120),
+        summary: message,
+        severity: "MEDIUM",
+        status: "OPEN",
+        assignee: "Customer Care Queue",
+        slaDueAt: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+        messages: [
+          {
+            messageId: msgId,
+            senderRole: caller?.isAuthenticated ? "CUSTOMER" : "GUEST",
+            senderName: name,
+            body: message,
+            createdAt: nowIso,
+          },
+        ],
+        createdAt: nowIso,
+        updatedAt: nowIso,
       };
       await commitDurableMongoWrite(async (db) => {
         await db.collection("messages").insertOne({ ...msg });
+        await db
+          .collection(V3_COLLECTIONS.SUPPORT_TICKETS)
+          .updateOne({ ticketId: linkedTicketId }, { $set: ticketDoc }, { upsert: true });
       });
       state.messages = [msg, ...state.messages].slice(0, 200);
+      if (!state.v3) state.v3 = {};
+      state.v3.supportTickets = [ticketDoc, ...(state.v3.supportTickets || [])];
       await saveCloudMirrorState(state);
-      sendJson(req, res, 201, { status: "ok", message: msg });
+      sendJson(req, res, 201, { status: "ok", message: msg, ticketId: linkedTicketId });
       return true;
     }
     if (method === "DELETE") {

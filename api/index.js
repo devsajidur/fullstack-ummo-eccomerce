@@ -12,6 +12,8 @@ import { handleStoreAndCouponRoutes } from "./_routes/storeAndCouponRoutes.js";
 import { handleOrderRoutes } from "./_routes/orderRoutes.js";
 import { handlePaymentRoutes } from "./_routes/paymentRoutes.js";
 import { handleCustomerAndInboxRoutes } from "./_routes/customerAndInboxRoutes.js";
+import { handleV3CatalogWaitlistAndNotificationRoutes } from "./_routes/v3CatalogWaitlistAndNotificationRoutes.js";
+import { handleV3AiSupportAndAnalyticsRoutes } from "./_routes/v3AiSupportAndAnalyticsRoutes.js";
 
 const ROUTE_DISPATCHERS = [
   handleAdminAndMediaRoutes,
@@ -19,6 +21,8 @@ const ROUTE_DISPATCHERS = [
   handleOrderRoutes,
   handlePaymentRoutes,
   handleCustomerAndInboxRoutes,
+  handleV3CatalogWaitlistAndNotificationRoutes,
+  handleV3AiSupportAndAnalyticsRoutes,
 ];
 
 export default async function handler(req, res) {

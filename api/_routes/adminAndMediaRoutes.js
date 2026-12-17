@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import {
+  assertPreviewWriteAllowed,
   getCloudinaryApiKey,
   getCloudinaryCloudName,
   getCloudinarySecret,
@@ -217,6 +218,17 @@ export async function handleAdminAndMediaRoutes({
   if (path === "/admin/password") {
     if (method !== "POST") {
       sendJson(req, res, 405, { error: "Method not allowed" });
+      return true;
+    }
+    try {
+      await assertPreviewWriteAllowed(securityDb, process.env);
+    } catch (previewErr) {
+      sendJson(req, res, previewErr.statusCode || 403, {
+        error:
+          previewErr.message ||
+          "Vercel Preview Isolation Block: Owner password rotation against production MongoDB is forbidden on Preview deployments.",
+        code: previewErr.code || "PREVIEW_PROD_DB_PROTECTED",
+      });
       return true;
     }
     if (!isAuthSecretConfigured()) {

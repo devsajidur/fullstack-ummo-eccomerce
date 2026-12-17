@@ -1,16 +1,17 @@
 import React from "react";
-import Image from "../../common/Image";
 
 const FooterTop1 = () => {
   return (
     <div>
       <div className="flex flex-col items-start gap-11.25">
-        <Image
+        <img
           src="/images/logo.png"
           alt="UOMO Logo"
           width={112}
           height={28}
-          className="h-7 w-auto"
+          loading="lazy"
+          decoding="async"
+          className="w-28 h-7 object-contain"
         />
 
         <div className="max-w-70.5 w-full">

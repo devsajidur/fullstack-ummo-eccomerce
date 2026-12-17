@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { loadServerEnv } from "./_services/envLoader.js";
+import { assertPreviewWriteAllowed } from "./db.js";
 import {
   hashAdminPassword,
   timingSafeStringMatch,
@@ -255,6 +256,8 @@ export async function setOwnerAdminPasswordDurable({
     sessionInvalidBeforeMs: invalidationWatermark,
   };
 
+  await assertPreviewWriteAllowed(db, process.env);
+
   cachedOwnerAuth = nextOwnerAuth;
 
   if (db) {
@@ -336,6 +339,7 @@ export async function recordAdminLoginFailureDurable(
   if (db) {
     const keyHash = hashRateLimitKey(safeKey);
     try {
+      await assertPreviewWriteAllowed(db, process.env);
       await db.collection("store_config").updateOne(
         { _id: SECURITY_GUARD_DOC_ID },
         {
@@ -369,6 +373,7 @@ export async function clearAdminLoginFailuresDurable(key, db = null) {
   if (db) {
     const keyHash = hashRateLimitKey(safeKey);
     try {
+      await assertPreviewWriteAllowed(db, process.env);
       await db.collection("store_config").updateOne(
         { _id: SECURITY_GUARD_DOC_ID },
         {
@@ -539,6 +544,7 @@ export async function revokeAdminSessionTokenDurable(token, db = null) {
   revokedAdminTokenJtis.set(String(verified.jti), exp);
   if (db) {
     try {
+      await assertPreviewWriteAllowed(db, process.env);
       await db.collection("store_config").updateOne(
         { _id: SECURITY_GUARD_DOC_ID },
         {

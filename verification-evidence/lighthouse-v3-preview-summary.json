@@ -1,0 +1,139 @@
+{
+  "executedAt": "2026-12-13T03:34:53.950Z",
+  "environment": "isolated-preview",
+  "targetDatabase": "ummo_ecommerce_preview",
+  "results": [
+    {
+      "page": "home",
+      "route": "/",
+      "mode": "mobile",
+      "scores": {
+        "performance": 91,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.9 s",
+        "lcp": "2.5 s",
+        "lcpMs": 2500,
+        "tbt": "290 ms",
+        "tbtMs": 294,
+        "cls": "0",
+        "clsNumeric": 0,
+        "si": "1.5 s"
+      },
+      "lcpElement": "<img class=\"h-full w-full object-cover object-[80%] transition-transform duration-500 …\" data-cloudinary-src=\"/images/category1.webp\" alt=\"WOMEN collection\" width=\"360\" height=\"320\" loading=\"eager\" decoding=\"async\" fetchpriority=\"high\" src=\"/images/category1.webp\">"
+    },
+    {
+      "page": "home",
+      "route": "/",
+      "mode": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.3 s",
+        "lcp": "0.5 s",
+        "lcpMs": 507,
+        "tbt": "0 ms",
+        "tbtMs": 0,
+        "cls": "0.004",
+        "clsNumeric": 0.0042,
+        "si": "0.5 s"
+      },
+      "lcpElement": "<img class=\"w-full h-full block object-cover transition-opacity duration-500\" data-cloudinary-src=\"/images/slider-hero.webp\" alt=\"UOMO Collection Banner\" width=\"720\" height=\"300\" loading=\"eager\" decoding=\"async\" fetchpriority=\"high\" src=\"/images/slider-hero.webp\">"
+    },
+    {
+      "page": "shop",
+      "route": "/shop",
+      "mode": "mobile",
+      "scores": {
+        "performance": 92,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.9 s",
+        "lcp": "2.5 s",
+        "lcpMs": 2490,
+        "tbt": "270 ms",
+        "tbtMs": 270,
+        "cls": "0",
+        "clsNumeric": 0,
+        "si": "1.5 s"
+      },
+      "lcpElement": "<img class=\"w-full h-[180px] sm:h-[240px] lg:h-[280px] object-cover\" data-cloudinary-src=\"/images/shop-banner.webp\" alt=\"ALL COLLECTIONS\" width=\"480\" height=\"280\" loading=\"eager\" decoding=\"async\" fetchpriority=\"high\" src=\"/images/shop-banner.webp\">"
+    },
+    {
+      "page": "shop",
+      "route": "/shop",
+      "mode": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.3 s",
+        "lcp": "0.6 s",
+        "lcpMs": 559,
+        "tbt": "0 ms",
+        "tbtMs": 0,
+        "cls": "0.015",
+        "clsNumeric": 0.0147,
+        "si": "0.6 s"
+      },
+      "lcpElement": "<img class=\"w-full h-[180px] sm:h-[240px] lg:h-[280px] object-cover\" data-cloudinary-src=\"/images/shop-banner.webp\" alt=\"ALL COLLECTIONS\" width=\"960\" height=\"280\" loading=\"eager\" decoding=\"async\" fetchpriority=\"high\" src=\"/images/shop-banner.webp\">"
+    },
+    {
+      "page": "product-v3-777",
+      "route": "/shop/777",
+      "mode": "mobile",
+      "scores": {
+        "performance": 97,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.9 s",
+        "lcp": "2.3 s",
+        "lcpMs": 2331,
+        "tbt": "130 ms",
+        "tbtMs": 134,
+        "cls": "0",
+        "clsNumeric": 0,
+        "si": "1.2 s"
+      },
+      "lcpElement": "<img class=\"aspect-square w-full object-contain transition-transform duration-300 scal…\" data-cloudinary-src=\"/images/category1.webp\" alt=\"UOMO Heritage Cashmere Overcoat\" width=\"420\" height=\"420\" loading=\"eager\" decoding=\"async\" fetchpriority=\"high\" src=\"/images/category1.webp\">"
+    },
+    {
+      "page": "product-v3-777",
+      "route": "/shop/777",
+      "mode": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp": "0.2 s",
+        "lcp": "0.5 s",
+        "lcpMs": 515,
+        "tbt": "0 ms",
+        "tbtMs": 0,
+        "cls": "0",
+        "clsNumeric": 0,
+        "si": "0.4 s"
+      },
+      "lcpElement": "<img class=\"aspect-square w-full object-contain transition-transform duration-300 scal…\" data-cloudinary-src=\"/images/category1.webp\" alt=\"UOMO Heritage Cashmere Overcoat\" width=\"420\" height=\"420\" loading=\"eager\" decoding=\"async\" fetchpriority=\"high\" src=\"/images/category1.webp\">"
+    }
+  ]
+}

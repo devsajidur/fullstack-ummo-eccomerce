@@ -1,5 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { getInitialCatalogSnapshot } from "../services/api";
+import { searchCatalogWithTypoAndSynonyms } from "../utils/smartSearchAndCompare";
 
 const initialCatalog = getInitialCatalogSnapshot();
 
@@ -19,17 +20,12 @@ const initialState = {
 };
 
 const getFilteredProducts = (products, options) => {
-  const q = (options.searchQuery || "").toLowerCase().trim();
+  const q = (options.searchQuery || "").trim();
+  const baseMatched = q
+    ? searchCatalogWithTypoAndSynonyms(products, q, "")
+    : products;
 
-  const filtered = products.filter((product) => {
-    const matchesSearch =
-      !q ||
-      product.title?.toLowerCase().includes(q) ||
-      product.category?.toLowerCase().includes(q) ||
-      product.brand?.toLowerCase().includes(q) ||
-      product.description?.toLowerCase().includes(q) ||
-      String(product.sku || "").toLowerCase().includes(q);
-
+  const filtered = baseMatched.filter((product) => {
     const matchesCategory =
       !options.category ||
       product.category?.toLowerCase() === options.category.toLowerCase();
@@ -50,7 +46,6 @@ const getFilteredProducts = (products, options) => {
       !options.inStockOnly || Number(product.stock ?? 10) > 0;
 
     return (
-      matchesSearch &&
       matchesCategory &&
       matchesBrand &&
       matchesMinPrice &&

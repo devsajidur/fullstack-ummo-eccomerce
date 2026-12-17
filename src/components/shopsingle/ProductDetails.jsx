@@ -1,25 +1,41 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { FaRegHeart } from "react-icons/fa6";
-import { LuShare2 } from "react-icons/lu";
-import { Gift, RotateCcw, ShieldCheck, Truck, Zap } from "lucide-react";
+import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import {
+  BellRing,
+  Gift,
+  GitCompare,
+  Heart,
+  RotateCcw,
+  Share2,
+  ShieldCheck,
+  Truck,
+  Zap,
+} from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import toast, { Toaster } from "react-hot-toast";
-import Reviews from "./Reviews";
-import AdditionalInformation from "./AdditionalInformation";
 import ProductImageGallery from "./details/ProductImageGallery";
 import ProductVariantPicker from "./details/ProductVariantPicker";
-import SizeGuideModal from "./details/SizeGuideModal";
+
+const Reviews = lazy(() => import("./Reviews"));
+const AdditionalInformation = lazy(() => import("./AdditionalInformation"));
+const SizeGuideModal = lazy(() => import("./details/SizeGuideModal"));
+const ProductShareSheet = lazy(() => import("./details/ProductShareSheet"));
+const VariantWaitlistModal = lazy(() => import("./details/VariantWaitlistModal"));
 import {
   addToCart,
   requestOpenCartDrawer,
   sanitizeClientProductMessage,
 } from "../../slices/cartSlice";
 import { addWishList } from "../../slices/wishListSlice";
+import { Allitem } from "../../slices/AllProductSlice";
 import { productDetail } from "../../slices/ProductDetailsSlice";
 import {
+  applyRemoteStoreConfig,
+  emitFirstPartyAnalyticsSignal,
   fetchCatalogProducts,
+  fetchStoreDataFromMongo,
   getInitialCatalogSnapshot,
+  invalidateCatalogCache,
 } from "../../services/api";
 import {
   getProductDiscountState,
@@ -31,8 +47,13 @@ import {
   recordRecentlyViewedProduct,
 } from "../../utils/cartPromotions";
 import { classifyProductTaxonomy } from "../../utils/categoryTaxonomy";
-import { resolveProductVariants } from "../../utils/productVariants";
+import {
+  resolveProductVariants,
+  resolveSelectedVariantState,
+} from "../../utils/productVariants";
 import { buildProductSeoConfig, usePageSeo } from "../../utils/seo";
+import { toggleProductInCompare } from "../../utils/smartSearchAndCompare";
+import { useLocalization } from "../../i18n/LocalizationContext";
 
 export default function ProductDetails() {
   const detailsProduct = useSelector(
@@ -47,31 +68,81 @@ export default function ProductDetails() {
   const navigate = useNavigate();
 
   const targetId = productIdParam || detailsProduct?.id || 1;
-  const fallbackCatalog =
+  const prefetchedCustomMatch = useMemo(() => {
+    if (typeof window === "undefined") return null;
+    const list =
+      window.__UMMO_PREFETCHED_STORE_DATA_VALUE__?.storeConfig
+        ?.customProducts;
+    if (!Array.isArray(list)) return null;
+    return list.find((p) => String(p?.id) === String(targetId)) || null;
+  }, [targetId]);
+  const validDetailsProduct =
+    detailsProduct?.id &&
+    (!productIdParam || String(detailsProduct.id) === String(productIdParam))
+      ? detailsProduct
+      : null;
+  const directReduxMatch =
     catalogProducts && catalogProducts.length > 0
-      ? catalogProducts
-      : getInitialCatalogSnapshot();
+      ? catalogProducts.find((p) => String(p.id) === String(targetId))
+      : null;
+  const fallbackCatalog =
+    directReduxMatch || validDetailsProduct || prefetchedCustomMatch
+      ? catalogProducts || []
+      : catalogProducts && catalogProducts.length > 0
+        ? catalogProducts
+        : getInitialCatalogSnapshot();
   const liveProduct =
+    directReduxMatch ||
+    validDetailsProduct ||
+    prefetchedCustomMatch ||
     fallbackCatalog.find((p) => String(p.id) === String(targetId)) ||
-    detailsProduct ||
-    fallbackCatalog[0];
+    (!productIdParam ? fallbackCatalog[0] : null);
 
   const variantInfo = useMemo(
     () => resolveProductVariants(liveProduct),
     [liveProduct]
   );
+  const { lang } = useLocalization();
+  const deepLinkedSize = searchParams.get("size") || "";
+  const deepLinkedColor = searchParams.get("color") || "";
 
   const [activeTab, setActiveTab] = useState("description");
-  const [selectedSize, setSelectedSize] = useState(
-    () => variantInfo.sizes[0] || ""
-  );
-  const [selectedColor, setSelectedColor] = useState(
-    () => variantInfo.colors[0]?.name || ""
-  );
+  const [selectedSize, setSelectedSize] = useState(() => {
+    if (
+      deepLinkedSize &&
+      variantInfo.sizes.some(
+        (s) => s.toLowerCase() === deepLinkedSize.toLowerCase()
+      )
+    ) {
+      return (
+        variantInfo.sizes.find(
+          (s) => s.toLowerCase() === deepLinkedSize.toLowerCase()
+        ) || ""
+      );
+    }
+    return variantInfo.sizes[0] || "";
+  });
+  const [selectedColor, setSelectedColor] = useState(() => {
+    if (
+      deepLinkedColor &&
+      variantInfo.colors.some(
+        (c) => c.name.toLowerCase() === deepLinkedColor.toLowerCase()
+      )
+    ) {
+      return (
+        variantInfo.colors.find(
+          (c) => c.name.toLowerCase() === deepLinkedColor.toLowerCase()
+        )?.name || ""
+      );
+    }
+    return variantInfo.colors[0]?.name || "";
+  });
   const [quantity, setQuantity] = useState(1);
   const [optionalMessage, setOptionalMessage] = useState("");
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [showWaitlistModal, setShowWaitlistModal] = useState(false);
 
   const freeGiftConfig = getProductFreeGiftConfig(liveProduct, catalogProducts);
 
@@ -79,23 +150,53 @@ export default function ProductDetails() {
   const colorsKey = variantInfo.colors.map((c) => c.name).join("|");
 
   useEffect(() => {
-    setSelectedSize((prev) =>
-      variantInfo.sizes.includes(prev) ? prev : variantInfo.sizes[0] || ""
-    );
-  }, [liveProduct?.id, sizesKey, variantInfo.sizes]);
+    setSelectedSize((prev) => {
+      if (
+        deepLinkedSize &&
+        variantInfo.sizes.some(
+          (s) => s.toLowerCase() === deepLinkedSize.toLowerCase()
+        )
+      ) {
+        return (
+          variantInfo.sizes.find(
+            (s) => s.toLowerCase() === deepLinkedSize.toLowerCase()
+          ) || ""
+        );
+      }
+      return variantInfo.sizes.includes(prev) ? prev : variantInfo.sizes[0] || "";
+    });
+  }, [liveProduct?.id, sizesKey, variantInfo.sizes, deepLinkedSize]);
 
   useEffect(() => {
-    setSelectedColor((prev) =>
-      variantInfo.colors.some((c) => c.name === prev)
+    setSelectedColor((prev) => {
+      if (
+        deepLinkedColor &&
+        variantInfo.colors.some(
+          (c) => c.name.toLowerCase() === deepLinkedColor.toLowerCase()
+        )
+      ) {
+        return (
+          variantInfo.colors.find(
+            (c) => c.name.toLowerCase() === deepLinkedColor.toLowerCase()
+          )?.name || ""
+        );
+      }
+      return variantInfo.colors.some((c) => c.name === prev)
         ? prev
-        : variantInfo.colors[0]?.name || ""
-    );
-  }, [liveProduct?.id, colorsKey, variantInfo.colors]);
+        : variantInfo.colors[0]?.name || "";
+    });
+  }, [liveProduct?.id, colorsKey, variantInfo.colors, deepLinkedColor]);
 
   useEffect(() => {
-    if (liveProduct?.id) {
+    if (!liveProduct?.id) return undefined;
+    const timer = setTimeout(() => {
       recordRecentlyViewedProduct(liveProduct);
-    }
+      emitFirstPartyAnalyticsSignal({
+        signalType: "PRODUCT_VIEW",
+        productId: String(liveProduct.id),
+      });
+    }, 1500);
+    return () => clearTimeout(timer);
   }, [liveProduct?.id, liveProduct]);
 
   useEffect(() => {
@@ -105,12 +206,51 @@ export default function ProductDetails() {
   }, [targetId]);
 
   useEffect(() => {
+    let active = true;
     const needsRemoteLookup =
       productIdParam && String(liveProduct?.id) !== String(productIdParam);
-    const delayMs = needsRemoteLookup ? 0 : 2500;
+
+    if (needsRemoteLookup) {
+      let deferTimer = null;
+      fetchStoreDataFromMongo()
+        .then((remote) => {
+          if (!active) return;
+          if (remote?.storeConfig) {
+            applyRemoteStoreConfig(remote.storeConfig);
+            invalidateCatalogCache();
+          }
+          const fastCustom = Array.isArray(remote?.storeConfig?.customProducts)
+            ? remote.storeConfig.customProducts.find(
+                (p) => String(p?.id) === String(productIdParam)
+              )
+            : null;
+          if (fastCustom) {
+            dispatch(productDetail(fastCustom));
+            deferTimer = setTimeout(() => {
+              if (!active) return;
+              dispatch(Allitem(getInitialCatalogSnapshot()));
+            }, 2500);
+            return;
+          }
+          const freshList = getInitialCatalogSnapshot();
+          dispatch(Allitem(freshList));
+          const matched = freshList.find(
+            (p) => String(p.id) === String(productIdParam)
+          );
+          if (matched) {
+            dispatch(productDetail(matched));
+          }
+        })
+        .catch(() => {});
+      return () => {
+        active = false;
+        if (deferTimer) clearTimeout(deferTimer);
+      };
+    }
+
     const timer = setTimeout(() => {
       fetchCatalogProducts(200).then((products) => {
-        if (!products?.length) return;
+        if (!active || !products?.length) return;
         const matched = productIdParam
           ? products.find((p) => String(p.id) === String(productIdParam))
           : products[0];
@@ -123,22 +263,44 @@ export default function ProductDetails() {
           dispatch(productDetail(matched));
         }
       });
-    }, delayMs);
-    return () => clearTimeout(timer);
+    }, 2500);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [detailsProduct?.id, liveProduct?.id, productIdParam, dispatch]);
+
+  const selectedVariantState = useMemo(
+    () =>
+      resolveSelectedVariantState(liveProduct, selectedSize, selectedColor),
+    [liveProduct, selectedSize, selectedColor]
+  );
 
   const hasTimer = Boolean(
     liveProduct?.discountEndTime && liveProduct.discountEndTime !== "none"
   );
   const now = useNowTick(hasTimer);
-  const discountState = getProductDiscountState(liveProduct, now);
-  const stockCount = Number(liveProduct?.stock ?? 20);
+  const pricedProductForVariant = useMemo(
+    () =>
+      selectedVariantState.priceOverride
+        ? { ...liveProduct, price: selectedVariantState.priceOverride }
+        : liveProduct,
+    [liveProduct, selectedVariantState.priceOverride]
+  );
+  const discountState = getProductDiscountState(pricedProductForVariant, now);
+  const stockCount = selectedVariantState.stock;
   const taxonomy = useMemo(
     () => classifyProductTaxonomy(liveProduct),
     [liveProduct]
   );
 
-  usePageSeo(buildProductSeoConfig(liveProduct, discountState, taxonomy));
+  usePageSeo(
+    buildProductSeoConfig(
+      { ...pricedProductForVariant, stock: stockCount },
+      discountState,
+      taxonomy
+    )
+  );
 
   const galleryImages =
     Array.isArray(liveProduct?.images) && liveProduct.images.length > 0
@@ -215,6 +377,10 @@ export default function ProductDetails() {
         optionalMessage: cleanedMessage,
       })
     );
+    emitFirstPartyAnalyticsSignal({
+      signalType: "ADD_TO_CART",
+      productId: String(liveProduct.id),
+    });
     setOptionalMessage("");
     const variantSuffix = [chosenSize, chosenColor].filter(Boolean).join(" / ");
     if (redirectToCheckout) {
@@ -246,20 +412,51 @@ export default function ProductDetails() {
   }
 
   function handleShare() {
-    navigator.clipboard?.writeText(window.location.href);
-    toast.success("Product link copied to clipboard!");
+    setShowShareModal(true);
+  }
+
+  function handleCompare() {
+    if (!liveProduct?.id) return;
+    const res = toggleProductInCompare(liveProduct);
+    emitFirstPartyAnalyticsSignal({
+      signalType: "PRODUCT_COMPARE",
+      productId: String(liveProduct.id),
+    });
+    toast.success(
+      res.added
+        ? `Added "${liveProduct.title}" to comparison tray (${res.list.length}/4)`
+        : `Removed "${liveProduct.title}" from comparison`
+    );
   }
 
   if (!liveProduct?.id) {
     return (
-      <div className="min-h-96 flex items-center justify-center font-jost text-gray">
-        Loading product details...
+      <div
+        aria-busy="true"
+        className="min-h-[1820px] lg:min-h-[1240px] bg-white font-jost text-primary px-3"
+      >
+        <div className="mx-auto container px-4 py-8 sm:px-4 md:px-0 lg:py-12">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-20">
+            <div className="aspect-square w-full bg-[#EDECE9] rounded-sm" />
+            <div className="space-y-5 py-2">
+              <div className="h-5 w-48 bg-gray-100 rounded" />
+              <div className="h-9 w-4/5 bg-gray-100 rounded" />
+              <div className="h-8 w-32 bg-gray-100 rounded" />
+              <div className="h-24 w-full bg-gray-50 rounded" />
+              <div className="h-16 w-64 bg-gray-100 rounded" />
+              <div className="h-14 w-full bg-gray-100 rounded" />
+              <p className="text-xs text-gray-500 pt-2">
+                Loading product details...
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white font-jost text-primary px-3">
+    <div className="min-h-[1820px] lg:min-h-[1240px] bg-white font-jost text-primary px-3">
       <Toaster position="top-center" />
       <div className="mx-auto container px-4 py-8 sm:px-4 md:px-0 lg:py-12">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-20">
@@ -269,6 +466,8 @@ export default function ProductDetails() {
             activeImageIdx={activeImageIdx}
             setActiveImageIdx={setActiveImageIdx}
             productTitle={liveProduct.title}
+            imageAlt={liveProduct.imageAlt || liveProduct.title}
+            videoUrl={liveProduct.videoUrl || ""}
             discountState={discountState}
           />
 
@@ -328,7 +527,9 @@ export default function ProductDetails() {
 
             <div className="flex flex-col">
               <h1 className="text-xl sm:text-[26px] font-semibold text-primary leading-snug">
-                {liveProduct.title}
+                {lang === "bn" && liveProduct.titleBn
+                  ? liveProduct.titleBn
+                  : liveProduct.title}
               </h1>
 
               <div className="mt-2.5 flex flex-wrap items-center gap-3">
@@ -404,7 +605,9 @@ export default function ProductDetails() {
               )}
 
               <p className="mt-4 text-sm leading-6 font-normal text-primary">
-                {liveProduct.description}
+                {lang === "bn" && liveProduct.descriptionBn
+                  ? liveProduct.descriptionBn
+                  : liveProduct.description}
               </p>
 
               <ProductVariantPicker
@@ -466,53 +669,76 @@ export default function ProductDetails() {
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-4">
-                <div className="flex items-center border-2 border-gray-300 h-12 px-3 gap-4">
+              {stockCount <= 0 ? (
+                <div
+                  className="mt-6 p-4 rounded-xl border border-amber-300 bg-amber-50/80 space-y-3"
+                  data-testid="variant-out-of-stock-box"
+                >
+                  <p className="text-xs font-semibold text-amber-950">
+                    The selected variant{" "}
+                    <strong>
+                      {[selectedColor, selectedSize].filter(Boolean).join(" / ") ||
+                        "Standard"}
+                    </strong>{" "}
+                    is currently sold out. Select another available size/color above or request an automatic restock alert below.
+                  </p>
                   <button
                     type="button"
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="text-lg font-medium cursor-pointer px-1"
+                    onClick={() => setShowWaitlistModal(true)}
+                    data-testid="open-waitlist-btn"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold uppercase tracking-wider px-6 py-3.5 rounded-xl cursor-pointer"
                   >
-                    -
-                  </button>
-                  <span className="text-sm font-semibold w-6 text-center">
-                    {quantity}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setQuantity((q) =>
-                        Math.min(Math.max(1, stockCount), q + 1)
-                      )
-                    }
-                    className="text-lg font-medium cursor-pointer px-1"
-                  >
-                    +
+                    <BellRing size={15} />
+                    Notify Me When Available
                   </button>
                 </div>
+              ) : (
+                <div className="mt-6 flex flex-wrap items-center gap-4">
+                  <div className="flex items-center border-2 border-gray-300 h-12 px-3 gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      className="text-lg font-medium cursor-pointer px-1"
+                    >
+                      -
+                    </button>
+                    <span className="text-sm font-semibold w-6 text-center">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setQuantity((q) =>
+                          Math.min(Math.max(1, stockCount), q + 1)
+                        )
+                      }
+                      className="text-lg font-medium cursor-pointer px-1"
+                    >
+                      +
+                    </button>
+                  </div>
 
-                <button
-                  type="button"
-                  disabled={stockCount <= 0}
-                  onClick={() => handleAddToCart(false)}
-                  className="cursor-pointer bg-primary px-8 h-12 text-sm uppercase tracking-wider font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-                >
-                  {stockCount <= 0
-                    ? "Out of Stock"
-                    : quantity > 1
+                  <button
+                    type="button"
+                    data-testid="add-to-cart-btn"
+                    onClick={() => handleAddToCart(false)}
+                    className="cursor-pointer bg-primary px-8 h-12 text-sm uppercase tracking-wider font-medium text-white transition-opacity hover:opacity-90"
+                  >
+                    {quantity > 1
                       ? `Add ${quantity} to Cart ($${(discountState.effectivePrice * quantity).toFixed(2)})`
                       : "Add to Cart"}
-                </button>
+                  </button>
 
-                <button
-                  type="button"
-                  disabled={stockCount <= 0}
-                  onClick={() => handleAddToCart(true)}
-                  className="cursor-pointer border-2 border-primary px-6 h-12 text-sm uppercase tracking-wider font-medium text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-50"
-                >
-                  Buy Now
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    data-testid="buy-now-btn"
+                    onClick={() => handleAddToCart(true)}
+                    className="cursor-pointer border-2 border-primary px-6 h-12 text-sm uppercase tracking-wider font-medium text-primary hover:bg-primary hover:text-white transition-colors"
+                  >
+                    Buy Now
+                  </button>
+                </div>
+              )}
 
               {freeGiftConfig && stockCount > 0 && (
                 <div className="mt-4 p-3.5 rounded-lg border border-emerald-300 bg-emerald-50/70 flex flex-wrap items-center justify-between gap-3">
@@ -560,20 +786,32 @@ export default function ProductDetails() {
                 </div>
               )}
 
-              <div className="mt-5 flex items-center gap-6 font-medium leading-6 text-[13px] text-primary">
+              <div className="mt-5 flex flex-wrap items-center gap-6 font-medium leading-6 text-[13px] text-primary">
                 <button
+                  type="button"
                   onClick={handleWishList}
                   className="flex items-center gap-2 transition-colors hover:text-gray cursor-pointer"
                 >
-                  <FaRegHeart size={15} strokeWidth={1.5} />
+                  <Heart size={15} strokeWidth={1.75} />
                   ADD TO WISHLIST
                 </button>
                 <button
+                  type="button"
                   onClick={handleShare}
+                  data-testid="product-share-btn"
                   className="flex items-center gap-2 transition-colors hover:text-gray cursor-pointer"
                 >
-                  <LuShare2 size={15} strokeWidth={1.5} />
+                  <Share2 size={15} strokeWidth={1.75} />
                   SHARE
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCompare}
+                  data-testid="product-compare-btn"
+                  className="flex items-center gap-2 transition-colors hover:text-gray cursor-pointer"
+                >
+                  <GitCompare size={15} />
+                  COMPARE
                 </button>
               </div>
 
@@ -596,12 +834,24 @@ export default function ProductDetails() {
                 <p>
                   SKU:{" "}
                   <span className="text-primary">
-                    {liveProduct.sku || `UMMO-${liveProduct.id}`}
+                    {selectedVariantState.sku ||
+                      liveProduct.sku ||
+                      `UMMO-${liveProduct.id}`}
                   </span>
                 </p>
                 <p>
                   CATEGORIES:{" "}
                   <span className="text-primary">{liveProduct.category}</span>
+                </p>
+                <p>
+                  WARRANTY &amp; RETURNS:{" "}
+                  <span className="text-primary">
+                    {liveProduct.warrantyInfo ||
+                      "100% Authentic UOMO Quality Guarantee"} •{" "}
+                    {liveProduct.returnEligible === false
+                      ? "Final Sale"
+                      : "30-Day Easy Returns"}
+                  </span>
                 </p>
               </div>
             </div>
@@ -612,7 +862,8 @@ export default function ProductDetails() {
           <div className="flex flex-wrap justify-center gap-8 text-center text-xs tracking-wide sm:gap-12">
             {[
               { id: "description", label: "DESCRIPTION" },
-              { id: "additional", label: "ADDITIONAL INFORMATION" },
+              { id: "additional", label: "SPECIFICATIONS & CARE" },
+              { id: "faqs", label: "DELIVERY, WARRANTY & FAQS" },
               {
                 id: "reviews",
                 label: `REVIEWS (${liveProduct.reviews?.length || 0})`,
@@ -646,23 +897,74 @@ export default function ProductDetails() {
         )}
 
         {activeTab === "additional" && (
-          <div className="mx-auto mt-10 max-w-3xl text-gray sm:mt-14">
-            <AdditionalInformation product={liveProduct} />
+          <div className="mx-auto mt-10 max-w-3xl text-gray sm:mt-14 min-h-[180px]">
+            <Suspense fallback={<div className="min-h-[180px]" />}>
+              <AdditionalInformation product={liveProduct} />
+            </Suspense>
+          </div>
+        )}
+
+        {activeTab === "faqs" && (
+          <div className="mx-auto mt-10 max-w-3xl space-y-4 text-xs sm:text-sm text-gray-700 sm:mt-14">
+            <div className="p-4 rounded-xl border border-gray-200 bg-gray-50">
+              <h3 className="font-bold text-gray-900 mb-1">
+                Shipping Zones &amp; Estimated Delivery Window
+              </h3>
+              <p>
+                Standard Flat-Rate Delivery ($8.00 USD) arrives in 2–4 business days. Express Delivery ($15.00 USD) arrives in 1–2 business days. Eligible orders of $150.00 USD or more qualify for Free Standard Shipping.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl border border-gray-200 bg-gray-50">
+              <h3 className="font-bold text-gray-900 mb-1">
+                Care Instructions &amp; Authenticity Warranty
+              </h3>
+              <p>
+                {liveProduct.careInstructions ||
+                  "Follow garment/product care label instructions; store away from direct moisture and heat."}{" "}
+                Covered by {liveProduct.warrantyInfo || "100% Authentic UOMO Quality Guarantee"} and 30-day unworn return eligibility.
+              </p>
+            </div>
           </div>
         )}
 
         {activeTab === "reviews" && (
-          <div className="mx-auto mt-10 max-w-3xl text-sm text-gray sm:mt-14">
-            <Reviews />
+          <div className="mx-auto mt-10 max-w-3xl text-sm text-gray sm:mt-14 min-h-[240px]">
+            <Suspense fallback={<div className="min-h-[240px]" />}>
+              <Reviews />
+            </Suspense>
           </div>
         )}
       </div>
 
       {showSizeGuide && (
-        <SizeGuideModal
-          selectedSize={selectedSize}
-          onClose={() => setShowSizeGuide(false)}
-        />
+        <Suspense fallback={null}>
+          <SizeGuideModal
+            selectedSize={selectedSize}
+            onClose={() => setShowSizeGuide(false)}
+          />
+        </Suspense>
+      )}
+
+      {showShareModal && (
+        <Suspense fallback={null}>
+          <ProductShareSheet
+            product={liveProduct}
+            selectedSize={selectedSize}
+            selectedColor={selectedColor}
+            onClose={() => setShowShareModal(false)}
+          />
+        </Suspense>
+      )}
+
+      {showWaitlistModal && (
+        <Suspense fallback={null}>
+          <VariantWaitlistModal
+            product={liveProduct}
+            selectedSize={selectedSize}
+            selectedColor={selectedColor}
+            onClose={() => setShowWaitlistModal(false)}
+          />
+        </Suspense>
       )}
     </div>
   );

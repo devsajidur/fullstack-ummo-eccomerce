@@ -26,11 +26,16 @@ export async function initiateSslCommerzSandboxPayment({
   }
 
   const mode = (process.env.SSLCOMMERZ_MODE || "sandbox").toLowerCase();
+  const isPreview =
+    String(process.env.VERCEL_ENV || process.env.UMMO_ENV || "")
+      .trim()
+      .toLowerCase() === "preview";
   if (mode !== "sandbox") {
     const err = new Error(
       "Live SSLCommerz mode is prohibited. Only SSLCOMMERZ_MODE=sandbox is permitted."
     );
-    err.statusCode = 400;
+    err.statusCode = 403;
+    err.code = "LIVE_PAYMENT_FORBIDDEN";
     throw err;
   }
 
@@ -73,7 +78,7 @@ export async function initiateSslCommerzSandboxPayment({
   let sessionKey = `SANDBOX-SESS-${crypto.randomBytes(6).toString("hex")}`;
   let providerMode = "sandbox-simulated";
 
-  if (storeId && storePassword && typeof fetchImpl === "function") {
+  if (!isPreview && storeId && storePassword && typeof fetchImpl === "function") {
     const formParams = new URLSearchParams({
       store_id: storeId,
       store_passwd: storePassword,
