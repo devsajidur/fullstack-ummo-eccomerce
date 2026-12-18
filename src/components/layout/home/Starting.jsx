@@ -59,7 +59,7 @@ const Starting = () => {
             className="w-full min-h-[210px] sm:h-77.5 md:h-90 lg:h-99.5 flex justify-between lg:pl-10 pl-4 pr-3 items-end overflow-hidden rounded-sm"
           >
             <div className="mb-8 sm:mb-12.75 z-10">
-              <h3 className="lg:text-base font-medium text-xs sm:text-sm text-white uppercase">
+              <h3 className="lg:text-base font-medium text-sm text-white uppercase">
                 {leftCard.subtitle}
               </h3>
               <h2 className="lg:text-[26px] text-lg sm:text-[22px] font-semibold text-white mb-2 mt-1">
@@ -70,7 +70,7 @@ const Starting = () => {
                 to={`/shop?category=${encodeURIComponent(
                   leftCard.categoryFilter || "womens-dresses"
                 )}`}
-                className='uppercase text-white text-xs lg:text-sm leading-6 after:content-[""] after:w-0 after:duration-300 hover:after:w-12.5 after:h-0.5 after:bg-white after:absolute after:bottom-0 relative after:left-0 font-medium'
+                className='uppercase text-white text-sm lg:text-sm leading-6 after:content-[""] after:w-0 after:duration-300 hover:after:w-12.5 after:h-0.5 after:bg-white after:absolute after:bottom-0 relative after:left-0 font-medium'
               >
                 {leftCard.ctaText || "SHOP NOW"}
               </Link>
@@ -95,7 +95,7 @@ const Starting = () => {
               alt={rightCard.title}
             />
             <div className="absolute bottom-8 sm:bottom-12.75 lg:left-10 left-4 z-10">
-              <h3 className="lg:text-base text-xs sm:text-sm font-medium text-black uppercase">
+              <h3 className="lg:text-base text-sm font-medium text-black uppercase">
                 {rightCard.subtitle}
               </h3>
               <h2 className="text-lg sm:text-[22px] lg:text-[26px] font-semibold text-black mb-2 mt-1">
@@ -106,7 +106,7 @@ const Starting = () => {
                 to={`/shop?category=${encodeURIComponent(
                   rightCard.categoryFilter || "mens-shoes"
                 )}`}
-                className='uppercase text-black text-xs lg:text-sm leading-6 after:content-[""] after:w-0 after:duration-300 hover:after:w-12.5 after:h-0.5 after:bg-black after:absolute after:bottom-0 relative after:left-0 font-medium'
+                className='uppercase text-black text-sm lg:text-sm leading-6 after:content-[""] after:w-0 after:duration-300 hover:after:w-12.5 after:h-0.5 after:bg-black after:absolute after:bottom-0 relative after:left-0 font-medium'
               >
                 {rightCard.ctaText || "SHOP NOW"}
               </Link>

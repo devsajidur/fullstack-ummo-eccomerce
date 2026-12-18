@@ -149,18 +149,18 @@ export default function AdminAiControlCenterTab({
 
   return (
     <div className="space-y-5" data-testid="admin-ai-control-center">
-      <div className="bg-white border border-[#dee5db] p-4 sm:p-6">
-        <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] bg-[#e2ece3] text-[#153a2c] px-2.5 py-0.5 rounded-full">
-          <Bot size={12} /> AI &amp; Automation Control Center
+      <div className="bg-white border border-[#dee5db] p-5 sm:p-6">
+        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.11em] bg-[#e2ece3] text-[#153a2c] px-3 py-1 rounded-full">
+          <Bot size={14} /> AI &amp; Automation Control Center
         </span>
-        <h2 className="v5-serif text-xl sm:text-2xl text-[#131d18] mt-1.5">
+        <h2 className="v5-serif text-2xl sm:text-[28px] text-[#131d18] mt-2">
           AI Providers, API Keys, Grounded RAG &amp; Evaluation
         </h2>
-        <p className="text-xs text-[#5e6a63] mt-0.5">
+        <p className="text-sm text-[#525e57] mt-1">
           Database-encrypted provider credentials (AES-256-GCM, zero redeploy), conservative USD spend caps, and dual-plane RAG isolation.
         </p>
 
-        <div className="mt-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <div className="mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           {[
             ...(canViewProvidersVault
               ? [
@@ -189,13 +189,13 @@ export default function AdminAiControlCenterTab({
                 type="button"
                 onClick={() => setSubTab(tab.id)}
                 data-testid={`ai-admin-subtab-${tab.id}`}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold shrink-0 cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] sm:text-sm font-bold shrink-0 cursor-pointer transition-colors ${
                   active
                     ? "bg-[#153a2c] text-[#d8fb77]"
                     : "bg-[#f3f6f2] text-[#17211c] border border-[#d6dfd6] hover:border-[#153a2c]"
                 }`}
               >
-                <Icon size={13} />
+                <Icon size={15} />
                 {tab.label}
               </button>
             );
@@ -211,9 +211,9 @@ export default function AdminAiControlCenterTab({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <form
             onSubmit={handleSaveKnowledge}
-            className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-3 text-xs"
+            className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-3 text-sm"
           >
-            <h3 className="text-sm font-bold text-gray-900">
+            <h3 className="text-base font-bold text-gray-900">
               Publish / Update Versioned Knowledge Document
             </h3>
             <div className="grid grid-cols-2 gap-2.5">
@@ -289,19 +289,19 @@ export default function AdminAiControlCenterTab({
           </form>
 
           <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
-            <h3 className="text-sm font-bold text-gray-900">
+            <h3 className="text-base font-bold text-gray-900">
               Indexed Knowledge Registry ({snapshot?.knowledgeDocuments?.length || 0})
             </h3>
-            <div className="max-h-96 overflow-y-auto space-y-2 text-xs">
+            <div className="max-h-96 overflow-y-auto space-y-2 text-sm">
               {(snapshot?.knowledgeDocuments || []).map((doc) => (
                 <div
                   key={doc.docId}
-                  className="border border-gray-200 rounded-xl p-3 space-y-1"
+                  className="border border-gray-200 rounded-xl p-3 space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-gray-900">{doc.title}</span>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                         doc.accessLevel === "ADMIN_ONLY"
                           ? "bg-red-100 text-red-800"
                           : "bg-emerald-100 text-emerald-800"
@@ -311,7 +311,7 @@ export default function AdminAiControlCenterTab({
                     </span>
                   </div>
                   <p className="text-gray-600 line-clamp-2">{doc.content}</p>
-                  <div className="flex items-center justify-between text-[10px] text-gray-400 pt-1">
+                  <div className="flex items-center justify-between text-xs text-gray-500 pt-1">
                     <span>
                       {doc.docId} • {doc.status} • sha256:{doc.checksum}
                     </span>
@@ -346,10 +346,10 @@ export default function AdminAiControlCenterTab({
         <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-gray-900">
+              <h3 className="text-base font-bold text-gray-900">
                 Grounded AI Safety &amp; Accuracy Evaluation Lab
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-sm text-gray-600 mt-0.5">
                 Tests policy citation, ADMIN_ONLY RAG isolation, expired discount refusal, variant stockout waitlist handoff, Banglish synonyms, prompt injection, and IDOR blocks.
               </p>
             </div>
@@ -358,23 +358,23 @@ export default function AdminAiControlCenterTab({
               disabled={busy}
               onClick={handleRunEvaluation}
               data-testid="run-ai-eval-btn"
-              className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-xl cursor-pointer shrink-0"
+              className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-[13px] font-bold uppercase tracking-wider px-5 py-2.5 rounded-xl cursor-pointer shrink-0"
             >
-              <FlaskConical size={14} />
+              <FlaskConical size={15} />
               {busy ? "Running Suite..." : "Run 8-Case Regression Suite"}
             </button>
           </div>
 
           {evalReport && (
             <div className="space-y-3" data-testid="ai-eval-results">
-              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs font-bold text-emerald-900">
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-sm font-bold text-emerald-900">
                 <span>
                   Score: {evalReport.passedCount}/{evalReport.totalCases} Passed (
                   {evalReport.accuracyRatePct}%)
                 </span>
                 <span>Evaluated: {evalReport.evaluatedAt.slice(11, 19)} UTC</span>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm">
                 {evalReport.cases.map((c) => (
                   <div
                     key={c.id}
@@ -386,13 +386,13 @@ export default function AdminAiControlCenterTab({
                   >
                     <p className="font-bold flex items-center gap-1.5 text-gray-900">
                       {c.passed ? (
-                        <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                        <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
                       ) : (
-                        <ShieldAlert size={14} className="text-red-600 shrink-0" />
+                        <ShieldAlert size={15} className="text-red-600 shrink-0" />
                       )}
                       {c.name}
                     </p>
-                    <p className="text-[11px] text-gray-500 mt-1">
+                    <p className="text-xs text-gray-500 mt-1">
                       Plane: {c.expectedSource}
                     </p>
                   </div>
@@ -404,8 +404,8 @@ export default function AdminAiControlCenterTab({
       )}
 
       {subTab === "studio" && (
-        <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 space-y-4 text-xs">
-          <h3 className="text-sm font-bold text-gray-900">
+        <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 space-y-4 text-sm">
+          <h3 className="text-base font-bold text-gray-900">
             AI Content Studio (Admin Review Required — Zero Silent Mutations)
           </h3>
           <div className="flex flex-col sm:flex-row gap-3">
@@ -486,9 +486,9 @@ export default function AdminAiControlCenterTab({
       )}
 
       {subTab === "inbox" && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 text-sm">
           <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
-            <h3 className="text-sm font-bold text-gray-900">
+            <h3 className="text-base font-bold text-gray-900">
               AI Conversation Inbox ({snapshot?.conversations?.length || 0})
             </h3>
             <div className="max-h-80 overflow-y-auto space-y-2">
@@ -502,7 +502,7 @@ export default function AdminAiControlCenterTab({
                       key={conv.conversationId}
                       className="border border-gray-200 rounded-xl p-3 space-y-1"
                     >
-                      <p className="font-mono text-[10px] text-gray-500">
+                      <p className="font-mono text-xs text-gray-500">
                         {conv.conversationId} • Locale: {conv.locale} • Tokens: ~
                         {conv.tokenEstimate}
                       </p>
@@ -520,7 +520,7 @@ export default function AdminAiControlCenterTab({
           </div>
 
           <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
-            <h3 className="text-sm font-bold text-gray-900">
+            <h3 className="text-base font-bold text-gray-900">
               Commerce Event Monitor ({snapshot?.commerceEvents?.length || 0})
             </h3>
             <div className="max-h-80 overflow-y-auto space-y-2">
@@ -531,11 +531,11 @@ export default function AdminAiControlCenterTab({
                 >
                   <div>
                     <p className="font-bold text-gray-900">{evt.eventType}</p>
-                    <p className="text-[11px] text-gray-500">
+                    <p className="text-xs text-gray-500">
                       Aggregate: {evt.aggregateId} • Actor: {evt.actor}
                     </p>
                   </div>
-                  <span className="text-[10px] font-mono text-gray-400">
+                  <span className="text-xs font-mono text-gray-500">
                     {String(evt.occurredAt || "").slice(11, 19)}
                   </span>
                 </div>
@@ -546,9 +546,9 @@ export default function AdminAiControlCenterTab({
       )}
 
       {subTab === "governance" && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 text-sm">
           <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-3">
-            <h3 className="text-sm font-bold text-gray-900">
+            <h3 className="text-base font-bold text-gray-900">
               Cost Caps, Outage Fallback &amp; Automation Rules
             </h3>
             <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
@@ -560,7 +560,7 @@ export default function AdminAiControlCenterTab({
             <label className="flex items-center justify-between p-3 border border-gray-200 rounded-xl cursor-pointer">
               <span>
                 <strong>Simulate AI Outage / Fallback FAQ Mode</strong>
-                <span className="block text-[11px] text-gray-500">
+                <span className="block text-xs text-gray-500">
                   Forces graceful grounded FAQ fallback without external inference
                 </span>
               </span>
@@ -579,7 +579,7 @@ export default function AdminAiControlCenterTab({
           </div>
 
           <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
-            <h3 className="text-sm font-bold text-gray-900">
+            <h3 className="text-base font-bold text-gray-900">
               Immutable Admin Audit Log ({snapshot?.auditLogs?.length || 0})
             </h3>
             <div className="max-h-72 overflow-y-auto space-y-2">
@@ -591,7 +591,7 @@ export default function AdminAiControlCenterTab({
                   <p className="font-bold text-gray-900">
                     {aud.action} <span className="font-normal text-gray-500">by {aud.actorEmail}</span>
                   </p>
-                  <p className="text-[11px] text-gray-600 mt-0.5">{aud.summary}</p>
+                  <p className="text-xs text-gray-600 mt-0.5">{aud.summary}</p>
                 </div>
               ))}
             </div>

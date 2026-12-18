@@ -73,7 +73,7 @@ const Banner = () => {
             </div>
 
             <div className="flex flex-wrap items-center justify-between lg:justify-start gap-4 sm:gap-7">
-              <p className="text-[11px] sm:text-xs text-[#daeee0] max-w-[185px] sm:max-w-[250px] leading-relaxed m-0">
+              <p className="text-[13px] sm:text-sm text-[#e3f2e8] max-w-[215px] sm:max-w-[275px] leading-relaxed m-0">
                 {hasCustomAdminHero && firstSlide.subtitle
                   ? firstSlide.subtitle
                   : t(
@@ -84,7 +84,7 @@ const Banner = () => {
 
               <Link
                 to={ctaLink}
-                className="bg-[#e4fa9c] hover:bg-[#d8fb77] text-[#0b412d] rounded-full px-5 sm:px-7 py-3.5 sm:py-4 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.12em] whitespace-nowrap inline-flex items-center gap-2 transition-colors"
+                className="bg-[#e4fa9c] hover:bg-[#d8fb77] text-[#0b412d] rounded-full px-5 sm:px-7 py-3.5 sm:py-4 text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.1em] whitespace-nowrap inline-flex items-center gap-2 transition-colors"
               >
                 <span>
                   {hasCustomAdminHero && firstSlide.ctaText
@@ -107,7 +107,7 @@ const Banner = () => {
             {/* Studio Marker */}
             <span
               aria-hidden="true"
-              className="absolute bottom-3 right-4 lg:bottom-auto lg:top-11 lg:right-10 text-[8.5px] lg:text-[10px] tracking-[0.19em] uppercase text-[#d5ecd6] z-20"
+              className="absolute bottom-3 right-4 lg:bottom-auto lg:top-11 lg:right-10 text-[10.5px] lg:text-xs tracking-[0.15em] uppercase text-[#d5ecd6] z-20"
             >
               STUDIO / 008
             </span>
@@ -173,9 +173,9 @@ const Banner = () => {
             key={cell.num}
             className={`${
               idx >= 2 ? "hidden lg:flex" : "flex"
-            } items-center justify-center px-3 py-3 lg:py-4 border-r last:border-r-0 border-[#bdcbb4] text-[9.5px] lg:text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#28533e] text-center`}
+            } items-center justify-center px-3 py-3.5 lg:py-4 border-r last:border-r-0 border-[#bdcbb4] text-[11px] sm:text-xs lg:text-[13px] font-extrabold uppercase tracking-[0.09em] text-[#28533e] text-center`}
           >
-            <span className="text-[#69846b] text-[9px] mr-2">{cell.num}</span>
+            <span className="text-[#5d7860] text-[11px] mr-2">{cell.num}</span>
             <span>{cell.text}</span>
           </div>
         ))}

@@ -94,7 +94,7 @@ export default function AdminCouponsTab({
               <Sparkles size={16} className="text-red-600" />
               Cart Free Delivery & VIP Spend Rules
             </h3>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-sm text-gray-500 mt-0.5">
               Configure Free Delivery Threshold and VIP Spend Rewards across Cart & Checkout. (To set a Free Gift on a specific product, go to the{" "}
               <strong>Products</strong> tab and click{" "}
               <strong>+ Set Free Gift</strong> on any product.)
@@ -104,14 +104,14 @@ export default function AdminCouponsTab({
             <button
               type="button"
               onClick={handleResetDefaultRules}
-              className="text-xs font-semibold text-gray-600 hover:text-gray-900 border border-gray-300 px-3 py-2 rounded-lg cursor-pointer"
+              className="text-sm font-semibold text-gray-600 hover:text-gray-900 border border-gray-300 px-3 py-2 rounded-lg cursor-pointer"
             >
               Reset Defaults
             </button>
             <button
               type="submit"
               disabled={savingRules}
-              className="inline-flex items-center gap-1.5 bg-gray-900 text-white text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded-lg hover:bg-gray-800 cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 bg-gray-900 text-white text-sm font-semibold uppercase tracking-wider px-4 py-2 rounded-lg hover:bg-gray-800 cursor-pointer disabled:opacity-60"
             >
               <Save size={14} />
               {savingRules ? "Saving..." : "Save Cart Rules"}
@@ -119,7 +119,7 @@ export default function AdminCouponsTab({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
           {/* Rule 1: Free Delivery Threshold */}
           <div className="border border-emerald-200 bg-emerald-50/40 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
@@ -172,7 +172,7 @@ export default function AdminCouponsTab({
                       freeShippingThreshold: amt,
                     })
                   }
-                  className={`px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer ${
+                  className={`px-2 py-1 rounded text-xs font-semibold border cursor-pointer ${
                     Number(cartRules.freeShippingThreshold) === amt
                       ? "bg-emerald-700 text-white border-emerald-700"
                       : "bg-white text-gray-700 border-gray-300 hover:border-gray-900"
@@ -261,7 +261,7 @@ export default function AdminCouponsTab({
                 />
               </div>
             </div>
-            <p className="text-[11px] text-purple-800">
+            <p className="text-xs text-purple-800">
               Customers spending ${cartRules.tieredMinSpend}+ automatically get an extra {cartRules.tieredDiscountPercent}% VIP discount in Cart.
             </p>
           </div>
@@ -274,7 +274,7 @@ export default function AdminCouponsTab({
           <h3 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-4">
             Create Promo Coupon
           </h3>
-          <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
+          <form onSubmit={handleSubmit} className="space-y-3.5 text-sm">
             <div>
               <label className="block font-semibold text-gray-700 mb-1">
                 Coupon Code *
@@ -465,7 +465,7 @@ export default function AdminCouponsTab({
                         {cp.code}
                       </span>
                       <span
-                        className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
+                        className={`text-xs font-bold uppercase px-2 py-0.5 rounded ${
                           isExpired
                             ? "bg-red-100 text-red-700"
                             : cp.active !== false
@@ -480,7 +480,7 @@ export default function AdminCouponsTab({
                             : "Paused"}
                       </span>
                     </div>
-                    <p className="text-xs font-semibold text-gray-800 mt-1.5">
+                    <p className="text-sm font-semibold text-gray-800 mt-1.5">
                       {cp.type === "percentage"
                         ? `${cp.value}% OFF`
                         : `$${cp.value} FLAT OFF`}{" "}
@@ -490,7 +490,7 @@ export default function AdminCouponsTab({
                         : ""}
                       )
                     </p>
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-gray-600">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-gray-600">
                       <span className="bg-gray-100 px-2 py-0.5 rounded">
                         Limit: {perUserLimit}× / customer
                       </span>
@@ -502,7 +502,7 @@ export default function AdminCouponsTab({
                       </span>
                     </div>
                     {cp.description && (
-                      <p className="text-xs text-gray-500">{cp.description}</p>
+                      <p className="text-sm text-gray-500">{cp.description}</p>
                     )}
                   </div>
                   <div className="flex flex-col items-end gap-2">
@@ -510,7 +510,7 @@ export default function AdminCouponsTab({
                       <button
                         type="button"
                         onClick={() => onToggleCoupon(cp.code)}
-                        className="text-[11px] font-semibold px-2 py-1 rounded border border-gray-300 hover:bg-gray-100 cursor-pointer"
+                        className="text-xs font-semibold px-2 py-1 rounded border border-gray-300 hover:bg-gray-100 cursor-pointer"
                       >
                         {cp.active !== false ? "Pause" : "Activate"}
                       </button>

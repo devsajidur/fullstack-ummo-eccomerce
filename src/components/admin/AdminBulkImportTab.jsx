@@ -186,13 +186,13 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
       <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">
               <FileSpreadsheet size={12} /> Enterprise Bulk Product Center (V3)
             </span>
             <h2 className="text-lg sm:text-xl font-bold text-gray-900 mt-1">
               Bulk Products, Variants &amp; Multi-Image Import
             </h2>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-sm text-gray-500 mt-0.5">
               Validate SKUs, variants, SSRF-safe media URLs, and category mappings in a staging preview before committing in idempotent serverless chunks.
             </p>
           </div>
@@ -201,7 +201,7 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
               type="button"
               onClick={handleDownloadTemplate}
               data-testid="bulk-download-template-btn"
-              className="inline-flex items-center gap-1.5 border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs font-semibold px-3.5 py-2.5 rounded-xl cursor-pointer"
+              className="inline-flex items-center gap-1.5 border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-sm font-semibold px-3.5 py-2.5 rounded-xl cursor-pointer"
             >
               <Download size={14} /> Template CSV
             </button>
@@ -209,7 +209,7 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
               type="button"
               onClick={handleExportCatalog}
               data-testid="bulk-export-catalog-btn"
-              className="inline-flex items-center gap-1.5 bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold px-3.5 py-2.5 rounded-xl cursor-pointer"
             >
               <Download size={14} /> Export Catalog
             </button>
@@ -218,10 +218,10 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
 
         <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
           <label className="flex flex-col justify-center border-2 border-dashed border-gray-300 rounded-xl p-3.5 hover:border-gray-900 cursor-pointer bg-gray-50/60">
-            <span className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
+            <span className="text-sm font-bold text-gray-800 flex items-center gap-1.5">
               <Upload size={14} /> Upload Spreadsheet (.CSV)
             </span>
-            <span className="text-[11px] text-gray-500 mt-0.5">
+            <span className="text-xs text-gray-500 mt-0.5">
               UTF-8 EN/BN supported • Max 2MB / 2,000 rows
             </span>
             <input
@@ -229,14 +229,14 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
               accept=".csv,text/csv"
               onChange={handleFileUpload}
               data-testid="bulk-csv-file-input"
-              className="mt-2 text-xs"
+              className="mt-2 text-sm"
             />
           </label>
 
           <div className="border border-gray-200 rounded-xl p-3.5 bg-white">
             <label
               htmlFor="bulk-update-policy"
-              className="block text-xs font-bold text-gray-800 mb-1"
+              className="block text-sm font-bold text-gray-800 mb-1"
             >
               Update Field Policy
             </label>
@@ -244,7 +244,7 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
               id="bulk-update-policy"
               value={updatePolicy}
               onChange={(e) => setUpdatePolicy(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-xs text-gray-900"
+              className="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-sm text-gray-900"
             >
               <option value="PRESERVE_NON_EMPTY">
                 Safe Default — Preserve non-empty existing fields/prices
@@ -258,7 +258,7 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
           <div className="border border-gray-200 rounded-xl p-3.5 bg-white">
             <label
               htmlFor="bulk-chunk-size"
-              className="block text-xs font-bold text-gray-800 mb-1"
+              className="block text-sm font-bold text-gray-800 mb-1"
             >
               Serverless Chunk Size (Rows/Request)
             </label>
@@ -266,7 +266,7 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
               id="bulk-chunk-size"
               value={chunkSize}
               onChange={(e) => setChunkSize(Number(e.target.value))}
-              className="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-xs text-gray-900"
+              className="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-sm text-gray-900"
             >
               <option value={25}>25 rows per chunk</option>
               <option value={50}>50 rows per chunk (Recommended)</option>
@@ -278,7 +278,7 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
         <div className="mt-4">
           <label
             htmlFor="bulk-csv-textarea"
-            className="block text-xs font-semibold text-gray-700 mb-1"
+            className="block text-sm font-semibold text-gray-700 mb-1"
           >
             CSV Payload Editor / Inspector
           </label>
@@ -289,7 +289,7 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
             onChange={(e) => setCsvText(e.target.value)}
             data-testid="bulk-csv-textarea"
             placeholder="Paste CSV with headers (sku,title,category,basePrice,stock,size,color,imageUrls...) or click 'Template CSV' above..."
-            className="w-full border border-gray-300 rounded-xl p-3 font-mono text-xs text-gray-900 focus:outline-none focus:border-gray-900"
+            className="w-full border border-gray-300 rounded-xl p-3 font-mono text-sm text-gray-900 focus:outline-none focus:border-gray-900"
           />
         </div>
 
@@ -299,7 +299,7 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
             disabled={busy || !csvText.trim()}
             onClick={handlePreview}
             data-testid="bulk-preview-btn"
-            className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider px-5 py-3 rounded-xl cursor-pointer"
+            className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-bold uppercase tracking-wider px-5 py-3 rounded-xl cursor-pointer"
           >
             <FileSpreadsheet size={15} />
             {busy ? "Validating..." : "1. Validate & Preview Before Commit"}
@@ -312,7 +312,7 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
                 setPreviewJob(null);
                 setExecProgress(null);
               }}
-              className="text-xs font-semibold text-gray-500 hover:text-gray-800 cursor-pointer"
+              className="text-sm font-semibold text-gray-500 hover:text-gray-800 cursor-pointer"
             >
               Clear Staged Input
             </button>
@@ -327,7 +327,7 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
             <div>
-              <p className="text-xs font-mono text-gray-500">
+              <p className="text-sm font-mono text-gray-500">
                 Job ID: <strong>{previewJob.importJobId}</strong> • State:{" "}
                 <span className="font-bold text-indigo-700">{previewJob.status}</span>
               </p>
@@ -344,7 +344,7 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
                   disabled={busy}
                   onClick={() => handleExecuteChunks(previewJob.importJobId)}
                   data-testid="bulk-commit-btn"
-                  className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider px-5 py-3 rounded-xl cursor-pointer"
+                  className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-bold uppercase tracking-wider px-5 py-3 rounded-xl cursor-pointer"
                 >
                   <Play size={14} />
                   2. Confirm &amp; Commit {previewJob.validRowCount} Valid Row(s)
@@ -355,36 +355,36 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
             <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
               <p className="text-lg font-black text-gray-900">{previewJob.totalRows}</p>
-              <p className="text-[11px] text-gray-500">Total Rows</p>
+              <p className="text-xs text-gray-500">Total Rows</p>
             </div>
             <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
               <p className="text-lg font-black text-emerald-800">
                 {previewJob.proposedSummary?.creates || 0}
               </p>
-              <p className="text-[11px] text-emerald-700">Proposed Creates</p>
+              <p className="text-xs text-emerald-700">Proposed Creates</p>
             </div>
             <div className="p-3 rounded-xl bg-blue-50 border border-blue-200">
               <p className="text-lg font-black text-blue-800">
                 {previewJob.proposedSummary?.updates || 0}
               </p>
-              <p className="text-[11px] text-blue-700">Proposed Updates</p>
+              <p className="text-xs text-blue-700">Proposed Updates</p>
             </div>
             <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
               <p className="text-lg font-black text-amber-800">
                 {previewJob.proposedSummary?.categoryReviewCount || 0}
               </p>
-              <p className="text-[11px] text-amber-700">Category Review</p>
+              <p className="text-xs text-amber-700">Category Review</p>
             </div>
             <div className="p-3 rounded-xl bg-red-50 border border-red-200">
               <p className="text-lg font-black text-red-700">
                 {previewJob.errorRowCount || 0}
               </p>
-              <p className="text-[11px] text-red-700">Blocked Error Rows</p>
+              <p className="text-xs text-red-700">Blocked Error Rows</p>
             </div>
           </div>
 
           {execProgress && (
-            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2">
+            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 font-semibold">
                 <CheckCircle2 size={15} /> Committed {execProgress.processedOperations} row(s) •
                 Status: <strong>{execProgress.jobStatus}</strong>
@@ -395,10 +395,10 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
 
           {previewJob.rowErrors?.length > 0 && (
             <div className="border border-red-200 rounded-xl p-3.5 bg-red-50/50">
-              <h4 className="text-xs font-bold text-red-800 flex items-center gap-1.5 mb-2">
+              <h4 className="text-sm font-bold text-red-800 flex items-center gap-1.5 mb-2">
                 <AlertTriangle size={14} /> Per-Row Validation Errors (Skipped Safely)
               </h4>
-              <div className="max-h-44 overflow-y-auto space-y-1.5 text-xs">
+              <div className="max-h-44 overflow-y-auto space-y-1.5 text-sm">
                 {previewJob.rowErrors.map((errItem) => (
                   <div
                     key={errItem.rowNumber}
@@ -414,8 +414,8 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
 
           {previewJob.diffPreview?.length > 0 && (
             <div className="overflow-x-auto border border-gray-200 rounded-xl">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-gray-50 text-gray-600 uppercase text-[10px]">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
                   <tr>
                     <th className="p-2.5">Action</th>
                     <th className="p-2.5">Product ID / SKU</th>
@@ -451,18 +451,18 @@ export default function AdminBulkImportTab({ onCatalogMutated }) {
           Recent Import Jobs &amp; Safe Undo / Rollback
         </h3>
         {historyJobs.length === 0 ? (
-          <p className="text-xs text-gray-500">No bulk import batches recorded yet.</p>
+          <p className="text-sm text-gray-500">No bulk import batches recorded yet.</p>
         ) : (
           <div className="space-y-2.5">
             {historyJobs.slice(0, 10).map((job) => (
               <div
                 key={job.importJobId}
-                className="border border-gray-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                className="border border-gray-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm"
               >
                 <div>
                   <p className="font-bold text-gray-900">
                     {job.importJobId}{" "}
-                    <span className="ml-1.5 px-2 py-0.5 rounded-full text-[10px] bg-gray-100 text-gray-800">
+                    <span className="ml-1.5 px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-800">
                       {job.status}
                     </span>
                   </p>

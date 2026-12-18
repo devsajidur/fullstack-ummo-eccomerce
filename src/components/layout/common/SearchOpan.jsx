@@ -69,7 +69,7 @@ const SearchOpan = ({ setSearchOpen }) => {
     <div className="bg-white w-full px-4 xl:px-0 overflow-y-auto absolute top-20 py-7 border-t border-b border-gray-200 shadow-2xl z-50 left-0 max-h-[80vh]">
       <div className="container mx-auto">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xs font-bold tracking-widest uppercase text-gray-500">
+          <h3 className="text-sm font-bold tracking-widest uppercase text-gray-500">
             WHAT ARE YOU LOOKING FOR?
           </h3>
           <button
@@ -99,14 +99,14 @@ const SearchOpan = ({ setSearchOpen }) => {
             <button
               type="button"
               onClick={() => setInput("")}
-              className="text-xs text-gray-400 hover:text-gray-700 cursor-pointer"
+              className="text-sm text-gray-400 hover:text-gray-700 cursor-pointer"
             >
               Clear
             </button>
           )}
           <button
             type="submit"
-            className="bg-gray-900 text-white text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded cursor-pointer hover:bg-gray-800 shrink-0"
+            className="bg-gray-900 text-white text-sm font-semibold uppercase tracking-wider px-4 py-2 rounded cursor-pointer hover:bg-gray-800 shrink-0"
           >
             Search Shop
           </button>
@@ -114,7 +114,7 @@ const SearchOpan = ({ setSearchOpen }) => {
 
         {/* Quick Category Filter Pills */}
         <div className="mt-4 flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-semibold uppercase text-gray-400 mr-1">
+          <span className="text-sm font-semibold uppercase text-gray-400 mr-1">
             Popular:
           </span>
           {QUICK_CATEGORIES.map((cat) => (
@@ -122,7 +122,7 @@ const SearchOpan = ({ setSearchOpen }) => {
               key={cat.value}
               type="button"
               onClick={() => handleQuickCategory(cat.value)}
-              className={`text-xs px-3 py-1 rounded-full border transition-colors cursor-pointer ${
+              className={`text-sm px-3 py-1 rounded-full border transition-colors cursor-pointer ${
                 selectedCat === cat.value
                   ? "bg-gray-900 text-white border-gray-900"
                   : "bg-gray-50 text-gray-700 border-gray-200 hover:border-gray-400"
@@ -136,7 +136,7 @@ const SearchOpan = ({ setSearchOpen }) => {
         {/* Instant Search Results Grid */}
         <div className="mt-6">
           {Input.trim() === "" && !selectedCat ? (
-            <p className="text-xs text-gray-400">
+            <p className="text-sm text-gray-400">
               Start typing or pick a popular category above to see instant product matches.
             </p>
           ) : matchedProducts.length === 0 ? (
@@ -144,20 +144,20 @@ const SearchOpan = ({ setSearchOpen }) => {
               <p className="text-sm text-gray-600 font-medium">
                 No matching products found for "{Input}"
               </p>
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-sm text-gray-400 mt-1">
                 Try searching for dresses, shoes, bags, watches, or fragrances.
               </p>
             </div>
           ) : (
             <>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-semibold uppercase text-gray-500">
+                <span className="text-sm font-semibold uppercase text-gray-500">
                   Instant Matches ({matchedProducts.length})
                 </span>
                 <button
                   type="button"
                   onClick={handleSearchSubmit}
-                  className="text-xs font-semibold underline text-gray-900 cursor-pointer"
+                  className="text-sm font-semibold underline text-gray-900 cursor-pointer"
                 >
                   View all results in Shop →
                 </button>
@@ -176,17 +176,17 @@ const SearchOpan = ({ setSearchOpen }) => {
                       className="w-14 h-14 object-contain rounded bg-white border border-gray-100 shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] uppercase tracking-wider text-gray-400 truncate">
+                      <p className="text-xs uppercase tracking-wider text-gray-400 truncate">
                         {product.category}
                       </p>
-                      <h4 className="text-xs font-semibold text-gray-900 truncate">
+                      <h4 className="text-sm font-semibold text-gray-900 truncate">
                         {product.title}
                       </h4>
                       <div className="flex items-center justify-between mt-1">
-                        <span className="text-xs font-bold text-gray-900">
+                        <span className="text-sm font-bold text-gray-900">
                           ${Number(product.price || 0).toFixed(2)}
                         </span>
-                        <span className="text-[11px] text-amber-600 font-medium">
+                        <span className="text-xs text-amber-600 font-medium">
                           ★ {Number(product.rating || 4.5).toFixed(1)}
                         </span>
                       </div>

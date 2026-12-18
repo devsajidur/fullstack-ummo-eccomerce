@@ -37,7 +37,7 @@ const Footer = () => {
           >
             UOM<span className="text-[#df4757]">O</span>
           </Link>
-          <p className="text-xs sm:text-[13px] text-[#b4c4b9] max-w-sm leading-relaxed">
+          <p className="text-sm sm:text-[15px] text-[#c2d1c7] max-w-sm leading-relaxed">
             {t(
               "footer.tagline",
               "Objects of character. Stories worth keeping. Curated footwear, couture silhouettes, leather goods, and precision timepieces with transparent USD pricing."
@@ -55,11 +55,11 @@ const Footer = () => {
               onChange={(e) => setSubEmail(e.target.value)}
               aria-label="Email address for newsletter"
               placeholder={t("footer.emailPlaceholder", "Enter email for new drops...")}
-              className="flex-1 min-h-[42px] px-4 rounded-full bg-[#192c25] border border-[#385245] text-xs text-white placeholder:text-[#8fa597] outline-none focus:border-[#d8fb77]"
+              className="flex-1 min-h-[44px] px-4 rounded-full bg-[#192c25] border border-[#385245] text-sm text-white placeholder:text-[#8fa597] outline-none focus:border-[#d8fb77]"
             />
             <button
               type="submit"
-              className="min-h-[42px] px-5 rounded-full bg-[#d8fb77] hover:bg-[#e4fa9c] text-[#0b3326] text-[10px] font-extrabold uppercase tracking-[0.14em] cursor-pointer transition-colors"
+              className="min-h-[44px] px-5 rounded-full bg-[#d8fb77] hover:bg-[#e4fa9c] text-[#0b3326] text-xs font-extrabold uppercase tracking-[0.1em] cursor-pointer transition-colors"
             >
               {t("footer.join", "Join")}
             </button>
@@ -67,7 +67,7 @@ const Footer = () => {
         </div>
 
         {/* Explore Column */}
-        <div className="md:col-span-3 space-y-2.5 text-xs">
+        <div className="md:col-span-3 space-y-2.5 text-sm">
           <div className="v5-micro text-[#b3d6bd] mb-3">
             {t("footer.explore", "Explore")}
           </div>
@@ -113,7 +113,7 @@ const Footer = () => {
         </div>
 
         {/* Client Services Column (Zero Public /admin Link) */}
-        <div className="md:col-span-4 space-y-2.5 text-xs">
+        <div className="md:col-span-4 space-y-2.5 text-sm">
           <div className="v5-micro text-[#b3d6bd] mb-3">
             {t("footer.clientCare", "Client Space & Policies")}
           </div>
@@ -147,7 +147,7 @@ const Footer = () => {
         </div>
       </div>
 
-      <div className="max-w-[1440px] mx-auto pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[10px] uppercase tracking-[0.12em] text-[#9fb2a5]">
+      <div className="max-w-[1440px] mx-auto pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs uppercase tracking-[0.1em] text-[#adc0b3]">
         <span>© 2026 UOMO · CURATED OBJECTS &amp; COMMERCE</span>
         <span>
           {lang === "bn" ? "ভাষা: বাংলা" : "LOCALE: ENGLISH"} &nbsp;·&nbsp; CURRENCY: $ USD &nbsp;·&nbsp; COMPLIMENTARY $100+ DELIVERY

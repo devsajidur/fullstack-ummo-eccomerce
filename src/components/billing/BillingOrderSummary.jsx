@@ -70,11 +70,11 @@ export default function BillingOrderSummary({
   return (
     <div>
       <div className="border border-primary p-4 sm:p-6">
-        <h2 className="text-xs sm:text-base font-medium font-jost text-gray-900 mb-5">
+        <h2 className="text-sm sm:text-base font-medium font-jost text-gray-900 mb-5">
           YOUR ORDER
         </h2>
 
-        <div className="flex justify-between text-xs sm:text-sm font-medium text-gray-900 border-b border-gray-200 pb-3 mb-3">
+        <div className="flex justify-between text-sm font-medium text-gray-900 border-b border-gray-200 pb-3 mb-3">
           <span>PRODUCT</span>
           <span>SUBTOTAL</span>
         </div>
@@ -114,7 +114,7 @@ export default function BillingOrderSummary({
                       <span className="block font-medium text-gray-900 break-words">
                         {item.title}
                       </span>
-                      <span className="block text-xs text-gray-500 mt-0.5">
+                      <span className="block text-sm text-gray-500 mt-0.5">
                         ${item.price.toFixed(2)} each
                         {item.size ? ` • Size: ${item.size}` : ""}
                         {item.color ? ` • Color: ${item.color}` : ""}
@@ -137,7 +137,7 @@ export default function BillingOrderSummary({
                           </button>
                           <span
                             data-testid="checkout-item-qty"
-                            className="min-w-[28px] text-center text-xs font-bold text-gray-900 select-none"
+                            className="min-w-[28px] text-center text-sm font-bold text-gray-900 select-none"
                           >
                             {qty}
                           </span>
@@ -158,7 +158,7 @@ export default function BillingOrderSummary({
                           aria-label={`Remove ${item.title} from order`}
                           data-testid="checkout-remove-item"
                           onClick={() => dispatch(RemoveItem(lineTarget))}
-                          className="min-w-[34px] min-h-[34px] px-2 inline-flex items-center gap-1 rounded-md text-[11px] font-medium text-gray-500 hover:text-red-600 hover:bg-red-50 cursor-pointer transition-colors"
+                          className="min-w-[34px] min-h-[34px] px-2 inline-flex items-center gap-1 rounded-md text-xs font-medium text-gray-500 hover:text-red-600 hover:bg-red-50 cursor-pointer transition-colors"
                         >
                           <Trash2 size={13} /> Remove
                         </button>
@@ -166,7 +166,7 @@ export default function BillingOrderSummary({
                         {atMaxStock && (
                           <span
                             data-testid="checkout-stock-cap-msg"
-                            className="text-[10px] font-medium text-amber-700"
+                            className="text-xs font-medium text-amber-700"
                           >
                             Max stock ({maxStock})
                           </span>
@@ -184,7 +184,7 @@ export default function BillingOrderSummary({
 
                 {/* Product-specific optional customer message on Checkout review row */}
                 <div className="mt-2.5 pl-0 sm:pl-19">
-                  <div className="flex items-center justify-between text-[10px] text-gray-500 mb-1">
+                  <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
                     <label
                       htmlFor={`checkout-item-msg-${item.cartLineId || idx}`}
                       className="font-medium text-gray-600"
@@ -208,7 +208,7 @@ export default function BillingOrderSummary({
                       )
                     }
                     placeholder="Add custom engraving, gift note, or packaging instructions..."
-                    className="w-full text-xs border border-gray-200 rounded px-2.5 py-1.5 text-gray-800 placeholder-gray-400 focus:outline-none focus:border-gray-900 bg-gray-50/60"
+                    className="w-full text-sm border border-gray-200 rounded px-2.5 py-1.5 text-gray-800 placeholder-gray-400 focus:outline-none focus:border-gray-900 bg-gray-50/60"
                   />
                 </div>
               </div>
@@ -278,10 +278,10 @@ export default function BillingOrderSummary({
       {/* Payment methods */}
       <div className="border border-gray-200 p-4 sm:p-6 mt-5">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-700">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-700">
             Select Payment Gateway
           </h3>
-          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+          <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-800">
             Sandbox / Test Safe
           </span>
         </div>
@@ -310,13 +310,13 @@ export default function BillingOrderSummary({
                   </span>
                 </span>
                 {method.badge && (
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">
+                  <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">
                     {method.badge}
                   </span>
                 )}
               </label>
               {method.description && paymentMethod === method.id && (
-                <p className="text-xs text-gray-600 leading-relaxed mt-2 ml-7">
+                <p className="text-sm text-gray-600 leading-relaxed mt-2 ml-7">
                   {method.description}
                 </p>
               )}
@@ -324,7 +324,7 @@ export default function BillingOrderSummary({
           ))}
         </div>
 
-        <p className="text-xs text-gray-500 leading-relaxed mt-6">
+        <p className="text-sm text-gray-500 leading-relaxed mt-6">
           Your personal data will be used to process your order, support your
           experience throughout this website, and for other purposes described
           in our{" "}

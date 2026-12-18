@@ -77,7 +77,7 @@ const SpringCollection = () => {
               {featured.tag || "02 — AN EDITORIAL COLLECTION"}
             </span>
             {discountPct > 0 && (
-              <span className="px-3 py-0.5 rounded-full bg-[#d8fb77] text-[#0b3326] text-[10px] font-extrabold uppercase tracking-wider">
+              <span className="px-3 py-0.5 rounded-full bg-[#d8fb77] text-[#0b3326] text-xs font-extrabold uppercase tracking-wider">
                 -{discountPct}% {t("product.off", "OFF")}
               </span>
             )}
@@ -96,13 +96,13 @@ const SpringCollection = () => {
               </h2>
             )}
 
-            <p className="text-xs sm:text-sm text-[#c1c9c2] max-w-[370px] mt-5 leading-relaxed">
+            <p className="text-sm sm:text-[15px] text-[#ced6cf] max-w-[390px] mt-5 leading-relaxed">
               {featured.description ||
                 "Feel the textures. Find the silhouette. Curated seasonal editions crafted to move beyond the expected."}
             </p>
 
             {(validThroughDate || selectedCount > 0) && (
-              <p className="hybrid-mono text-[11px] text-[#cfe5be] mt-4">
+              <p className="hybrid-mono text-xs sm:text-[13px] text-[#cfe5be] mt-4">
                 {selectedCount > 0 && (
                   <span>
                     {selectedCount} {t("home.curatedStyles", "Curated Pieces")}
@@ -123,7 +123,7 @@ const SpringCollection = () => {
             <Link
               to="/featured"
               data-testid="featured-shop-now-btn"
-              className="inline-flex items-center justify-between gap-4 px-6 py-3.5 rounded-full border border-[#a5bbb1] hover:border-[#d8fb77] hover:bg-[#d8fb77] hover:text-[#0b3326] text-white text-[11px] font-extrabold uppercase tracking-[0.11em] transition-colors"
+              className="inline-flex items-center justify-between gap-4 px-6 py-3.5 rounded-full border border-[#a5bbb1] hover:border-[#d8fb77] hover:bg-[#d8fb77] hover:text-[#0b3326] text-white text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.09em] transition-colors"
             >
               <span>{t("home.v5ExploreEdit", "Explore the edit")}</span>
               <span aria-hidden="true">↗</span>

@@ -261,14 +261,14 @@ export default function AdminOverviewTab({
           U
         </span>
 
-        <div className="relative z-10 max-w-[460px]">
-          <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#b5d9a8]">
+        <div className="relative z-10 max-w-[490px]">
+          <span className="block text-xs font-bold uppercase tracking-[0.13em] text-[#b5d9a8]">
             Today&apos;s Objective
           </span>
-          <h2 className="v5-serif text-[28px] sm:text-[34px] font-normal leading-[1.06] tracking-[-0.02em] text-white mt-2">
+          <h2 className="v5-serif text-[30px] sm:text-[36px] font-normal leading-[1.06] tracking-[-0.02em] text-white mt-2">
             Make every move count.
           </h2>
-          <p className="text-[13px] text-white/75 mt-2 leading-relaxed">
+          <p className="text-sm sm:text-[15px] text-white/80 mt-2 leading-relaxed">
             See what needs attention, act quickly and keep the details under
             control.
           </p>
@@ -277,7 +277,7 @@ export default function AdminOverviewTab({
         <button
           type="button"
           onClick={() => onNavigateTab("orders")}
-          className="relative z-10 self-start sm:self-center inline-flex items-center gap-2 rounded-full bg-[#d8fb77] hover:bg-[#e5ff9c] text-[#11251c] px-5 py-3 text-[11px] font-extrabold uppercase tracking-[0.1em] transition-colors cursor-pointer shrink-0"
+          className="relative z-10 self-start sm:self-center inline-flex items-center gap-2 rounded-full bg-[#d8fb77] hover:bg-[#e5ff9c] text-[#11251c] px-5 py-3 text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.09em] transition-colors cursor-pointer shrink-0"
         >
           <span>Review Orders</span>
           <span aria-hidden="true">↗</span>
@@ -325,13 +325,13 @@ export default function AdminOverviewTab({
         {/* Left Panel: Inventory at a glance */}
         <section className="bg-white border border-[#dee5db] p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3 mb-3">
-            <h2 className="v5-serif text-[23px] sm:text-[26px] font-normal tracking-[-0.02em] text-[#131d18]">
+            <h2 className="v5-serif text-[24px] sm:text-[27px] font-normal tracking-[-0.02em] text-[#131d18]">
               Inventory at a glance
             </h2>
             <button
               type="button"
               onClick={() => onNavigateTab("inventory")}
-              className="border border-[#d1dbd2] hover:border-[#17291f] bg-white px-3 py-1.5 rounded-[7px] text-[11px] font-bold uppercase tracking-[0.06em] text-[#17291f] transition-colors cursor-pointer shrink-0"
+              className="border border-[#d1dbd2] hover:border-[#17291f] bg-white px-3.5 py-1.5 rounded-[7px] text-xs font-bold uppercase tracking-[0.06em] text-[#17291f] transition-colors cursor-pointer shrink-0"
             >
               View All ↗
             </button>
@@ -355,7 +355,7 @@ export default function AdminOverviewTab({
                   className="py-3.5 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-[52px] h-[52px] rounded-[8px] bg-[#dcebe0] p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
+                    <div className="w-[54px] h-[54px] rounded-[8px] bg-[#dcebe0] p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
                       <Image
                         item={product}
                         src={cutoutSrc || product.thumbnail}
@@ -368,10 +368,10 @@ export default function AdminOverviewTab({
                       />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[13px] font-bold text-[#131d18] truncate">
+                      <p className="text-sm sm:text-[15px] font-bold text-[#131d18] truncate">
                         {product.title}
                       </p>
-                      <p className="text-[11px] text-[#738077] mt-0.5 truncate">
+                      <p className="text-xs sm:text-[13px] text-[#5e6a63] mt-0.5 truncate">
                         SKU #{product.id} · {stockLabel}
                       </p>
                     </div>
@@ -383,11 +383,11 @@ export default function AdminOverviewTab({
                       disabled={!canAdjustInventory || isBusy || stockVal <= 0}
                       aria-label={`Decrease stock for ${product.title}`}
                       onClick={() => handleQuickStepper(product, -1)}
-                      className="w-[32px] h-[32px] rounded-[7px] border border-[#d1dbd2] bg-white hover:bg-[#f3f6f2] text-[#131d18] text-sm font-bold flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                      className="w-[34px] h-[34px] rounded-[7px] border border-[#d1dbd2] bg-white hover:bg-[#f3f6f2] text-[#131d18] text-base font-bold flex items-center justify-center disabled:opacity-40 cursor-pointer"
                     >
                       −
                     </button>
-                    <span className="min-w-[26px] text-center text-[13px] font-extrabold text-[#131d18]">
+                    <span className="min-w-[28px] text-center text-sm font-extrabold text-[#131d18]">
                       {stockVal}
                     </span>
                     <button
@@ -395,7 +395,7 @@ export default function AdminOverviewTab({
                       disabled={!canAdjustInventory || isBusy}
                       aria-label={`Increase stock for ${product.title}`}
                       onClick={() => handleQuickStepper(product, 1)}
-                      className="w-[32px] h-[32px] rounded-[7px] border border-[#d1dbd2] bg-white hover:bg-[#f3f6f2] text-[#131d18] text-sm font-bold flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                      className="w-[34px] h-[34px] rounded-[7px] border border-[#d1dbd2] bg-white hover:bg-[#f3f6f2] text-[#131d18] text-base font-bold flex items-center justify-center disabled:opacity-40 cursor-pointer"
                     >
                       +
                     </button>
@@ -409,13 +409,13 @@ export default function AdminOverviewTab({
         {/* Right Panel: Needs attention. */}
         <section className="bg-white border border-[#dee5db] p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3 mb-3">
-            <h2 className="v5-serif text-[23px] sm:text-[26px] font-normal tracking-[-0.02em] text-[#131d18]">
+            <h2 className="v5-serif text-[24px] sm:text-[27px] font-normal tracking-[-0.02em] text-[#131d18]">
               Needs attention.
             </h2>
             <button
               type="button"
               onClick={() => onNavigateTab("orders")}
-              className="border border-[#d1dbd2] hover:border-[#17291f] bg-white px-3 py-1.5 rounded-[7px] text-[11px] font-bold uppercase tracking-[0.06em] text-[#17291f] transition-colors cursor-pointer shrink-0"
+              className="border border-[#d1dbd2] hover:border-[#17291f] bg-white px-3.5 py-1.5 rounded-[7px] text-xs font-bold uppercase tracking-[0.06em] text-[#17291f] transition-colors cursor-pointer shrink-0"
             >
               See Queue ↗
             </button>
@@ -430,16 +430,16 @@ export default function AdminOverviewTab({
                 className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#f8faf7] transition-colors cursor-pointer"
               >
                 <div className="min-w-0">
-                  <p className="text-[13px] font-bold text-[#131d18] truncate">
+                  <p className="text-sm sm:text-[15px] font-bold text-[#131d18] truncate">
                     {item.title}
                   </p>
-                  <p className="text-[11px] text-[#738077] mt-0.5 truncate">
+                  <p className="text-xs sm:text-[13px] text-[#5e6a63] mt-0.5 truncate">
                     {item.sub}
                   </p>
                 </div>
                 <span
                   aria-hidden="true"
-                  className="text-xs font-bold text-[#355346] shrink-0"
+                  className="text-sm font-bold text-[#355346] shrink-0"
                 >
                   ↗
                 </span>
@@ -453,24 +453,24 @@ export default function AdminOverviewTab({
       <section className="bg-white border border-[#dee5db] p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-4">
           <div>
-            <span className="block text-[10px] font-bold uppercase tracking-[0.15em] text-[#5e6a63]">
+            <span className="block text-xs font-bold uppercase tracking-[0.12em] text-[#525e57]">
               Live Order Ledger
             </span>
-            <h2 className="v5-serif text-[21px] sm:text-[24px] text-[#131d18] mt-0.5">
+            <h2 className="v5-serif text-[22px] sm:text-[26px] text-[#131d18] mt-0.5">
               Recent customer orders.
             </h2>
           </div>
           <button
             type="button"
             onClick={() => onNavigateTab("orders")}
-            className="border border-[#d1dbd2] hover:border-[#17291f] bg-white px-3 py-1.5 rounded-[7px] text-[11px] font-bold uppercase tracking-[0.06em] text-[#17291f] cursor-pointer"
+            className="border border-[#d1dbd2] hover:border-[#17291f] bg-white px-3.5 py-1.5 rounded-[7px] text-xs font-bold uppercase tracking-[0.06em] text-[#17291f] cursor-pointer"
           >
             View All ({orders.length}) ↗
           </button>
         </div>
 
         {orders.length === 0 ? (
-          <p className="text-xs sm:text-sm text-[#6a756e] py-6 text-center">
+          <p className="text-sm text-[#5e6a63] py-6 text-center">
             No orders recorded yet. Verified storefront orders appear here in
             real time.
           </p>
@@ -495,11 +495,11 @@ export default function AdminOverviewTab({
                     className="border border-[#dee5db] p-3.5 bg-[#f9fbf8] space-y-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold text-[#131d18]">
+                      <span className="font-mono text-sm font-bold text-[#131d18]">
                         #{String(order.orderId || order.id).slice(-8)}
                       </span>
                       <span
-                        className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                        className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${
                           paymentStatus === "PAID"
                             ? "bg-[#e1f1e6] text-[#14532d]"
                             : "bg-amber-100 text-amber-900"
@@ -509,16 +509,16 @@ export default function AdminOverviewTab({
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center justify-between gap-2 text-sm">
                       <div className="min-w-0">
                         <p className="font-semibold text-[#131d18] truncate">
                           {order.username || order.customerName || "Customer"}
                         </p>
-                        <p className="text-[11px] text-[#6a756e] truncate">
+                        <p className="text-xs text-[#5e6a63] truncate">
                           {order.email}
                         </p>
                       </div>
-                      <span className="text-sm font-extrabold text-[#131d18] shrink-0">
+                      <span className="text-sm sm:text-base font-extrabold text-[#131d18] shrink-0">
                         {currency.format(
                           Number(order.total ?? order.totalAmount ?? 0)
                         )}
@@ -549,7 +549,7 @@ export default function AdminOverviewTab({
                         onChange={(e) =>
                           onUpdateOrderStatus(order, e.target.value)
                         }
-                        className="h-9 border border-[#cfd9cf] rounded-[7px] px-2.5 text-xs font-bold bg-white text-[#131d18] cursor-pointer"
+                        className="h-9 border border-[#cfd9cf] rounded-[7px] px-2.5 text-xs sm:text-sm font-bold bg-white text-[#131d18] cursor-pointer"
                       >
                         {ORDER_STATUSES.map((st) => (
                           <option key={st} value={st}>
@@ -567,7 +567,7 @@ export default function AdminOverviewTab({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-[#e5ece3] text-[10px] font-bold uppercase tracking-[0.12em] text-[#6a756e]">
+                  <tr className="border-b border-[#e5ece3] text-xs font-bold uppercase tracking-[0.1em] text-[#5e6a63]">
                     <th className="py-3 pr-4">Order</th>
                     <th className="py-3 pr-4">Customer</th>
                     <th className="py-3 pr-4">Objects</th>
@@ -595,18 +595,18 @@ export default function AdminOverviewTab({
                           order.orderId || order.id
                         }`}
                       >
-                        <td className="py-3 pr-4 font-mono text-xs font-bold text-[#131d18]">
+                        <td className="py-3.5 pr-4 font-mono text-sm font-bold text-[#131d18]">
                           #{String(order.orderId || order.id).slice(-8)}
                         </td>
-                        <td className="py-3 pr-4">
-                          <p className="font-semibold text-[#131d18] text-xs">
+                        <td className="py-3.5 pr-4">
+                          <p className="font-semibold text-[#131d18] text-sm">
                             {order.username || "Customer"}
                           </p>
-                          <p className="text-[11px] text-[#6a756e]">
+                          <p className="text-xs text-[#5e6a63]">
                             {order.email}
                           </p>
                         </td>
-                        <td className="py-3 pr-4">
+                        <td className="py-3.5 pr-4">
                           <div className="flex items-center gap-1.5">
                             {items.slice(0, 3).map((it, idx) => (
                               <Image
@@ -626,25 +626,25 @@ export default function AdminOverviewTab({
                               />
                             ))}
                             {items.length > 3 && (
-                              <span className="text-[11px] font-semibold text-[#6a756e]">
+                              <span className="text-xs font-semibold text-[#5e6a63]">
                                 +{items.length - 3}
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="py-3 pr-4 text-xs text-[#6a756e]">
+                        <td className="py-3.5 pr-4 text-sm text-[#5e6a63]">
                           {order.date
                             ? new Date(order.date).toLocaleDateString()
                             : "N/A"}
                         </td>
-                        <td className="py-3 pr-4 text-xs font-bold text-[#131d18]">
+                        <td className="py-3.5 pr-4 text-sm font-bold text-[#131d18]">
                           {currency.format(
                             Number(order.total ?? order.totalAmount ?? 0)
                           )}
                         </td>
-                        <td className="py-3 pr-4">
+                        <td className="py-3.5 pr-4">
                           <span
-                            className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                            className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${
                               paymentStatus === "PAID"
                                 ? "bg-[#e1f1e6] text-[#14532d]"
                                 : "bg-amber-100 text-amber-900"
@@ -653,7 +653,7 @@ export default function AdminOverviewTab({
                             {paymentStatus}
                           </span>
                         </td>
-                        <td className="py-3 text-right">
+                        <td className="py-3.5 text-right">
                           <select
                             aria-label={`Order status for ${
                               order.orderId || order.id
@@ -662,7 +662,7 @@ export default function AdminOverviewTab({
                             onChange={(e) =>
                               onUpdateOrderStatus(order, e.target.value)
                             }
-                            className="border border-[#cfd9cf] rounded-[7px] px-2.5 py-1.5 text-xs font-bold bg-white text-[#131d18] cursor-pointer"
+                            className="border border-[#cfd9cf] rounded-[7px] px-3 py-1.5 text-xs sm:text-sm font-bold bg-white text-[#131d18] cursor-pointer"
                           >
                             {ORDER_STATUSES.map((st) => (
                               <option key={st} value={st}>
@@ -691,13 +691,13 @@ function KpiCard({ title, value, sub, onClick }) {
       onClick={onClick}
       className="text-left bg-white border border-[#dee5db] hover:border-[#153a2c] p-4 sm:p-5 transition-colors cursor-pointer"
     >
-      <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#6d7971]">
+      <span className="block text-xs font-bold uppercase tracking-[0.11em] text-[#5c6860]">
         {title}
       </span>
-      <span className="block v5-serif text-[32px] sm:text-[36px] leading-none text-[#131d18] mt-3">
+      <span className="block v5-serif text-[34px] sm:text-[38px] leading-none text-[#131d18] mt-3">
         {value}
       </span>
-      <span className="block text-[11px] text-[#758279] mt-2 truncate">
+      <span className="block text-xs sm:text-[13px] text-[#5e6a63] mt-2 truncate">
         {sub}
       </span>
     </button>

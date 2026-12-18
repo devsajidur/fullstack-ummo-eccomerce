@@ -80,7 +80,7 @@ const BestDealsSection = () => {
               {t("discounts.bestDealsTitle", "Selected")}{" "}
               <em className="italic">savings.</em>
             </h2>
-            <p className="text-xs sm:text-[13px] text-[#6a706b] mt-1.5">
+            <p className="text-sm text-[#575d58] mt-1.5">
               {t(
                 "discounts.bestDealsSubtitle",
                 "Verified markdowns across our archive — transparent USD pricing and live stock."
@@ -90,10 +90,10 @@ const BestDealsSection = () => {
 
           <Link
             to="/discounts"
-            className="inline-flex items-center justify-center gap-2 px-5 min-h-[42px] rounded-full bg-[#17291f] hover:bg-[#155c42] text-white text-[11px] font-extrabold uppercase tracking-[0.1em] transition-colors self-start md:self-auto"
+            className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-full bg-[#17291f] hover:bg-[#155c42] text-white text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.08em] transition-colors self-start md:self-auto"
           >
             <span>{t("discounts.viewAll", "View All Discounts")}</span>
-            <ArrowRight size={14} />
+            <ArrowRight size={15} />
           </Link>
         </div>
 
@@ -107,7 +107,7 @@ const BestDealsSection = () => {
               key={tab.slug}
               type="button"
               onClick={() => setActiveDept(tab.slug)}
-              className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+              className={`px-4 py-2.5 rounded-full text-xs sm:text-[13px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
                 activeDept === tab.slug
                   ? "bg-[#17291f] text-white"
                   : "bg-white border border-[#deded7] text-[#353a38] hover:border-[#17291f]"

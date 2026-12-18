@@ -33,7 +33,7 @@ export default function SizeGuideModal({ selectedSize, onClose }) {
           </button>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
+          <table className="w-full text-sm text-left border-collapse">
             <thead>
               <tr className="bg-gray-100 text-gray-800 uppercase">
                 <th className="p-2.5 border border-gray-200">Size</th>
@@ -65,7 +65,7 @@ export default function SizeGuideModal({ selectedSize, onClose }) {
             </tbody>
           </table>
         </div>
-        <p className="text-[11px] text-gray-500 mt-3">
+        <p className="text-xs text-gray-500 mt-3">
           Tip: If you are between two sizes, choose the smaller size for a
           tailored fit or the larger size for a relaxed fit.
         </p>

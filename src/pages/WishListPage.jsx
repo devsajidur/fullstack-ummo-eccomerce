@@ -54,7 +54,7 @@ const WishListPage = () => {
             <button
               type="button"
               onClick={handleShop}
-              className="bg-primary text-white text-xs uppercase tracking-wider px-6 py-3 cursor-pointer hover:opacity-90"
+              className="bg-primary text-white text-sm uppercase tracking-wider px-6 py-3 cursor-pointer hover:opacity-90"
             >
               Explore Products
             </button>

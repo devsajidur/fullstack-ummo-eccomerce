@@ -112,7 +112,7 @@ export default function AdminBannersTab() {
           <h2 className="text-base font-bold text-gray-900">
             Storefront Banners & CMS Manager
           </h2>
-          <p className="text-xs text-gray-500">
+          <p className="text-sm text-gray-500">
             Customize Home Hero Slider, Deal of the Week Countdown Banner, Promo Cards, and Shop Header in real time.
           </p>
         </div>
@@ -120,14 +120,14 @@ export default function AdminBannersTab() {
           <button
             type="button"
             onClick={handleResetDefault}
-            className="inline-flex items-center gap-1.5 border border-gray-300 text-gray-700 text-xs font-semibold px-4 py-2.5 rounded-lg hover:bg-gray-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 border border-gray-300 text-gray-700 text-sm font-semibold px-4 py-2.5 rounded-lg hover:bg-gray-50 cursor-pointer"
           >
             <RotateCcw size={14} /> Reset Defaults
           </button>
           <button
             type="button"
             onClick={handleSaveAll}
-            className="inline-flex items-center gap-1.5 bg-gray-900 text-white text-xs font-semibold uppercase tracking-wider px-5 py-2.5 rounded-lg hover:bg-gray-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-gray-900 text-white text-sm font-semibold uppercase tracking-wider px-5 py-2.5 rounded-lg hover:bg-gray-800 cursor-pointer"
           >
             <Save size={14} /> Publish Banner Changes
           </button>
@@ -141,14 +141,14 @@ export default function AdminBannersTab() {
             <h3 className="text-sm font-bold uppercase tracking-wider text-gray-900">
               1. Home Hero Carousel Slides ({banners.heroSlides?.length || 0})
             </h3>
-            <p className="text-[11px] text-gray-500 mt-0.5">
+            <p className="text-xs text-gray-500 mt-0.5">
               Leave Headline Title & Badge Tag empty to display full native UOMO banner graphics (/images/SLIDER.png to /images/SLIDER4.png), or enter text to show an overlay.
             </p>
           </div>
           <button
             type="button"
             onClick={handleAddSlide}
-            className="inline-flex items-center gap-1 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-900 px-3 py-1.5 rounded cursor-pointer"
+            className="inline-flex items-center gap-1 text-sm font-semibold bg-gray-100 hover:bg-gray-200 text-gray-900 px-3 py-1.5 rounded cursor-pointer"
           >
             <Plus size={14} /> Add Slide
           </button>
@@ -160,23 +160,23 @@ export default function AdminBannersTab() {
               className="border border-gray-200 rounded-lg p-4 space-y-3 bg-gray-50/50"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-gray-700">
+                <span className="text-sm font-bold text-gray-700">
                   Slide #{idx + 1}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleRemoveSlide(idx)}
-                  className="text-xs text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  className="text-sm text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Trash2 size={12} /> Remove
                 </button>
               </div>
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[11px] font-semibold text-gray-500">
+                  <label className="block text-xs font-semibold text-gray-500">
                     Banner Image URL (Cloudinary)
                   </label>
-                  <label className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-900 hover:underline cursor-pointer">
+                  <label className="inline-flex items-center gap-1 text-xs font-bold text-gray-900 hover:underline cursor-pointer">
                     <UploadCloud size={12} />
                     {uploadingKey === `slide_${idx}`
                       ? "Uploading..."
@@ -203,11 +203,11 @@ export default function AdminBannersTab() {
                     handleSlideChange(idx, "image", e.target.value)
                   }
                   placeholder="https://res.cloudinary.com/wxjt7d8q/..."
-                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs bg-white"
+                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-sm bg-white"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-gray-500 mb-1">
+                <label className="block text-xs font-semibold text-gray-500 mb-1">
                   Overlay Badge Tag (Optional)
                 </label>
                 <input
@@ -217,11 +217,11 @@ export default function AdminBannersTab() {
                     handleSlideChange(idx, "tag", e.target.value)
                   }
                   placeholder="Leave empty for clean graphic"
-                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs bg-white"
+                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-sm bg-white"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-gray-500 mb-1">
+                <label className="block text-xs font-semibold text-gray-500 mb-1">
                   Overlay Headline Title (Optional)
                 </label>
                 <input
@@ -231,11 +231,11 @@ export default function AdminBannersTab() {
                     handleSlideChange(idx, "title", e.target.value)
                   }
                   placeholder="Leave empty for clean graphic"
-                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs bg-white"
+                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-sm bg-white"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-gray-500 mb-1">
+                <label className="block text-xs font-semibold text-gray-500 mb-1">
                   Overlay Subtitle (Optional)
                 </label>
                 <input
@@ -244,12 +244,12 @@ export default function AdminBannersTab() {
                   onChange={(e) =>
                     handleSlideChange(idx, "subtitle", e.target.value)
                   }
-                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs bg-white"
+                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-sm bg-white"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-500 mb-1">
+                  <label className="block text-xs font-semibold text-gray-500 mb-1">
                     CTA Text
                   </label>
                   <input
@@ -258,11 +258,11 @@ export default function AdminBannersTab() {
                     onChange={(e) =>
                       handleSlideChange(idx, "ctaText", e.target.value)
                     }
-                    className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs bg-white"
+                    className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-sm bg-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-500 mb-1">
+                  <label className="block text-xs font-semibold text-gray-500 mb-1">
                     CTA Link
                   </label>
                   <input
@@ -271,7 +271,7 @@ export default function AdminBannersTab() {
                     onChange={(e) =>
                       handleSlideChange(idx, "ctaLink", e.target.value)
                     }
-                    className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs bg-white"
+                    className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-sm bg-white"
                   />
                 </div>
               </div>
@@ -285,7 +285,7 @@ export default function AdminBannersTab() {
         <h3 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-4">
           2. Deal of the Week & Countdown Banner
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
           <div>
             <label className="block font-semibold text-gray-600 mb-1">
               Top Tagline
@@ -370,7 +370,7 @@ export default function AdminBannersTab() {
               <label className="block font-semibold text-gray-600">
                 Custom Image URL (Optional)
               </label>
-              <label className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-900 hover:underline cursor-pointer">
+              <label className="inline-flex items-center gap-1 text-xs font-bold text-gray-900 hover:underline cursor-pointer">
                 <UploadCloud size={12} />
                 {uploadingKey === "deal_banner" ? "Uploading..." : "☁️ Upload"}
                 <input
@@ -404,7 +404,7 @@ export default function AdminBannersTab() {
         <h3 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-4">
           3. Dual Promotional Category Cards
         </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
           {(banners.promoCards || []).map((card, idx) => (
             <div
               key={card.id || idx}
@@ -475,7 +475,7 @@ export default function AdminBannersTab() {
                     <label className="block font-semibold text-gray-600">
                       Card Image URL (Cloudinary)
                     </label>
-                    <label className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-900 hover:underline cursor-pointer">
+                    <label className="inline-flex items-center gap-1 text-xs font-bold text-gray-900 hover:underline cursor-pointer">
                       <UploadCloud size={12} />
                       {uploadingKey === `promo_${idx}`
                         ? "Uploading..."
@@ -515,7 +515,7 @@ export default function AdminBannersTab() {
         <h3 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-4">
           4. Shop Page Header Banner (/shop)
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
             <label className="block font-semibold text-gray-600 mb-1">
               Default Shop Header Title
@@ -532,7 +532,7 @@ export default function AdminBannersTab() {
               <label className="block font-semibold text-gray-600">
                 Custom Shop Banner Image URL (Optional)
               </label>
-              <label className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-900 hover:underline cursor-pointer">
+              <label className="inline-flex items-center gap-1 text-xs font-bold text-gray-900 hover:underline cursor-pointer">
                 <UploadCloud size={12} />
                 {uploadingKey === "shop_header" ? "Uploading..." : "☁️ Upload"}
                 <input

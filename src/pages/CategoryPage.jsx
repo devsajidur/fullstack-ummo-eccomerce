@@ -182,7 +182,7 @@ const CategoryPage = () => {
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="text-xs font-semibold uppercase tracking-wider text-gray-600 mb-4 flex flex-wrap items-center gap-1.5"
+          className="text-sm font-semibold uppercase tracking-wider text-gray-600 mb-4 flex flex-wrap items-center gap-1.5"
         >
           <Link to="/" className="hover:text-gray-900">
             {t("nav.home", "Home")}
@@ -214,7 +214,7 @@ const CategoryPage = () => {
               <h1 className="v5-display text-[44px] sm:text-[62px] text-[#171a19] capitalize">
                 {currentDept.title}
               </h1>
-              <p className="text-xs sm:text-[13px] text-[#354a4d] mt-2 leading-relaxed max-w-xl">
+              <p className="text-sm sm:text-[13px] text-[#354a4d] mt-2 leading-relaxed max-w-xl">
                 {currentDept.description}
               </p>
             </div>
@@ -237,7 +237,7 @@ const CategoryPage = () => {
                 <button
                   type="button"
                   onClick={() => handleSubcategoryChange("all")}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-sm font-bold whitespace-nowrap transition-colors cursor-pointer ${
                     selectedSub === "all"
                       ? "bg-white text-gray-900"
                       : "bg-white/10 text-gray-200 hover:bg-white/20"
@@ -254,7 +254,7 @@ const CategoryPage = () => {
                       key={sub}
                       type="button"
                       onClick={() => handleSubcategoryChange(sub)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full text-sm font-bold whitespace-nowrap transition-colors cursor-pointer ${
                         selectedSub.toLowerCase() === sub.toLowerCase()
                           ? "bg-[#C32929] text-white"
                           : "bg-white/10 text-gray-200 hover:bg-white/20"
@@ -274,7 +274,7 @@ const CategoryPage = () => {
             <button
               type="button"
               onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden inline-flex items-center gap-1.5 px-3.5 min-h-[42px] rounded-lg bg-gray-900 text-white text-xs font-bold uppercase tracking-wider cursor-pointer shrink-0"
+              className="lg:hidden inline-flex items-center gap-1.5 px-3.5 min-h-[42px] rounded-lg bg-gray-900 text-white text-sm font-bold uppercase tracking-wider cursor-pointer shrink-0"
             >
               <SlidersHorizontal size={15} />
               <span>Filter</span>
@@ -289,13 +289,13 @@ const CategoryPage = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={`Search in ${currentDept.name}...`}
-                className="w-full h-[42px] pl-9 pr-3 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 outline-none focus:border-gray-900"
+                className="w-full h-[42px] pl-9 pr-3 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 outline-none focus:border-gray-900"
               />
             </div>
           </div>
 
           <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
-            <span className="text-xs font-semibold text-gray-600">
+            <span className="text-sm font-semibold text-gray-600">
               Showing{" "}
               <strong className="text-gray-900">
                 {filteredProducts.length}
@@ -306,7 +306,7 @@ const CategoryPage = () => {
               aria-label="Sort category products"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="h-[42px] px-3 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 outline-none focus:border-gray-900 cursor-pointer"
+              className="h-[42px] px-3 rounded-lg border border-gray-300 bg-white text-sm font-bold text-gray-800 outline-none focus:border-gray-900 cursor-pointer"
             >
               <option value="featured">Sort: Featured</option>
               <option value="price-asc">Price: Low to High</option>
@@ -322,13 +322,13 @@ const CategoryPage = () => {
           {/* Desktop Sidebar */}
           <aside className="hidden lg:block w-64 shrink-0 bg-white border border-gray-200 rounded-xl p-5 sticky top-24 space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-gray-900">
+              <h2 className="text-sm font-extrabold uppercase tracking-wider text-gray-900">
                 Filter Collection
               </h2>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="text-[11px] font-bold text-[#C32929] hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-[#C32929] hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw size={12} />
                 Reset
@@ -338,14 +338,14 @@ const CategoryPage = () => {
             {Array.isArray(currentDept.subcategories) &&
               currentDept.subcategories.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700 mb-2">
                     Subcategory
                   </h3>
                   <div className="space-y-1">
                     <button
                       type="button"
                       onClick={() => handleSubcategoryChange("all")}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer ${
+                      className={`w-full text-left px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer ${
                         selectedSub === "all"
                           ? "bg-gray-900 text-white"
                           : "text-gray-700 hover:bg-gray-100"
@@ -362,14 +362,14 @@ const CategoryPage = () => {
                           key={sub}
                           type="button"
                           onClick={() => handleSubcategoryChange(sub)}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer ${
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer ${
                             selectedSub.toLowerCase() === sub.toLowerCase()
                               ? "bg-gray-900 text-white"
                               : "text-gray-700 hover:bg-gray-100"
                           }`}
                         >
                           <span>{sub}</span>
-                          <span className="text-[11px] opacity-75">
+                          <span className="text-xs opacity-75">
                             {count}
                           </span>
                         </button>
@@ -381,14 +381,14 @@ const CategoryPage = () => {
 
             {availableBrands.length > 0 && (
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700 mb-2">
                   Brand
                 </h3>
                 <select
                   aria-label="Filter by brand"
                   value={selectedBrand}
                   onChange={(e) => setSelectedBrand(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg border border-gray-300 text-xs font-semibold text-gray-800 outline-none"
+                  className="w-full h-10 px-3 rounded-lg border border-gray-300 text-sm font-semibold text-gray-800 outline-none"
                 >
                   <option value="all">All Brands ({availableBrands.length})</option>
                   {availableBrands.map((b) => (
@@ -402,10 +402,10 @@ const CategoryPage = () => {
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700">
                   Max Price
                 </h3>
-                <span className="text-xs font-extrabold text-gray-900">
+                <span className="text-sm font-extrabold text-gray-900">
                   ${maxPrice}
                 </span>
               </div>
@@ -422,7 +422,7 @@ const CategoryPage = () => {
             </div>
 
             <div className="space-y-2 pt-2 border-t border-gray-100">
-              <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-gray-800">
+              <label className="flex items-center gap-2.5 cursor-pointer text-sm font-semibold text-gray-800">
                 <input
                   type="checkbox"
                   checked={onlyDiscounted}
@@ -431,7 +431,7 @@ const CategoryPage = () => {
                 />
                 <span>On Sale / Discounted Only</span>
               </label>
-              <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-gray-800">
+              <label className="flex items-center gap-2.5 cursor-pointer text-sm font-semibold text-gray-800">
                 <input
                   type="checkbox"
                   checked={inStockOnly}
@@ -467,7 +467,7 @@ const CategoryPage = () => {
                     <button
                       type="button"
                       onClick={() => setVisibleCount((prev) => prev + 24)}
-                      className="inline-flex items-center justify-center px-6 min-h-[44px] rounded-xl bg-gray-900 hover:bg-[#C32929] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center px-6 min-h-[44px] rounded-xl bg-gray-900 hover:bg-[#C32929] text-white text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer"
                     >
                       Load More Products ({filteredProducts.length - visibleCount} remaining)
                     </button>
@@ -479,14 +479,14 @@ const CategoryPage = () => {
                 <p className="text-base font-bold text-gray-900">
                   No products match the selected filters
                 </p>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-sm text-gray-500 mt-1">
                   Reset your subcategory or price filters to view all items in{" "}
                   {currentDept.name}.
                 </p>
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-gray-900 text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  className="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-gray-900 text-white text-sm font-bold uppercase tracking-wider cursor-pointer"
                 >
                   <RotateCcw size={14} />
                   Reset Filters
@@ -527,14 +527,14 @@ const CategoryPage = () => {
               {Array.isArray(currentDept.subcategories) &&
                 currentDept.subcategories.length > 0 && (
                   <div>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                    <h4 className="text-sm font-bold uppercase tracking-wider text-gray-700 mb-2">
                       Subcategory
                     </h4>
                     <div className="flex flex-wrap gap-1.5">
                       <button
                         type="button"
                         onClick={() => handleSubcategoryChange("all")}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+                        className={`px-3 py-1.5 rounded-lg text-sm font-bold ${
                           selectedSub === "all"
                             ? "bg-gray-900 text-white"
                             : "bg-gray-100 text-gray-700"
@@ -547,7 +547,7 @@ const CategoryPage = () => {
                           key={sub}
                           type="button"
                           onClick={() => handleSubcategoryChange(sub)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+                          className={`px-3 py-1.5 rounded-lg text-sm font-bold ${
                             selectedSub.toLowerCase() === sub.toLowerCase()
                               ? "bg-[#C32929] text-white"
                               : "bg-gray-100 text-gray-700"
@@ -562,13 +562,13 @@ const CategoryPage = () => {
 
               {availableBrands.length > 0 && (
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                  <h4 className="text-sm font-bold uppercase tracking-wider text-gray-700 mb-2">
                     Brand
                   </h4>
                   <select
                     value={selectedBrand}
                     onChange={(e) => setSelectedBrand(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-gray-300 text-xs font-semibold text-gray-800"
+                    className="w-full h-10 px-3 rounded-lg border border-gray-300 text-sm font-semibold text-gray-800"
                   >
                     <option value="all">All Brands</option>
                     {availableBrands.map((b) => (
@@ -582,10 +582,10 @@ const CategoryPage = () => {
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700">
+                  <h4 className="text-sm font-bold uppercase tracking-wider text-gray-700">
                     Max Price
                   </h4>
-                  <span className="text-xs font-extrabold text-gray-900">
+                  <span className="text-sm font-extrabold text-gray-900">
                     ${maxPrice}
                   </span>
                 </div>
@@ -601,7 +601,7 @@ const CategoryPage = () => {
               </div>
 
               <div className="space-y-2.5">
-                <label className="flex items-center gap-2.5 text-xs font-semibold text-gray-800 p-2.5 rounded-lg bg-gray-50">
+                <label className="flex items-center gap-2.5 text-sm font-semibold text-gray-800 p-2.5 rounded-lg bg-gray-50">
                   <input
                     type="checkbox"
                     checked={onlyDiscounted}
@@ -610,7 +610,7 @@ const CategoryPage = () => {
                   />
                   <span>On Sale Only</span>
                 </label>
-                <label className="flex items-center gap-2.5 text-xs font-semibold text-gray-800 p-2.5 rounded-lg bg-gray-50">
+                <label className="flex items-center gap-2.5 text-sm font-semibold text-gray-800 p-2.5 rounded-lg bg-gray-50">
                   <input
                     type="checkbox"
                     checked={inStockOnly}
@@ -626,14 +626,14 @@ const CategoryPage = () => {
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="min-h-[44px] rounded-lg border border-gray-300 bg-white text-xs font-bold uppercase tracking-wider text-gray-800"
+                className="min-h-[44px] rounded-lg border border-gray-300 bg-white text-sm font-bold uppercase tracking-wider text-gray-800"
               >
                 Reset
               </button>
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}
-                className="min-h-[44px] rounded-lg bg-gray-900 text-white text-xs font-bold uppercase tracking-wider"
+                className="min-h-[44px] rounded-lg bg-gray-900 text-white text-sm font-bold uppercase tracking-wider"
               >
                 Show ({filteredProducts.length})
               </button>

@@ -55,7 +55,7 @@ const Rootlayout = () => {
         ) : (
           <div
             data-testid="compare-floating-pill"
-            className="fixed bottom-20 lg:bottom-6 left-4 z-40 flex items-center gap-2 bg-white border border-gray-300 shadow-xl rounded-full pl-3.5 pr-2 py-1.5 text-xs"
+            className="fixed bottom-20 lg:bottom-6 left-4 z-40 flex items-center gap-2 bg-white border border-gray-300 shadow-xl rounded-full pl-3.5 pr-2 py-1.5 text-sm"
           >
             <button
               type="button"
@@ -117,7 +117,7 @@ const Rootlayout = () => {
             onClick={() => setAiOpened(true)}
             aria-label="Open UOMO AI Shopping Assistant"
             data-testid="ai-assistant-launcher"
-            className="fixed bottom-20 lg:bottom-6 right-4 z-40 inline-flex items-center gap-2 bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold px-4 py-3 rounded-full shadow-xl border border-white/15 cursor-pointer"
+            className="fixed bottom-20 lg:bottom-6 right-4 z-40 inline-flex items-center gap-2 bg-gray-900 hover:bg-gray-800 text-white text-sm font-bold px-4 py-3 rounded-full shadow-xl border border-white/15 cursor-pointer"
           >
             <svg
               width="15"

@@ -233,11 +233,11 @@ export default function OrderComplete() {
         {/* Heading */}
         <div className="text-center mb-8">
           <div className="flex flex-wrap items-center justify-center gap-2 mb-3">
-            <span className="inline-block text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-gray-100 text-gray-800">
+            <span className="inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-gray-100 text-gray-800">
               Order Status: {status}
             </span>
             <span
-              className={`inline-block text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full ${
+              className={`inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full ${
                 paymentStatus === "PAID"
                   ? "bg-emerald-100 text-emerald-800"
                   : paymentStatus === "FAILED" || paymentStatus === "CANCELED"
@@ -269,11 +269,11 @@ export default function OrderComplete() {
                     : "SSLCommerz Sandbox Gateway Verification"}
                 </h2>
               </div>
-              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-200 text-amber-900 shrink-0">
+              <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-200 text-amber-900 shrink-0">
                 SANDBOX / TEST MODE
               </span>
             </div>
-            <p className="text-xs text-amber-900/80 leading-relaxed mb-4">
+            <p className="text-sm text-amber-900/80 leading-relaxed mb-4">
               {order.paymentMethod === "stripe"
                 ? "This order was created with a Stripe Test Mode Checkout session. Click below to dispatch a signed HMAC-SHA256 Stripe webhook event (`checkout.session.completed`) to verify payment on the server."
                 : "This order was created with an SSLCommerz Sandbox session. Click below to execute server-side SSLCommerz Transaction Validation API & IPN verification."}
@@ -283,7 +283,7 @@ export default function OrderComplete() {
                 type="button"
                 disabled={verifyingPayment}
                 onClick={() => handleSandboxConfirm("PAID")}
-                className="inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded cursor-pointer transition-colors disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-4 py-2.5 rounded cursor-pointer transition-colors disabled:opacity-60"
               >
                 <ShieldCheck size={14} />
                 {verifyingPayment
@@ -294,7 +294,7 @@ export default function OrderComplete() {
                 type="button"
                 disabled={verifyingPayment}
                 onClick={() => handleSandboxConfirm("FAILED")}
-                className="bg-white border border-red-300 text-red-700 hover:bg-red-50 text-xs font-semibold px-3.5 py-2.5 rounded cursor-pointer transition-colors disabled:opacity-60"
+                className="bg-white border border-red-300 text-red-700 hover:bg-red-50 text-sm font-semibold px-3.5 py-2.5 rounded cursor-pointer transition-colors disabled:opacity-60"
               >
                 Simulate Failed Payment
               </button>
@@ -302,7 +302,7 @@ export default function OrderComplete() {
                 type="button"
                 disabled={verifyingPayment}
                 onClick={() => handleSandboxConfirm("CANCELED")}
-                className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 text-xs font-semibold px-3.5 py-2.5 rounded cursor-pointer transition-colors disabled:opacity-60"
+                className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 text-sm font-semibold px-3.5 py-2.5 rounded cursor-pointer transition-colors disabled:opacity-60"
               >
                 Simulate Canceled Payment
               </button>
@@ -323,13 +323,13 @@ export default function OrderComplete() {
         {/* Order details card */}
         <div className="border border-gray-200 rounded-md px-6 py-6">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="text-xs font-semibold text-primary">
+            <h2 className="text-sm font-semibold text-primary">
               ORDER DETAILS
             </h2>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-gray-900 cursor-pointer"
             >
               <Printer size={14} />
               Print Invoice
@@ -337,7 +337,7 @@ export default function OrderComplete() {
           </div>
 
           {/* Product header */}
-          <div className="flex justify-between text-xs font-semibold text-primary border-b border-gray-200 pb-3 mb-3">
+          <div className="flex justify-between text-sm font-semibold text-primary border-b border-gray-200 pb-3 mb-3">
             <span>PRODUCT</span>
             <span>SUBTOTAL</span>
           </div>
@@ -376,7 +376,7 @@ export default function OrderComplete() {
                         item.selectedSize ||
                         item.color ||
                         item.selectedColor) && (
-                        <span className="text-xs text-gray-500 block">
+                        <span className="text-sm text-gray-500 block">
                           Variant:{" "}
                           {[
                             item.size || item.selectedSize,
@@ -386,7 +386,7 @@ export default function OrderComplete() {
                             .join(" / ")}
                         </span>
                       )}
-                      <span className="text-[11px] text-gray-500 block mt-0.5">
+                      <span className="text-xs text-gray-500 block mt-0.5">
                         {itemMsg ? (
                           <span className="text-amber-900 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded inline-block">
                             Note: &ldquo;{itemMsg}&rdquo;
@@ -412,7 +412,7 @@ export default function OrderComplete() {
               order.freeGifts.map((gift, gIdx) => (
                 <div
                   key={`gift-${gIdx}`}
-                  className="flex justify-between items-center text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded px-2.5 py-1.5"
+                  className="flex justify-between items-center text-sm font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded px-2.5 py-1.5"
                 >
                   <span className="flex items-center gap-1.5">
                     <Gift size={13} className="text-emerald-600" />
@@ -462,7 +462,7 @@ export default function OrderComplete() {
         </div>
 
         <div className="mt-6 border border-gray-200 rounded-md px-6 py-6">
-          <h2 className="text-xs font-semibold text-primary mb-5">
+          <h2 className="text-sm font-semibold text-primary mb-5">
             BILLING DETAILS
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-600">
@@ -525,7 +525,7 @@ export default function OrderComplete() {
 function OrderMeta({ label, value }) {
   return (
     <div>
-      <p className="text-xs text-gray mb-0.5">{label}</p>
+      <p className="text-sm text-gray mb-0.5">{label}</p>
       <p className="text-sm font-semibold text-primary break-words">{value}</p>
     </div>
   );
@@ -534,7 +534,7 @@ function OrderMeta({ label, value }) {
 function SummaryRow({ label, value, bold = false, noBorder = false }) {
   return (
     <div
-      className={`flex justify-between items-center py-2.5 text-xs ${
+      className={`flex justify-between items-center py-2.5 text-sm ${
         noBorder ? "" : "border-b border-gray-200"
       } ${bold ? "font-semibold text-gray-900" : "font-semibold text-primary"}`}
     >

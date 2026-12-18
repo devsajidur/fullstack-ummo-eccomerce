@@ -135,7 +135,7 @@ export default function AdminAuditAndStoreSettingsTab({ authUser }) {
 
   return (
     <div
-      className="space-y-6 text-xs"
+      className="space-y-6 text-sm"
       data-testid="admin-audit-store-settings-tab"
     >
       {/* Reconciled Business Reports & CSV Export */}
@@ -146,7 +146,7 @@ export default function AdminAuditAndStoreSettingsTab({ authUser }) {
               <FileText size={16} className="text-[#142A22]" />
               Reconciled Business Reports (Authoritative USD)
             </h3>
-            <p className="text-[11px] text-[#64635E]">
+            <p className="text-xs text-[#64635E]">
               Live sales, settled payments, and refund accounting directly from
               MongoDB.
             </p>
@@ -176,7 +176,7 @@ export default function AdminAuditAndStoreSettingsTab({ authUser }) {
         {report?.kpis && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="border border-[#E5E2DA] bg-[#FAF9F7] p-3.5">
-              <span className="hybrid-mono text-[10px] font-bold uppercase text-[#64635E]">
+              <span className="hybrid-mono text-xs font-bold uppercase text-[#64635E]">
                 Settled Revenue (USD)
               </span>
               <div className="hybrid-mono text-lg font-extrabold text-[#142A22] mt-1">
@@ -184,7 +184,7 @@ export default function AdminAuditAndStoreSettingsTab({ authUser }) {
               </div>
             </div>
             <div className="border border-[#E5E2DA] bg-[#FAF9F7] p-3.5">
-              <span className="hybrid-mono text-[10px] font-bold uppercase text-[#64635E]">
+              <span className="hybrid-mono text-xs font-bold uppercase text-[#64635E]">
                 Gross Order Value
               </span>
               <div className="hybrid-mono text-lg font-extrabold text-[#121316] mt-1">
@@ -192,7 +192,7 @@ export default function AdminAuditAndStoreSettingsTab({ authUser }) {
               </div>
             </div>
             <div className="border border-[#E5E2DA] bg-[#FAF9F7] p-3.5">
-              <span className="hybrid-mono text-[10px] font-bold uppercase text-[#64635E]">
+              <span className="hybrid-mono text-xs font-bold uppercase text-[#64635E]">
                 Total Refunded
               </span>
               <div className="hybrid-mono text-lg font-extrabold text-purple-800 mt-1">
@@ -200,7 +200,7 @@ export default function AdminAuditAndStoreSettingsTab({ authUser }) {
               </div>
             </div>
             <div className="border border-[#E5E2DA] bg-[#FAF9F7] p-3.5">
-              <span className="hybrid-mono text-[10px] font-bold uppercase text-[#64635E]">
+              <span className="hybrid-mono text-xs font-bold uppercase text-[#64635E]">
                 Open Returns / Paid Orders
               </span>
               <div className="hybrid-mono text-lg font-extrabold text-[#121316] mt-1">
@@ -221,7 +221,7 @@ export default function AdminAuditAndStoreSettingsTab({ authUser }) {
             <Settings size={16} className="text-[#142A22]" />
             Store Currency, Shipping &amp; Policy Settings
           </h3>
-          <p className="text-[11px] text-[#64635E]">
+          <p className="text-xs text-[#64635E]">
             Store currency is locked to authoritative <strong>USD ($)</strong>{" "}
             per payment integrity policy. Requires <code>shipping.approve</code>{" "}
             to modify thresholds.
@@ -330,13 +330,13 @@ export default function AdminAuditAndStoreSettingsTab({ authUser }) {
                   <span className="hybrid-mono font-bold text-[#142A22]">
                     {log.action}
                   </span>
-                  <span className="hybrid-mono text-[10px] px-1.5 py-0.5 bg-[#FAF9F7] border border-[#E5E2DA]">
+                  <span className="hybrid-mono text-xs px-1.5 py-0.5 bg-[#FAF9F7] border border-[#E5E2DA]">
                     {log.actorEmail} ({log.actorRole})
                   </span>
                 </div>
                 <p className="text-[#121316] mt-0.5">{log.summary}</p>
               </div>
-              <span className="hybrid-mono text-[10px] text-[#64635E] shrink-0">
+              <span className="hybrid-mono text-xs text-[#64635E] shrink-0">
                 {log.occurredAt
                   ? new Date(log.occurredAt).toLocaleString()
                   : ""}

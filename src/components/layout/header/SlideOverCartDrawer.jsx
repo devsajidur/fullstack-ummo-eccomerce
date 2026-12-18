@@ -124,7 +124,7 @@ export default function SlideOverCartDrawer({
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="text-xs font-semibold text-gray-900 line-clamp-2">
+                      <h4 className="text-sm font-semibold text-gray-900 line-clamp-2">
                         {item.title}
                       </h4>
                       <button
@@ -139,7 +139,7 @@ export default function SlideOverCartDrawer({
                     </div>
 
                     {(chosenSize || chosenColor) && (
-                      <p className="text-[11px] text-gray-500 mt-0.5">
+                      <p className="text-xs text-gray-500 mt-0.5">
                         {[
                           chosenSize ? `Size: ${chosenSize}` : "",
                           chosenColor ? `Color: ${chosenColor}` : "",
@@ -152,7 +152,7 @@ export default function SlideOverCartDrawer({
                     {noteText && (
                       <p
                         data-testid="drawer-item-note"
-                        className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-0.5 mt-1 break-words"
+                        className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-0.5 mt-1 break-words"
                       >
                         Note: {noteText}
                       </p>
@@ -175,7 +175,7 @@ export default function SlideOverCartDrawer({
                         </button>
                         <span
                           data-testid="drawer-item-qty"
-                          className="min-w-[28px] text-center text-xs font-bold text-gray-900 select-none"
+                          className="min-w-[28px] text-center text-sm font-bold text-gray-900 select-none"
                         >
                           {qty}
                         </span>
@@ -194,12 +194,12 @@ export default function SlideOverCartDrawer({
                       <div className="text-right">
                         <span
                           data-testid="drawer-item-line-price"
-                          className="block text-xs font-bold text-gray-900"
+                          className="block text-sm font-bold text-gray-900"
                         >
                           ${(pricing.unitPrice * qty).toFixed(2)}
                         </span>
                         {pricing.isDiscountActive && (
-                          <span className="block text-[10px] text-gray-400 line-through">
+                          <span className="block text-xs text-gray-400 line-through">
                             ${(pricing.originalPrice * qty).toFixed(2)}
                           </span>
                         )}
@@ -209,7 +209,7 @@ export default function SlideOverCartDrawer({
                     {atMaxStock && (
                       <p
                         data-testid="drawer-stock-cap-msg"
-                        className="text-[10px] font-medium text-amber-700 mt-1"
+                        className="text-xs font-medium text-amber-700 mt-1"
                       >
                         Max available stock ({maxStock}) reached
                       </p>
@@ -230,7 +230,7 @@ export default function SlideOverCartDrawer({
                   onClose();
                   navigate("/shop");
                 }}
-                className="mt-4 px-5 py-2.5 bg-gray-900 text-white text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer"
+                className="mt-4 px-5 py-2.5 bg-gray-900 text-white text-sm font-bold uppercase tracking-wider rounded-lg cursor-pointer"
               >
                 {t("nav.shopAll", "Explore Collection")}
               </button>
@@ -241,7 +241,7 @@ export default function SlideOverCartDrawer({
         {items.length > 0 && (
           <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-gray-200 bg-gray-50 shrink-0">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-gray-600">
+              <span className="text-sm font-bold uppercase tracking-wider text-gray-600">
                 Subtotal
               </span>
               <span
@@ -256,7 +256,7 @@ export default function SlideOverCartDrawer({
                 to="/cart"
                 onClick={onClose}
                 data-testid="drawer-view-cart"
-                className="min-h-[44px] rounded-lg border border-gray-900 bg-white text-gray-900 text-xs font-bold uppercase tracking-wider flex items-center justify-center hover:bg-gray-100 transition-colors"
+                className="min-h-[44px] rounded-lg border border-gray-900 bg-white text-gray-900 text-sm font-bold uppercase tracking-wider flex items-center justify-center hover:bg-gray-100 transition-colors"
               >
                 View Cart
               </Link>
@@ -264,7 +264,7 @@ export default function SlideOverCartDrawer({
                 to="/billing"
                 onClick={onClose}
                 data-testid="drawer-checkout"
-                className="min-h-[44px] rounded-lg bg-gray-900 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center hover:bg-gray-800 transition-colors"
+                className="min-h-[44px] rounded-lg bg-gray-900 text-white text-sm font-bold uppercase tracking-wider flex items-center justify-center hover:bg-gray-800 transition-colors"
               >
                 Checkout
               </Link>
@@ -273,7 +273,7 @@ export default function SlideOverCartDrawer({
               type="button"
               onClick={onClose}
               data-testid="drawer-continue-shopping"
-              className="mt-2.5 w-full min-h-[38px] text-xs font-semibold text-gray-600 hover:text-gray-900 underline cursor-pointer"
+              className="mt-2.5 w-full min-h-[38px] text-sm font-semibold text-gray-600 hover:text-gray-900 underline cursor-pointer"
             >
               Continue Shopping
             </button>

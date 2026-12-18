@@ -142,7 +142,7 @@ export default function AdminDiscountsTab({ products = [] }) {
               <Flame size={17} className="text-[#C32929]" />
               Create Scheduled Discount Campaign
             </h2>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-sm text-gray-500 mt-0.5">
               Campaigns automatically update product sale prices across `/shop`,
               `/discounts`, and `/category/:slug`, and show the live timer on
               the Single Product page.
@@ -152,7 +152,7 @@ export default function AdminDiscountsTab({ products = [] }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">
               Campaign Name *
             </label>
             <input
@@ -160,26 +160,26 @@ export default function AdminDiscountsTab({ products = [] }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Eid & Summer Flash Sale"
-              className="w-full h-10 px-3 rounded-lg border border-gray-300 text-xs outline-none focus:border-gray-900"
+              className="w-full h-10 px-3 rounded-lg border border-gray-300 text-sm outline-none focus:border-gray-900"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">
                 Discount Type
               </label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className="w-full h-10 px-2.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold"
+                className="w-full h-10 px-2.5 rounded-lg border border-gray-300 bg-white text-sm font-semibold"
               >
                 <option value="percentage">Percentage (%)</option>
                 <option value="fixed">Fixed Amount ($)</option>
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">
                 Value ({type === "percentage" ? "%" : "$"}) *
               </label>
               <input
@@ -188,20 +188,20 @@ export default function AdminDiscountsTab({ products = [] }) {
                 max={type === "percentage" ? "90" : "1000"}
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
-                className="w-full h-10 px-3 rounded-lg border border-gray-300 text-xs font-bold outline-none focus:border-gray-900"
+                className="w-full h-10 px-3 rounded-lg border border-gray-300 text-sm font-bold outline-none focus:border-gray-900"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">
                 Target Scope
               </label>
               <select
                 value={scope}
                 onChange={(e) => setScope(e.target.value)}
-                className="w-full h-10 px-2.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold"
+                className="w-full h-10 px-2.5 rounded-lg border border-gray-300 bg-white text-sm font-semibold"
               >
                 <option value="department">By Department</option>
                 <option value="all">Entire Catalog</option>
@@ -209,13 +209,13 @@ export default function AdminDiscountsTab({ products = [] }) {
             </div>
             {scope === "department" && (
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">
                   Department
                 </label>
                 <select
                   value={targetDepartment}
                   onChange={(e) => setTargetDepartment(e.target.value)}
-                  className="w-full h-10 px-2.5 rounded-lg border border-gray-300 bg-white text-xs font-bold"
+                  className="w-full h-10 px-2.5 rounded-lg border border-gray-300 bg-white text-sm font-bold"
                 >
                   {departments.map((d) => (
                     <option key={d.slug} value={d.slug}>
@@ -228,33 +228,33 @@ export default function AdminDiscountsTab({ products = [] }) {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">
               Start Date & Time
             </label>
             <input
               type="datetime-local"
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-gray-300 text-xs"
+              className="w-full h-10 px-3 rounded-lg border border-gray-300 text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">
               End Date & Time (Countdown Target)
             </label>
             <input
               type="datetime-local"
               value={endTime}
               onChange={(e) => setEndTime(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-gray-300 text-xs"
+              className="w-full h-10 px-3 rounded-lg border border-gray-300 text-sm"
             />
           </div>
 
           <div className="flex items-end">
             <button
               type="submit"
-              className="w-full h-10 rounded-lg bg-[#C32929] hover:bg-red-700 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full h-10 rounded-lg bg-[#C32929] hover:bg-red-700 text-white text-sm font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Plus size={15} />
               Launch Campaign
@@ -265,7 +265,7 @@ export default function AdminDiscountsTab({ products = [] }) {
 
       {/* Conflict / Overlap Safeguard Alert */}
       {overlapWarnings.length > 0 && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 space-y-1">
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 space-y-1">
           <div className="font-bold flex items-center gap-1.5">
             <AlertCircle size={15} className="text-amber-700" />
             Campaign Overlap Safeguard Active
@@ -281,10 +281,10 @@ export default function AdminDiscountsTab({ products = [] }) {
       {/* Active & Scheduled Campaigns List */}
       <div className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 shadow-xs">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-gray-900">
+          <h3 className="text-sm font-extrabold uppercase tracking-wider text-gray-900">
             Configured Discount Campaigns ({campaigns.length})
           </h3>
-          <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+          <span className="text-sm font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
             {discountedProductsPreview.length} Products Currently Discounted
           </span>
         </div>
@@ -307,7 +307,7 @@ export default function AdminDiscountsTab({ products = [] }) {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span
-                        className={`inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full mb-1 ${
+                        className={`inline-block text-xs font-extrabold uppercase px-2 py-0.5 rounded-full mb-1 ${
                           isExpired
                             ? "bg-red-100 text-red-700"
                             : isActive
@@ -325,7 +325,7 @@ export default function AdminDiscountsTab({ products = [] }) {
                         {camp.name}
                       </h4>
                     </div>
-                    <span className="inline-flex items-center gap-0.5 px-2.5 py-1 rounded-lg bg-red-50 text-[#C32929] text-xs font-extrabold">
+                    <span className="inline-flex items-center gap-0.5 px-2.5 py-1 rounded-lg bg-red-50 text-[#C32929] text-sm font-extrabold">
                       <Percent size={12} />
                       {camp.type === "fixed"
                         ? `$${camp.value} OFF`
@@ -333,7 +333,7 @@ export default function AdminDiscountsTab({ products = [] }) {
                     </span>
                   </div>
 
-                  <div className="text-xs text-gray-500 mt-2 space-y-1">
+                  <div className="text-sm text-gray-500 mt-2 space-y-1">
                     <p>
                       Scope:{" "}
                       <strong className="text-gray-800 uppercase">
@@ -342,7 +342,7 @@ export default function AdminDiscountsTab({ products = [] }) {
                           : `Department: ${camp.targetDepartment}`}
                       </strong>
                     </p>
-                    <p className="flex items-center gap-1 text-[11px]">
+                    <p className="flex items-center gap-1 text-xs">
                       <Calendar size={12} />
                       Ends:{" "}
                       {camp.endTime
@@ -356,14 +356,14 @@ export default function AdminDiscountsTab({ products = [] }) {
                   <button
                     type="button"
                     onClick={() => handleToggleCampaign(camp.id)}
-                    className="h-8 px-3 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 cursor-pointer"
+                    className="h-8 px-3 rounded-lg border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 cursor-pointer"
                   >
                     {camp.active === false ? "Activate" : "Pause"}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDeleteCampaign(camp.id)}
-                    className="h-8 px-2.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 inline-flex items-center gap-1 text-xs font-bold cursor-pointer"
+                    className="h-8 px-2.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 inline-flex items-center gap-1 text-sm font-bold cursor-pointer"
                   >
                     <Trash2 size={13} />
                     Remove

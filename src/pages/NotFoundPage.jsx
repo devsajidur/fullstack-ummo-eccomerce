@@ -24,11 +24,11 @@ export default function NotFoundPage() {
             Page not found.
           </p>
 
-          <p className="text-primary font-normal text-xs xs:text-sm mt-3.25 leading-6 max-w-119">
+          <p className="text-primary font-normal text-sm xs:text-sm mt-3.25 leading-6 max-w-119">
             Sorry, we couldn't find the page you where looking for. We suggest that you return to home page.
           </p>
 
-          <button onClick={handleGoHome} className="mt-8 cursor-pointer bg-primary text-white text-xs xs:text-sm tracking-wide px-20 xs:px-35 py-3.5 hover:opacity-90 transition-opacity duration-200">
+          <button onClick={handleGoHome} className="mt-8 cursor-pointer bg-primary text-white text-sm xs:text-sm tracking-wide px-20 xs:px-35 py-3.5 hover:opacity-90 transition-opacity duration-200">
             GO BACK
           </button>
         </div>

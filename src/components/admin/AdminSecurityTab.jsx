@@ -137,7 +137,7 @@ export default function AdminSecurityTab({
               <h2 className="text-base sm:text-lg font-bold text-gray-900">
                 Administrator Account &amp; Security Posture
               </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-sm text-gray-500 mt-0.5">
                 Manage owner credentials, salted scrypt password hashing, and
                 active session invalidation.
               </p>
@@ -147,7 +147,7 @@ export default function AdminSecurityTab({
           <button
             type="button"
             onClick={onSignOut}
-            className="inline-flex items-center justify-center gap-2 border border-red-200 bg-red-50 text-red-700 text-xs font-semibold px-4 py-2.5 rounded-xl hover:bg-red-100 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 border border-red-200 bg-red-50 text-red-700 text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-red-100 cursor-pointer"
           >
             <LogOut size={14} />
             Revoke Current Session
@@ -156,26 +156,26 @@ export default function AdminSecurityTab({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 pt-5 border-t border-gray-100">
           <div className="rounded-xl bg-gray-50 border border-gray-100 p-3.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+            <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
               Authenticated Email
             </p>
-            <p className="text-xs sm:text-sm font-semibold text-gray-900 mt-1 break-all">
+            <p className="text-sm font-semibold text-gray-900 mt-1 break-all">
               {authUser?.email || "admin@ummo.com"}
             </p>
           </div>
           <div className="rounded-xl bg-gray-50 border border-gray-100 p-3.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+            <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
               Privilege Tier
             </p>
-            <p className="text-xs sm:text-sm font-semibold text-gray-900 mt-1">
+            <p className="text-sm font-semibold text-gray-900 mt-1">
               {isDemo ? "Restricted Demo Admin" : "Owner Administrator (ADMIN)"}
             </p>
           </div>
           <div className="rounded-xl bg-gray-50 border border-gray-100 p-3.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+            <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
               Last Password Rotation
             </p>
-            <p className="text-xs sm:text-sm font-semibold text-gray-900 mt-1">
+            <p className="text-sm font-semibold text-gray-900 mt-1">
               {securityStatus?.passwordUpdatedAt
                 ? new Date(securityStatus.passwordUpdatedAt).toLocaleString()
                 : "Not rotated via DB yet"}
@@ -201,10 +201,10 @@ export default function AdminSecurityTab({
                 />
               )}
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-gray-900">
+                <p className="text-sm font-semibold text-gray-900">
                   {item.label}
                 </p>
-                <p className="text-[11px] text-gray-500 mt-0.5">{item.detail}</p>
+                <p className="text-xs text-gray-500 mt-0.5">{item.detail}</p>
               </div>
             </div>
           ))}
@@ -218,14 +218,14 @@ export default function AdminSecurityTab({
             Change Owner Password &amp; Invalidate Other Sessions
           </h3>
         </div>
-        <p className="text-xs text-gray-500 mb-5">
+        <p className="text-sm text-gray-500 mb-5">
           Updating your password derives a new salted scrypt key in MongoDB
           Atlas and immediately revokes all administrator tokens issued prior to
           this rotation.
         </p>
 
         {isDemo ? (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             Password rotation is disabled for restricted demo accounts.
           </div>
         ) : (
@@ -233,7 +233,7 @@ export default function AdminSecurityTab({
             <div>
               <label
                 htmlFor="sec-current-password"
-                className="block text-xs font-semibold text-gray-700 mb-1.5"
+                className="block text-sm font-semibold text-gray-700 mb-1.5"
               >
                 Current Password
               </label>
@@ -264,7 +264,7 @@ export default function AdminSecurityTab({
               <div>
                 <label
                   htmlFor="sec-new-password"
-                  className="block text-xs font-semibold text-gray-700 mb-1.5"
+                  className="block text-sm font-semibold text-gray-700 mb-1.5"
                 >
                   New Owner Password
                 </label>
@@ -282,7 +282,7 @@ export default function AdminSecurityTab({
               <div>
                 <label
                   htmlFor="sec-confirm-password"
-                  className="block text-xs font-semibold text-gray-700 mb-1.5"
+                  className="block text-sm font-semibold text-gray-700 mb-1.5"
                 >
                   Confirm New Password
                 </label>
@@ -302,7 +302,7 @@ export default function AdminSecurityTab({
               {checks.map((item) => (
                 <div
                   key={item.label}
-                  className={`flex items-center gap-2 text-xs ${
+                  className={`flex items-center gap-2 text-sm ${
                     item.met ? "text-emerald-700 font-medium" : "text-gray-500"
                   }`}
                 >
@@ -320,7 +320,7 @@ export default function AdminSecurityTab({
             <button
               type="submit"
               disabled={submitting}
-              className="bg-gray-900 text-white text-xs font-semibold uppercase tracking-wider px-5 py-3 rounded-xl hover:bg-gray-800 disabled:opacity-60 cursor-pointer transition-colors"
+              className="bg-gray-900 text-white text-sm font-semibold uppercase tracking-wider px-5 py-3 rounded-xl hover:bg-gray-800 disabled:opacity-60 cursor-pointer transition-colors"
             >
               {submitting
                 ? "Rotating Password..."

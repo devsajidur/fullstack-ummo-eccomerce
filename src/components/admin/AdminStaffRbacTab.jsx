@@ -193,29 +193,29 @@ export default function AdminStaffRbacTab() {
 
   if (loading) {
     return (
-      <div className="bg-white border border-[#E5E2DA] p-8 text-center text-xs text-gray-500">
+      <div className="bg-white border border-[#E5E2DA] p-8 text-center text-sm text-gray-500">
         Loading Enterprise Google Identity &amp; Staff RBAC Matrix...
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 text-xs" data-testid="admin-staff-rbac-tab">
+    <div className="space-y-6 text-sm" data-testid="admin-staff-rbac-tab">
       {/* Pinned SUPER_OWNER Status Banner */}
       <div className="bg-[#0D0E11] text-[#FAF9F7] border border-[#24262D] p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="hybrid-mono text-[10px] font-bold uppercase tracking-[0.18em] px-2.5 py-0.5 bg-[#142A22] text-[#8CE6BE] border border-[#244B3D]">
+            <span className="hybrid-mono text-xs font-bold uppercase tracking-[0.1em] px-2.5 py-0.5 bg-[#142A22] text-[#8CE6BE] border border-[#244B3D]">
               SOLE INITIAL SUPER_OWNER
             </span>
-            <span className="hybrid-mono text-[10px] font-bold uppercase px-2 py-0.5 bg-white/10 text-[#E8C496]">
+            <span className="hybrid-mono text-xs font-bold uppercase px-2 py-0.5 bg-white/10 text-[#E8C496]">
               DEMO_ADMIN_ENABLED: FALSE
             </span>
           </div>
           <h2 className="hybrid-serif text-lg sm:text-xl font-bold mt-2">
             {superOwner?.email || "sajidur.dev@gmail.com"}
           </h2>
-          <p className="text-[11px] text-[#A7A9B4] mt-1">
+          <p className="text-xs text-[#A7A9B4] mt-1">
             UID Lock:{" "}
             <strong className="text-white">
               {superOwner?.uidBound
@@ -249,12 +249,12 @@ export default function AdminStaffRbacTab() {
               <UserPlus size={16} className="text-[#142A22]" />
               Invite Staff by Verified Google Email
             </h3>
-            <p className="text-[11px] text-[#64635E] mt-0.5">
+            <p className="text-xs text-[#64635E] mt-0.5">
               Financial, refund, payment reconciliation, and PII export
               permissions are disabled by default.
             </p>
           </div>
-          <span className="hybrid-mono text-[11px] font-bold text-[#142A22]">
+          <span className="hybrid-mono text-xs font-bold text-[#142A22]">
             {Object.values(inviteEffectiveMap).filter(Boolean).length}{" "}
             Permissions Enabled
           </span>
@@ -272,7 +272,7 @@ export default function AdminStaffRbacTab() {
               onChange={(e) => setInviteEmail(e.target.value)}
               data-testid="staff-invite-email"
               placeholder="staff.member@gmail.com"
-              className="w-full min-h-[42px] border border-[#D8D5CC] px-3 text-xs"
+              className="w-full min-h-[42px] border border-[#D8D5CC] px-3 text-sm"
             />
           </div>
           <div>
@@ -284,7 +284,7 @@ export default function AdminStaffRbacTab() {
               value={inviteName}
               onChange={(e) => setInviteName(e.target.value)}
               placeholder="Operations Lead"
-              className="w-full min-h-[42px] border border-[#D8D5CC] px-3 text-xs"
+              className="w-full min-h-[42px] border border-[#D8D5CC] px-3 text-sm"
             />
           </div>
           <div>
@@ -298,7 +298,7 @@ export default function AdminStaffRbacTab() {
                 setInviteOverrides({});
               }}
               data-testid="staff-invite-preset"
-              className="w-full min-h-[42px] border border-[#D8D5CC] bg-white px-3 text-xs font-bold"
+              className="w-full min-h-[42px] border border-[#D8D5CC] bg-white px-3 text-sm font-bold"
             >
               {Object.values(rolePresets).map((rp) => (
                 <option key={rp.id} value={rp.id}>
@@ -314,7 +314,7 @@ export default function AdminStaffRbacTab() {
             <select
               value={inviteExpiryHours}
               onChange={(e) => setInviteExpiryHours(Number(e.target.value))}
-              className="w-full min-h-[42px] border border-[#D8D5CC] bg-white px-3 text-xs font-semibold"
+              className="w-full min-h-[42px] border border-[#D8D5CC] bg-white px-3 text-sm font-semibold"
             >
               <option value={24}>24 Hours</option>
               <option value={72}>72 Hours (Default)</option>
@@ -342,7 +342,7 @@ export default function AdminStaffRbacTab() {
                 onChange={(e) => setPermSearch(e.target.value)}
                 data-testid="staff-permission-search"
                 placeholder="Search permissions (e.g. refund, stock)..."
-                className="w-full min-h-[36px] pl-8 pr-3 bg-white border border-[#D8D5CC] text-xs"
+                className="w-full min-h-[36px] pl-8 pr-3 bg-white border border-[#D8D5CC] text-sm"
               />
             </div>
           </div>
@@ -354,10 +354,10 @@ export default function AdminStaffRbacTab() {
                 className="bg-white border border-[#E5E2DA] p-3 space-y-2"
               >
                 <div>
-                  <div className="font-extrabold text-[#121316] uppercase tracking-wider text-[11px]">
+                  <div className="font-extrabold text-[#121316] uppercase tracking-wider text-xs">
                     {grp.label}
                   </div>
-                  <p className="text-[10px] text-[#64635E]">{grp.description}</p>
+                  <p className="text-xs text-[#64635E]">{grp.description}</p>
                 </div>
                 <div className="space-y-1.5">
                   {grp.actions.map((act) => {
@@ -382,7 +382,7 @@ export default function AdminStaffRbacTab() {
                           </span>
                         </span>
                         {act.sensitive && (
-                          <span className="hybrid-mono text-[9px] font-bold uppercase px-1.5 py-0.5 bg-amber-50 text-amber-900 border border-amber-200 shrink-0">
+                          <span className="hybrid-mono text-xs font-bold uppercase px-1.5 py-0.5 bg-amber-50 text-amber-900 border border-amber-200 shrink-0">
                             Sensitive
                           </span>
                         )}
@@ -401,7 +401,7 @@ export default function AdminStaffRbacTab() {
             value={inviteNotes}
             onChange={(e) => setInviteNotes(e.target.value)}
             placeholder="Optional audit note (e.g. Dhaka Warehouse Shift Lead)"
-            className="flex-1 min-h-[42px] border border-[#D8D5CC] px-3 text-xs"
+            className="flex-1 min-h-[42px] border border-[#D8D5CC] px-3 text-sm"
           />
           <button
             type="submit"
@@ -447,11 +447,11 @@ export default function AdminStaffRbacTab() {
                         <span className="font-extrabold text-sm text-[#121316]">
                           {st.displayName || st.email}
                         </span>
-                        <span className="hybrid-mono text-[11px] text-[#4A4945]">
+                        <span className="hybrid-mono text-xs text-[#4A4945]">
                           {st.email}
                         </span>
                         <span
-                          className={`hybrid-mono text-[10px] font-extrabold uppercase px-2 py-0.5 ${
+                          className={`hybrid-mono text-xs font-extrabold uppercase px-2 py-0.5 ${
                             effStatus === "ACTIVE"
                               ? "bg-emerald-100 text-emerald-900"
                               : effStatus === "PENDING"
@@ -463,11 +463,11 @@ export default function AdminStaffRbacTab() {
                         >
                           {effStatus}
                         </span>
-                        <span className="hybrid-mono text-[10px] font-bold px-2 py-0.5 bg-white border border-[#D8D5CC] text-[#121316]">
+                        <span className="hybrid-mono text-xs font-bold px-2 py-0.5 bg-white border border-[#D8D5CC] text-[#121316]">
                           {st.rolePreset} · {enabledCount} Perms
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#64635E] mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <div className="text-xs text-[#64635E] mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                         <span>
                           Invited:{" "}
                           {st.invitedAt
@@ -604,12 +604,12 @@ export default function AdminStaffRbacTab() {
                         st.activityHistory.map((act) => (
                           <div
                             key={act.activityId}
-                            className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-white px-2.5 py-1.5 border border-[#ECEAE3]"
+                            className="flex flex-wrap items-center justify-between gap-2 text-xs bg-white px-2.5 py-1.5 border border-[#ECEAE3]"
                           >
                             <span>
                               <strong>{act.action}</strong>: {act.summary}
                             </span>
-                            <span className="hybrid-mono text-[10px] text-gray-500">
+                            <span className="hybrid-mono text-xs text-gray-500">
                               {act.occurredAt
                                 ? new Date(act.occurredAt).toLocaleString()
                                 : ""}
@@ -636,7 +636,7 @@ export default function AdminStaffRbacTab() {
           {authAuditTrail.slice(0, 25).map((ev) => (
             <div
               key={ev.eventId}
-              className="py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+              className="py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
             >
               <div>
                 <span className="hybrid-mono font-bold text-[#142A22]">
@@ -645,7 +645,7 @@ export default function AdminStaffRbacTab() {
                 — Actor: <strong>{ev.actorEmail}</strong>
                 {ev.targetEmail ? ` → Target: ${ev.targetEmail}` : ""}
               </div>
-              <span className="hybrid-mono text-[10px] text-[#64635E]">
+              <span className="hybrid-mono text-xs text-[#64635E]">
                 {ev.occurredAt ? new Date(ev.occurredAt).toLocaleString() : ""}
               </span>
             </div>
@@ -672,7 +672,7 @@ export default function AdminStaffRbacTab() {
                 <div className="font-bold text-sm">
                   Edit Staff Authority — {editingStaff.email}
                 </div>
-                <div className="text-[11px] text-gray-400">
+                <div className="text-xs text-gray-400">
                   Saving immediately increments sessionVersion and refreshes
                   permissions across all serverless instances.
                 </div>
@@ -725,7 +725,7 @@ export default function AdminStaffRbacTab() {
                     key={grp.group}
                     className="border border-[#E5E2DA] p-3 space-y-1.5"
                   >
-                    <div className="font-extrabold uppercase text-[11px] text-[#142A22]">
+                    <div className="font-extrabold uppercase text-xs text-[#142A22]">
                       {grp.label}
                     </div>
                     {grp.actions.map((act) => {
@@ -747,7 +747,7 @@ export default function AdminStaffRbacTab() {
                             <span>{act.label}</span>
                           </span>
                           {act.sensitive && (
-                            <span className="text-[9px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 border border-amber-200">
+                            <span className="text-xs font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 border border-amber-200">
                               Sensitive
                             </span>
                           )}

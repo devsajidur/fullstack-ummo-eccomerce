@@ -8,7 +8,7 @@ const BlogPagination = () => {
   return (
      <div className="mt-16 flex flex-col items-center gap-3">
           <span
-            className="text-xs tracking-wide"
+            className="text-sm tracking-wide"
             style={{ color: "var(--color-gray)" }}
           >
             SHOWING {shown} of {total} ITEMS
@@ -23,7 +23,7 @@ const BlogPagination = () => {
 
           <button onClick={()=>setshown(shown+10)}
             type="button"
-            className="mt-2 cursor-pointer text-xs text-primary font-semibold tracking-wide underline decoration-1 underline-offset-4 transition-opacity hover:opacity-60"
+            className="mt-2 cursor-pointer text-sm text-primary font-semibold tracking-wide underline decoration-1 underline-offset-4 transition-opacity hover:opacity-60"
             
           >
             SHOW MORE

@@ -212,7 +212,7 @@ export default function AdminInventoryTab({
               filterMode === card.id ? "ring-2 ring-[#142A22]" : ""
             }`}
           >
-            <span className="hybrid-mono text-[10px] font-bold uppercase tracking-wider text-[#64635E] block">
+            <span className="hybrid-mono text-xs font-bold uppercase tracking-wider text-[#64635E] block">
               {card.label}
             </span>
             <span className="hybrid-mono text-xl font-extrabold mt-0.5 block">
@@ -235,7 +235,7 @@ export default function AdminInventoryTab({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search SKU, product title, or category..."
-              className="w-full min-h-[42px] pl-9 pr-3 border border-[#D8D5CC] text-xs outline-none focus:border-[#121316]"
+              className="w-full min-h-[42px] pl-9 pr-3 border border-[#D8D5CC] text-sm outline-none focus:border-[#121316]"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -243,14 +243,14 @@ export default function AdminInventoryTab({
               aria-label="Stock adjustment reason"
               value={reasonNote}
               onChange={(e) => setReasonNote(e.target.value)}
-              className="min-h-[42px] px-3 border border-[#D8D5CC] bg-[#FAF9F7] text-xs font-semibold"
+              className="min-h-[42px] px-3 border border-[#D8D5CC] bg-[#FAF9F7] text-sm font-semibold"
             >
               <option value="Mobile Admin Stepper">Reason: Stepper Adjust</option>
               <option value="Warehouse Restock Intake">Reason: Restock Intake</option>
               <option value="Physical Cycle Count">Reason: Cycle Count</option>
               <option value="Quality Hold / Write-Off">Reason: Quality Hold</option>
             </select>
-            <span className="hybrid-mono text-xs font-semibold text-[#64635E]">
+            <span className="hybrid-mono text-sm font-semibold text-[#64635E]">
               {filteredProducts.length} SKUs
             </span>
           </div>
@@ -285,27 +285,27 @@ export default function AdminInventoryTab({
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-xs sm:text-sm font-bold text-[#121316] truncate">
+                      <p className="text-sm font-bold text-[#121316] truncate">
                         {product.title}
                       </p>
-                      <span className="hybrid-mono text-[10px] bg-[#FAF9F7] border border-[#E5E2DA] text-[#4A4945] px-1.5 py-0.5">
+                      <span className="hybrid-mono text-xs bg-[#FAF9F7] border border-[#E5E2DA] text-[#4A4945] px-1.5 py-0.5">
                         {product.sku || `SKU-${product.id}`}
                       </span>
                       {stock <= 0 ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-red-100 text-red-800 px-2 py-0.5">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold bg-red-100 text-red-800 px-2 py-0.5">
                           <Archive size={10} /> Sold Out
                         </span>
                       ) : stock < 10 ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold bg-amber-100 text-amber-900 px-2 py-0.5">
                           <AlertTriangle size={10} /> Low ({stock})
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-[#E6F1EC] text-[#142A22] px-2 py-0.5">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold bg-[#E6F1EC] text-[#142A22] px-2 py-0.5">
                           <CheckCircle2 size={10} /> {stock} Units
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-[#64635E] mt-0.5">
+                    <p className="text-xs text-[#64635E] mt-0.5">
                       {tax.departmentName} → {tax.subcategory} • $
                       {Number(product.price || 0).toFixed(2)} USD
                     </p>
@@ -327,7 +327,7 @@ export default function AdminInventoryTab({
                     </button>
                     <span
                       data-testid={`stepper-count-${product.id}`}
-                      className="hybrid-mono min-w-[44px] text-center text-xs font-extrabold text-[#121316] px-1"
+                      className="hybrid-mono min-w-[44px] text-center text-sm font-extrabold text-[#121316] px-1"
                     >
                       {stock}
                     </span>
@@ -355,7 +355,7 @@ export default function AdminInventoryTab({
                           [product.id]: e.target.value,
                         }))
                       }
-                      className="w-16 min-h-[40px] px-2 text-xs font-bold text-center outline-none"
+                      className="w-16 min-h-[40px] px-2 text-sm font-bold text-center outline-none"
                     />
                     <button
                       type="button"
@@ -363,7 +363,7 @@ export default function AdminInventoryTab({
                       onClick={() =>
                         runAtomicStockMutation(product, { targetStock: editVal })
                       }
-                      className="min-h-[40px] px-3 bg-[#121316] text-white text-[11px] font-bold uppercase cursor-pointer disabled:opacity-50"
+                      className="min-h-[40px] px-3 bg-[#121316] text-white text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
                     >
                       Set
                     </button>
@@ -373,7 +373,7 @@ export default function AdminInventoryTab({
                     type="button"
                     disabled={isBusy}
                     onClick={() => runAtomicStockMutation(product, { delta: 10 })}
-                    className="min-h-[40px] px-2.5 border border-[#D8D5CC] bg-white hover:bg-[#FAF9F7] text-xs font-bold text-[#142A22] inline-flex items-center gap-0.5 cursor-pointer"
+                    className="min-h-[40px] px-2.5 border border-[#D8D5CC] bg-white hover:bg-[#FAF9F7] text-sm font-bold text-[#142A22] inline-flex items-center gap-0.5 cursor-pointer"
                   >
                     +10
                   </button>
@@ -381,7 +381,7 @@ export default function AdminInventoryTab({
                   <button
                     type="button"
                     onClick={() => handleToggleVisibility(product)}
-                    className={`min-h-[40px] px-3 text-xs font-bold inline-flex items-center gap-1 cursor-pointer border ${
+                    className={`min-h-[40px] px-3 text-sm font-bold inline-flex items-center gap-1 cursor-pointer border ${
                       isVisible
                         ? "bg-[#E6F1EC] text-[#142A22] border-[#142A22]/25"
                         : "bg-gray-100 text-gray-700 border-gray-300"
@@ -396,7 +396,7 @@ export default function AdminInventoryTab({
           })}
 
           {filteredProducts.length === 0 && (
-            <div className="py-12 text-center text-gray-500 text-xs">
+            <div className="py-12 text-center text-gray-500 text-sm">
               <Package size={32} className="mx-auto text-gray-300 mb-2" />
               No inventory items match the selected filter.
             </div>
@@ -414,7 +414,7 @@ export default function AdminInventoryTab({
           <button
             type="button"
             onClick={loadMovements}
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#142A22] cursor-pointer"
+            className="inline-flex items-center gap-1 text-sm font-bold text-[#142A22] cursor-pointer"
           >
             <RefreshCw
               size={13}
@@ -425,12 +425,12 @@ export default function AdminInventoryTab({
         </div>
 
         {movements.length === 0 ? (
-          <p className="text-xs text-[#64635E]">
+          <p className="text-sm text-[#64635E]">
             Use any stock stepper above to record an atomic, idempotent stock
             movement in MongoDB.
           </p>
         ) : (
-          <div className="max-h-64 overflow-y-auto divide-y divide-[#ECEAE3] text-xs">
+          <div className="max-h-64 overflow-y-auto divide-y divide-[#ECEAE3] text-sm">
             {movements.slice(0, 30).map((mov) => (
               <div
                 key={mov.movementId}
@@ -440,11 +440,11 @@ export default function AdminInventoryTab({
                   <span className="font-bold text-[#121316]">
                     {mov.productTitle}
                   </span>{" "}
-                  <span className="hybrid-mono text-[11px] text-[#64635E]">
+                  <span className="hybrid-mono text-xs text-[#64635E]">
                     ({mov.variantKey || "parent"})
                   </span>{" "}
                   <span
-                    className={`hybrid-mono font-extrabold px-1.5 py-0.5 text-[11px] ${
+                    className={`hybrid-mono font-extrabold px-1.5 py-0.5 text-xs ${
                       Number(mov.delta) >= 0
                         ? "bg-[#E6F1EC] text-[#142A22]"
                         : "bg-red-50 text-red-700"
@@ -453,11 +453,11 @@ export default function AdminInventoryTab({
                     {mov.previousStock} → {mov.newStock} (
                     {Number(mov.delta) >= 0 ? `+${mov.delta}` : mov.delta})
                   </span>
-                  <span className="text-[11px] text-[#64635E] ml-2">
+                  <span className="text-xs text-[#64635E] ml-2">
                     • {mov.reason} • {mov.actorEmail}
                   </span>
                 </div>
-                <span className="hybrid-mono text-[10px] text-[#64635E]">
+                <span className="hybrid-mono text-xs text-[#64635E]">
                   {mov.occurredAt
                     ? new Date(mov.occurredAt).toLocaleString()
                     : ""}

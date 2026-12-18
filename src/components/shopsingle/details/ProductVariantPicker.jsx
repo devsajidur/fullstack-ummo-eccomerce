@@ -31,7 +31,7 @@ export default function ProductVariantPicker({
               <button
                 type="button"
                 onClick={onOpenSizeGuide}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#171a19] underline hover:text-[#155c42] cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#171a19] underline hover:text-[#155c42] cursor-pointer"
               >
                 <Ruler size={13} />
                 Size Guide
@@ -50,7 +50,7 @@ export default function ProductVariantPicker({
                   onClick={() => setSelectedSize(sz)}
                   className={`${
                     isCompact ? "w-[46px] h-[46px]" : "min-w-[46px] h-[46px] px-4"
-                  } rounded-full text-xs font-extrabold border cursor-pointer transition-colors ${
+                  } rounded-full text-sm font-extrabold border cursor-pointer transition-colors ${
                     active
                       ? "border-[#17291f] bg-[#17291f] text-white"
                       : "border-[#d7dbd6] bg-transparent text-[#171a19] hover:border-[#17291f]"
@@ -81,7 +81,7 @@ export default function ProductVariantPicker({
                   aria-pressed={active}
                   aria-label={`Select ${variantInfo.colorLabel.toLowerCase()} ${col.name}`}
                   onClick={() => setSelectedColor(col.name)}
-                  className={`inline-flex items-center gap-2 pl-2 pr-4 min-h-[44px] rounded-full border text-xs font-bold cursor-pointer transition-colors ${
+                  className={`inline-flex items-center gap-2 pl-2 pr-4 min-h-[44px] rounded-full border text-sm font-bold cursor-pointer transition-colors ${
                     active
                       ? "border-[#17291f] bg-[#17291f] text-white"
                       : "border-[#d7dbd6] bg-[#fffefa] text-[#171a19] hover:border-[#17291f]"

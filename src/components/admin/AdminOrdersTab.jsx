@@ -129,7 +129,7 @@ export default function AdminOrdersTab({
           <h2 className="text-base font-bold text-gray-900">
             Order Fulfillment & Payment Reconciliation ({filteredOrders.length})
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-sm text-gray-500 mt-0.5">
             Inspect item thumbnails, customer product messages, SSLCommerz/Stripe
             sandbox transactions, and issue reconciliations or partial/full refunds.
           </p>
@@ -147,7 +147,7 @@ export default function AdminOrdersTab({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search Order ID, customer, email, phone..."
-              className="border border-gray-300 rounded-lg pl-8 pr-3 py-2 text-xs outline-none focus:border-gray-900 w-full sm:w-64"
+              className="border border-gray-300 rounded-lg pl-8 pr-3 py-2 text-sm outline-none focus:border-gray-900 w-full sm:w-64"
             />
           </div>
 
@@ -156,7 +156,7 @@ export default function AdminOrdersTab({
               aria-label="Filter by payment status"
               value={paymentFilter}
               onChange={(e) => setPaymentFilter(e.target.value)}
-              className="border border-gray-300 rounded-lg px-2.5 py-2 text-xs font-semibold bg-white cursor-pointer w-full sm:w-auto"
+              className="border border-gray-300 rounded-lg px-2.5 py-2 text-sm font-semibold bg-white cursor-pointer w-full sm:w-auto"
             >
               {PAYMENT_STATUS_FILTERS.map((pst) => (
                 <option key={pst} value={pst}>
@@ -169,7 +169,7 @@ export default function AdminOrdersTab({
               aria-label="Filter by payment gateway"
               value={gatewayFilter}
               onChange={(e) => setGatewayFilter(e.target.value)}
-              className="border border-gray-300 rounded-lg px-2.5 py-2 text-xs font-semibold bg-white cursor-pointer w-full sm:w-auto"
+              className="border border-gray-300 rounded-lg px-2.5 py-2 text-sm font-semibold bg-white cursor-pointer w-full sm:w-auto"
             >
               {GATEWAY_FILTERS.map((gw) => (
                 <option key={gw.id} value={gw.id}>
@@ -188,7 +188,7 @@ export default function AdminOrdersTab({
             key={st}
             type="button"
             onClick={() => setStatusFilter(st)}
-            className={`text-xs font-semibold px-3 py-1.5 rounded-full border cursor-pointer shrink-0 ${
+            className={`text-sm font-semibold px-3 py-1.5 rounded-full border cursor-pointer shrink-0 ${
               statusFilter === st
                 ? "bg-gray-900 text-white border-gray-900"
                 : "bg-white text-gray-600 border-gray-200 hover:border-gray-400"
@@ -233,11 +233,11 @@ export default function AdminOrdersTab({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3.5 mb-4">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-gray-900">
+                      <span className="font-mono text-sm font-bold text-gray-900">
                         Order #{resolvedOrderId}
                       </span>
                       <span
-                        className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                        className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${
                           paymentStatus === "PAID"
                             ? "bg-emerald-100 text-emerald-800"
                             : paymentStatus === "REFUNDED" ||
@@ -251,17 +251,17 @@ export default function AdminOrdersTab({
                       >
                         Payment: {paymentStatus}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-gray-100 text-gray-700 px-2 py-0.5 rounded uppercase">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold bg-gray-100 text-gray-700 px-2 py-0.5 rounded uppercase">
                         <CreditCard size={11} />
                         {order.paymentMethod || "Standard"}
                       </span>
                       {order.gatewayTransactionId && (
-                        <span className="font-mono text-[10px] text-gray-500 bg-gray-50 border border-gray-200 px-1.5 py-0.5 rounded truncate max-w-[200px]">
+                        <span className="font-mono text-xs text-gray-500 bg-gray-50 border border-gray-200 px-1.5 py-0.5 rounded truncate max-w-[200px]">
                           Txn: {order.gatewayTransactionId}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-500 mt-1 break-words">
+                    <p className="text-sm text-gray-500 mt-1 break-words">
                       <strong className="text-gray-800">
                         {order.username || "Customer"}
                       </strong>{" "}
@@ -282,18 +282,18 @@ export default function AdminOrdersTab({
                   <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {Number(order.tieredDiscount || 0) > 0 && (
-                        <span className="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">
+                        <span className="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">
                           VIP -{currency.format(Number(order.tieredDiscount))}
                         </span>
                       )}
                       {Number(order.discount || 0) > 0 && (
-                        <span className="text-[11px] font-semibold bg-amber-50 text-amber-800 px-2 py-0.5 rounded">
+                        <span className="text-xs font-semibold bg-amber-50 text-amber-800 px-2 py-0.5 rounded">
                           {order.couponCode || "Coupon"} -
                           {currency.format(Number(order.discount))}
                         </span>
                       )}
                       {Number(order.refundedAmount || 0) > 0 && (
-                        <span className="text-[11px] font-semibold bg-purple-50 text-purple-800 px-2 py-0.5 rounded">
+                        <span className="text-xs font-semibold bg-purple-50 text-purple-800 px-2 py-0.5 rounded">
                           Refunded: {currency.format(Number(order.refundedAmount))}
                         </span>
                       )}
@@ -308,7 +308,7 @@ export default function AdminOrdersTab({
                       onChange={(e) =>
                         onUpdateOrderStatus(order, e.target.value)
                       }
-                      className="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white cursor-pointer"
+                      className="border border-gray-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold bg-white cursor-pointer"
                     >
                       {ORDER_STATUSES.map((st) => (
                         <option key={st} value={st}>
@@ -349,10 +349,10 @@ export default function AdminOrdersTab({
                             className="w-13 h-13 object-contain rounded border border-gray-200 bg-white shrink-0"
                           />
                           <div className="min-w-0">
-                            <p className="text-xs sm:text-sm font-semibold text-gray-900">
+                            <p className="text-sm font-semibold text-gray-900">
                               {itemName}
                             </p>
-                            <p className="text-xs text-gray-500 mt-0.5">
+                            <p className="text-sm text-gray-500 mt-0.5">
                               Qty: <strong>{qty}</strong> ×{" "}
                               {currency.format(unitPrice)} ={" "}
                               <strong className="text-gray-900">
@@ -370,13 +370,13 @@ export default function AdminOrdersTab({
 
                         {/* Dedicated Item Customer Message Box */}
                         <div
-                          className={`sm:max-w-xs w-full rounded-md px-3 py-2 text-xs border ${
+                          className={`sm:max-w-xs w-full rounded-md px-3 py-2 text-sm border ${
                             itemMessage
                               ? "bg-amber-50 border-amber-300 text-amber-950"
                               : "bg-white border-gray-200 text-gray-400"
                           }`}
                         >
-                          <div className="flex items-center gap-1.5 font-semibold text-[10px] uppercase tracking-wider mb-0.5">
+                          <div className="flex items-center gap-1.5 font-semibold text-xs uppercase tracking-wider mb-0.5">
                             <MessageSquare size={11} />
                             <span>Customer Item Message</span>
                           </div>
@@ -396,7 +396,7 @@ export default function AdminOrdersTab({
                     order.freeGifts.map((fg, gIdx) => (
                       <div
                         key={`fg-${gIdx}`}
-                        className="flex items-center justify-between text-xs bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-emerald-800 font-semibold"
+                        className="flex items-center justify-between text-sm bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-emerald-800 font-semibold"
                       >
                         <span className="flex items-center gap-1.5">
                           <Gift size={13} />
@@ -410,9 +410,9 @@ export default function AdminOrdersTab({
                 </div>
 
                 {/* Admin Payment Reconciliation & Refund Controls */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-semibold text-gray-500">
+                    <span className="text-xs font-semibold text-gray-500">
                       Payment Controls:
                     </span>
                     {onReconcilePayment && paymentStatus !== "PAID" && (
@@ -460,7 +460,7 @@ export default function AdminOrdersTab({
                   </div>
 
                   {order.giftWrap && (
-                    <span className="text-[11px] text-gray-600">
+                    <span className="text-xs text-gray-600">
                       🎁 Luxury Gift Wrap{" "}
                       {order.giftNote ? `("${order.giftNote}")` : ""}
                     </span>
@@ -469,9 +469,9 @@ export default function AdminOrdersTab({
 
                 {/* Inline Refund Drawer */}
                 {refundDraftOrderId === resolvedOrderId && onRefundPayment && (
-                  <div className="mt-3 p-3.5 rounded-xl bg-purple-50/70 border border-purple-200 flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-3 text-xs">
+                  <div className="mt-3 p-3.5 rounded-xl bg-purple-50/70 border border-purple-200 flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-3 text-sm">
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-purple-900 mb-1">
+                      <label className="block text-xs font-bold uppercase text-purple-900 mb-1">
                         Refund Amount (Max: {currency.format(refundMaxRemaining)})
                       </label>
                       <input
@@ -485,7 +485,7 @@ export default function AdminOrdersTab({
                       />
                     </div>
                     <div className="flex-1 min-w-44">
-                      <label className="block text-[10px] font-bold uppercase text-purple-900 mb-1">
+                      <label className="block text-xs font-bold uppercase text-purple-900 mb-1">
                         Refund Reason
                       </label>
                       <input

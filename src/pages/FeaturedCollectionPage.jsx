@@ -135,7 +135,7 @@ export default function FeaturedCollectionPage() {
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-gray-500 mb-5"
+          className="flex items-center gap-2 text-sm font-medium uppercase tracking-wider text-gray-500 mb-5"
         >
           <Link to="/" className="hover:text-primary">
             Home
@@ -148,12 +148,12 @@ export default function FeaturedCollectionPage() {
         <section className="bg-[#142A22] text-[#FAF9F7] p-6 sm:p-8 md:p-10 mb-8 border border-[#224236] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="max-w-2xl">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="hybrid-mono inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#E8C496]">
+              <span className="hybrid-mono inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#E8C496]">
                 <Sparkles size={14} />
                 {featured?.tag || "SPECIAL EDITORIAL CAPSULE"}
               </span>
               {discountPct > 0 && (
-                <span className="inline-flex items-center px-2.5 py-0.5 text-[11px] font-extrabold uppercase bg-[#C8231E] text-white">
+                <span className="inline-flex items-center px-2.5 py-0.5 text-xs font-extrabold uppercase bg-[#C8231E] text-white">
                   Up to {discountPct}% {t("product.off", "OFF")}
                 </span>
               )}
@@ -168,13 +168,13 @@ export default function FeaturedCollectionPage() {
               </span>
             </h1>
 
-            <p className="text-xs sm:text-sm text-[#C7D7D0] mt-2.5 max-w-xl leading-relaxed">
+            <p className="text-sm text-[#C7D7D0] mt-2.5 max-w-xl leading-relaxed">
               {featured?.description ||
                 "Explore curated seasonal essentials with verified markdowns across Women, Men, and Lifestyle collections."}
             </p>
 
             {validThroughDate && (
-              <p className="hybrid-mono text-xs text-[#E8C496] mt-4">
+              <p className="hybrid-mono text-sm text-[#E8C496] mt-4">
                 {t("home.campaignValidUntil", "Offer Valid Through")}:{" "}
                 <strong>{validThroughDate}</strong>
               </p>
@@ -197,12 +197,12 @@ export default function FeaturedCollectionPage() {
           <div className="flex items-center gap-3">
             <Link
               to="/shop"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-primary"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-primary"
             >
               <ArrowLeft size={14} /> All Products
             </Link>
-            <span className="text-xs text-gray-400">•</span>
-            <p className="text-xs sm:text-sm font-semibold text-gray-800">
+            <span className="text-sm text-gray-400">•</span>
+            <p className="text-sm font-semibold text-gray-800">
               Showing {curatedProducts.length} Featured{" "}
               {curatedProducts.length === 1 ? "Product" : "Products"}
             </p>
@@ -219,7 +219,7 @@ export default function FeaturedCollectionPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter featured items..."
-                className="w-full xs:w-52 border border-gray-300 rounded-xl pl-8 pr-3 py-2 text-xs bg-white focus:outline-none focus:border-primary"
+                className="w-full xs:w-52 border border-gray-300 rounded-xl pl-8 pr-3 py-2 text-sm bg-white focus:outline-none focus:border-primary"
               />
             </div>
 
@@ -227,7 +227,7 @@ export default function FeaturedCollectionPage() {
               aria-label="Sort featured products"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="border border-gray-300 rounded-xl px-3 py-2 text-xs font-medium bg-white focus:outline-none focus:border-primary"
+              className="border border-gray-300 rounded-xl px-3 py-2 text-sm font-medium bg-white focus:outline-none focus:border-primary"
             >
               <option value="curated">Curated Order</option>
               <option value="biggest-discount">Biggest Discount</option>
@@ -246,7 +246,7 @@ export default function FeaturedCollectionPage() {
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="mt-3 text-xs font-bold uppercase tracking-wider underline text-primary cursor-pointer"
+              className="mt-3 text-sm font-bold uppercase tracking-wider underline text-primary cursor-pointer"
             >
               Clear Search
             </button>

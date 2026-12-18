@@ -17,10 +17,10 @@ export default function AdminCustomersTab({
           Registered Customers ({customers.length})
         </h3>
         {customers.length === 0 ? (
-          <p className="text-xs text-gray-500">No customers registered yet.</p>
+          <p className="text-sm text-gray-500">No customers registered yet.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-gray-200 font-bold uppercase text-gray-500">
                   <th className="py-2.5 pr-4">Name</th>
@@ -41,7 +41,7 @@ export default function AdminCustomersTab({
                     <td className="py-2.5 pr-4 text-gray-600">{c.email}</td>
                     <td className="py-2.5 pr-4">
                       <span
-                        className={`px-2 py-0.5 rounded font-semibold uppercase text-[10px] ${
+                        className={`px-2 py-0.5 rounded font-semibold uppercase text-xs ${
                           c.role === "ADMIN"
                             ? "bg-emerald-50 text-emerald-700"
                             : "bg-gray-100 text-gray-800"
@@ -58,7 +58,7 @@ export default function AdminCustomersTab({
                         <button
                           type="button"
                           onClick={() => onToggleUserRole(c)}
-                          className="text-[11px] font-semibold border border-gray-300 rounded px-2.5 py-1 hover:bg-gray-50 cursor-pointer"
+                          className="text-xs font-semibold border border-gray-300 rounded px-2.5 py-1 hover:bg-gray-50 cursor-pointer"
                         >
                           Make {c.role === "ADMIN" ? "Customer" : "Admin"}
                         </button>
@@ -79,13 +79,13 @@ export default function AdminCustomersTab({
             Contact Form Inquiries ({messages.length})
           </h3>
           {messages.length === 0 ? (
-            <p className="text-xs text-gray-500">No contact inquiries yet.</p>
+            <p className="text-sm text-gray-500">No contact inquiries yet.</p>
           ) : (
             <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
-                  className="border border-gray-200 rounded-lg p-3 text-xs flex items-start justify-between gap-3"
+                  className="border border-gray-200 rounded-lg p-3 text-sm flex items-start justify-between gap-3"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap justify-between gap-2 font-semibold text-gray-900">
@@ -117,11 +117,11 @@ export default function AdminCustomersTab({
             Newsletter Subscribers ({subscribers.length})
           </h3>
           {subscribers.length === 0 ? (
-            <p className="text-xs text-gray-500">
+            <p className="text-sm text-gray-500">
               No newsletter subscribers yet.
             </p>
           ) : (
-            <ul className="divide-y divide-gray-100 text-xs max-h-80 overflow-y-auto">
+            <ul className="divide-y divide-gray-100 text-sm max-h-80 overflow-y-auto">
               {subscribers.map((sub) => (
                 <li
                   key={sub.id}

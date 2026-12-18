@@ -76,7 +76,7 @@ const WishListProduct = ({ product }) => {
         <div>
           <div className="mb-1 flex items-start justify-between gap-3">
             <div>
-              <p className="mb-1 text-xs uppercase tracking-wider text-gray">
+              <p className="mb-1 text-sm uppercase tracking-wider text-gray">
                 {product?.category}
               </p>
 
@@ -111,7 +111,7 @@ const WishListProduct = ({ product }) => {
               ))}
             </div>
 
-            <span className="text-xs text-gray">
+            <span className="text-sm text-gray">
               {rating.toFixed(1)} ({reviewCount})
             </span>
           </div>
@@ -129,10 +129,10 @@ const WishListProduct = ({ product }) => {
             </span>
             {discountState.isDiscountActive && (
               <>
-                <span className="text-xs text-gray-400 line-through">
+                <span className="text-sm text-gray-400 line-through">
                   ${discountState.originalPrice.toFixed(2)}
                 </span>
-                <span className="text-[10px] font-bold bg-red-50 text-[#D6001C] px-1.5 py-0.5 rounded">
+                <span className="text-xs font-bold bg-red-50 text-[#D6001C] px-1.5 py-0.5 rounded">
                   -{discountState.discountPercent}% OFF
                 </span>
               </>
@@ -149,7 +149,7 @@ const WishListProduct = ({ product }) => {
               }`}
             />
 
-            <span className="text-xs text-gray">
+            <span className="text-sm text-gray">
               {inStock ? "In Stock" : "Out of Stock"}
             </span>
           </div>
@@ -158,7 +158,7 @@ const WishListProduct = ({ product }) => {
             onClick={() => handleAddtoCart(product)}
             type="button"
             disabled={!inStock}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 bg-primary px-4 py-2.5 text-xs uppercase tracking-wider text-white transition-all duration-300 hover:bg-black disabled:cursor-not-allowed disabled:bg-gray-300 xs:w-auto"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 bg-primary px-4 py-2.5 text-sm uppercase tracking-wider text-white transition-all duration-300 hover:bg-black disabled:cursor-not-allowed disabled:bg-gray-300 xs:w-auto"
           >
             <MdOutlineShoppingBag size={15} />
             Add to Cart

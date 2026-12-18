@@ -91,12 +91,12 @@ export default function ProfileOrdersTab({
         <p className="text-sm font-semibold text-gray-700 mb-1">
           You haven&apos;t placed any orders yet.
         </p>
-        <p className="text-xs text-gray-500 mb-5">
+        <p className="text-sm text-gray-500 mb-5">
           Explore our Men, Women, Kids, and Discount collections to start shopping.
         </p>
         <Link
           to="/shop"
-          className="inline-flex items-center justify-center min-h-[44px] bg-gray-900 text-white text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-lg"
+          className="inline-flex items-center justify-center min-h-[44px] bg-gray-900 text-white text-sm font-bold uppercase tracking-wider px-6 py-3 rounded-lg"
         >
           Browse Storefront
         </Link>
@@ -134,11 +134,11 @@ export default function ProfileOrdersTab({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4 mb-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs sm:text-sm font-bold text-gray-900">
+                  <span className="font-mono text-sm font-bold text-gray-900">
                     Order #{resolvedOrderId}
                   </span>
                   <span
-                    className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                    className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${
                       paymentStatus === "PAID"
                         ? "bg-emerald-100 text-emerald-800"
                         : paymentStatus === "REFUNDED" ||
@@ -153,16 +153,16 @@ export default function ProfileOrdersTab({
                     Payment: {paymentStatus}
                   </span>
                   {refundedAmount > 0 && (
-                    <span className="text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded-full">
+                    <span className="text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded-full">
                       Refunded: {currency.format(refundedAmount)}
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-1 text-[10px] font-medium text-gray-600 bg-gray-100 px-2 py-0.5 rounded">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-gray-600 bg-gray-100 px-2 py-0.5 rounded">
                     <CreditCard size={11} />
                     {paymentGatewayLabel}
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-sm text-gray-500 mt-1">
                   Placed on{" "}
                   {order.date
                     ? new Date(order.date).toLocaleString()
@@ -179,7 +179,7 @@ export default function ProfileOrdersTab({
                 <button
                   type="button"
                   onClick={() => setSelectedOrder(order)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-gray-900 bg-gray-100 hover:bg-gray-200 min-h-[36px] px-3 py-1.5 rounded-lg cursor-pointer"
+                  className="inline-flex items-center gap-1 text-sm font-bold text-gray-900 bg-gray-100 hover:bg-gray-200 min-h-[36px] px-3 py-1.5 rounded-lg cursor-pointer"
                 >
                   <Eye size={13} />
                   Details
@@ -187,14 +187,14 @@ export default function ProfileOrdersTab({
                 <button
                   type="button"
                   onClick={() => handleBuyAgain(items)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-gray-700 border border-gray-200 min-h-[36px] px-3 py-1.5 rounded-lg hover:bg-gray-50 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-gray-700 border border-gray-200 min-h-[36px] px-3 py-1.5 rounded-lg hover:bg-gray-50 cursor-pointer"
                 >
                   <RotateCcw size={12} />
                   Buy Again
                 </button>
                 <Link
                   to={`/ordercomplete?orderId=${resolvedOrderId}`}
-                  className="inline-flex items-center text-xs font-semibold underline text-gray-700 hover:text-black min-h-[36px] px-2"
+                  className="inline-flex items-center text-sm font-semibold underline text-gray-700 hover:text-black min-h-[36px] px-2"
                 >
                   Invoice
                 </Link>
@@ -202,7 +202,7 @@ export default function ProfileOrdersTab({
                   <button
                     type="button"
                     onClick={() => onRequestReturn(resolvedOrderId)}
-                    className="text-xs font-bold text-[#142A22] border border-[#142A22]/30 min-h-[36px] px-3 py-1.5 rounded-lg hover:bg-[#E6F1EC] cursor-pointer"
+                    className="text-sm font-bold text-[#142A22] border border-[#142A22]/30 min-h-[36px] px-3 py-1.5 rounded-lg hover:bg-[#E6F1EC] cursor-pointer"
                   >
                     Return / Refund
                   </button>
@@ -211,7 +211,7 @@ export default function ProfileOrdersTab({
                   <button
                     type="button"
                     onClick={() => onCancelOrder(resolvedOrderId)}
-                    className="text-xs font-semibold text-red-600 border border-red-200 min-h-[36px] px-3 py-1.5 rounded-lg hover:bg-red-50 cursor-pointer"
+                    className="text-sm font-semibold text-red-600 border border-red-200 min-h-[36px] px-3 py-1.5 rounded-lg hover:bg-red-50 cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -221,7 +221,7 @@ export default function ProfileOrdersTab({
 
             {/* 4-Step Visual Order Progress Bar (2x2 on narrow mobile, 4-col on tablet/desktop) */}
             {isCancelled ? (
-              <div className="flex items-center gap-2 text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-lg px-4 py-2.5 mb-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-lg px-4 py-2.5 mb-4">
                 <XCircle size={16} /> This order was cancelled.
               </div>
             ) : (
@@ -240,7 +240,7 @@ export default function ProfileOrdersTab({
                         }`}
                       >
                         <Icon size={15} />
-                        <span className="text-[11px] font-semibold mt-1">
+                        <span className="text-xs font-semibold mt-1">
                           {step.label}
                         </span>
                       </div>
@@ -255,14 +255,14 @@ export default function ProfileOrdersTab({
                       order.shippingTracking.timeline.length > 0)) && (
                     <div
                       data-testid={`order-shipping-tracking-${resolvedOrderId}`}
-                      className="bg-[#FAF9F7] border border-[#E5E2DA] px-3.5 py-2.5 text-xs space-y-1.5"
+                      className="bg-[#FAF9F7] border border-[#E5E2DA] px-3.5 py-2.5 text-sm space-y-1.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-bold text-[#142A22] flex items-center gap-1.5">
                           <Truck size={13} />
                           Actual Dispatch Tracking
                         </span>
-                        <span className="hybrid-mono text-[11px] text-[#4A4945]">
+                        <span className="hybrid-mono text-xs text-[#4A4945]">
                           {[
                             order.shippingTracking.carrierName,
                             order.shippingTracking.trackingNumber
@@ -280,13 +280,13 @@ export default function ProfileOrdersTab({
                         order.shippingTracking.timeline.slice(0, 3).map((cp) => (
                           <div
                             key={cp.checkpointId || cp.occurredAt}
-                            className="text-[11px] text-[#4A4945] flex flex-wrap items-center justify-between gap-1 border-t border-[#ECEAE3] pt-1"
+                            className="text-xs text-[#4A4945] flex flex-wrap items-center justify-between gap-1 border-t border-[#ECEAE3] pt-1"
                           >
                             <span>
                               <strong>{cp.status}</strong>
                               {cp.hub ? ` (${cp.hub})` : ""}: {cp.note}
                             </span>
-                            <span className="hybrid-mono text-[10px] text-gray-500">
+                            <span className="hybrid-mono text-xs text-gray-500">
                               {cp.occurredAt
                                 ? new Date(cp.occurredAt).toLocaleString()
                                 : ""}
@@ -299,7 +299,7 @@ export default function ProfileOrdersTab({
             )}
 
             {/* Line Items with Product Thumbnails + Optional Customer Messages */}
-            <div className="divide-y divide-gray-100 text-xs">
+            <div className="divide-y divide-gray-100 text-sm">
               {items.map((item, idx) => {
                 const sz = item.size || item.selectedSize;
                 const col = item.color || item.selectedColor;
@@ -357,7 +357,7 @@ export default function ProfileOrdersTab({
                           )}
                         </div>
                         {itemMsg && (
-                          <div className="mt-1.5 flex items-start gap-1.5 text-[11px] text-amber-900 bg-amber-50 border border-amber-200 px-2 py-1 rounded break-words">
+                          <div className="mt-1.5 flex items-start gap-1.5 text-xs text-amber-900 bg-amber-50 border border-amber-200 px-2 py-1 rounded break-words">
                             <MessageSquare
                               size={12}
                               className="text-amber-700 shrink-0 mt-0.5"
@@ -410,7 +410,7 @@ export default function ProfileOrdersTab({
                 <h3 className="text-sm font-extrabold uppercase tracking-wider text-gray-900">
                   Order #{selectedOrder.orderId || selectedOrder.id}
                 </h3>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-xs text-gray-500">
                   {selectedOrder.date
                     ? new Date(selectedOrder.date).toLocaleString()
                     : ""}
@@ -425,7 +425,7 @@ export default function ProfileOrdersTab({
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+            <div className="flex-1 overflow-y-auto p-5 space-y-4 text-sm">
               <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-gray-50 border border-gray-200">
                 <div>
                   <span className="text-gray-500 block">Fulfillment Status</span>
@@ -500,14 +500,14 @@ export default function ProfileOrdersTab({
                 to={`/ordercomplete?orderId=${
                   selectedOrder.orderId || selectedOrder.id
                 }`}
-                className="min-h-[42px] px-4 rounded-lg border border-gray-900 text-gray-900 text-xs font-bold uppercase tracking-wider flex items-center justify-center"
+                className="min-h-[42px] px-4 rounded-lg border border-gray-900 text-gray-900 text-sm font-bold uppercase tracking-wider flex items-center justify-center"
               >
                 Full Invoice
               </Link>
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}
-                className="min-h-[42px] px-5 rounded-lg bg-gray-900 text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="min-h-[42px] px-5 rounded-lg bg-gray-900 text-white text-sm font-bold uppercase tracking-wider cursor-pointer"
               >
                 Close
               </button>

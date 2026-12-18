@@ -39,7 +39,7 @@ export default function ProfileAddressesTab({
         <h3 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-4">
           Add Shipping Address
         </h3>
-        <form onSubmit={handleSubmit} className="space-y-3 text-xs">
+        <form onSubmit={handleSubmit} className="space-y-3 text-sm">
           <div>
             <label className="block font-semibold text-gray-600 mb-1">
               Label (Home / Office)
@@ -132,7 +132,7 @@ export default function ProfileAddressesTab({
           Saved Addresses ({addresses.length})
         </h3>
         {addresses.length === 0 ? (
-          <p className="text-xs text-gray-500">
+          <p className="text-sm text-gray-500">
             No saved addresses yet. Add a default shipping address to auto-fill checkout!
           </p>
         ) : (
@@ -140,7 +140,7 @@ export default function ProfileAddressesTab({
             {addresses.map((addr) => (
               <div
                 key={addr.id}
-                className={`border rounded-lg p-4 text-xs relative ${
+                className={`border rounded-lg p-4 text-sm relative ${
                   addr.isDefault
                     ? "border-gray-900 bg-gray-50/70"
                     : "border-gray-200"
@@ -151,14 +151,14 @@ export default function ProfileAddressesTab({
                     <MapPin size={13} /> {addr.label || "Shipping"}
                   </span>
                   {addr.isDefault ? (
-                    <span className="text-[10px] font-bold uppercase bg-gray-900 text-white px-2 py-0.5 rounded">
+                    <span className="text-xs font-bold uppercase bg-gray-900 text-white px-2 py-0.5 rounded">
                       Default
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => onSetDefaultAddress(addr.id)}
-                      className="text-[11px] font-semibold text-gray-600 hover:text-black inline-flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-semibold text-gray-600 hover:text-black inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Star size={12} /> Set Default
                     </button>

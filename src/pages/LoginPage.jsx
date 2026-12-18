@@ -216,7 +216,7 @@ const LoginPage = () => {
             <h1 className="text-xl sm:text-2xl text-primary font-bold uppercase tracking-wider">
               Customer Sign In
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 mt-1.5">
+            <p className="text-sm text-gray-500 mt-1.5">
               Sign in to view your orders, track deliveries, and manage your saved addresses.
             </p>
           </div>
@@ -225,7 +225,7 @@ const LoginPage = () => {
             <div className="relative">
               <label
                 htmlFor="customer-login-email"
-                className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5"
+                className="block text-sm font-bold uppercase tracking-wider text-gray-700 mb-1.5"
               >
                 Email Address *
               </label>
@@ -242,7 +242,7 @@ const LoginPage = () => {
                 placeholder="name@example.com"
               />
               {emailError && (
-                <p className="text-red-600 text-xs mt-1 font-medium">
+                <p className="text-red-600 text-sm mt-1 font-medium">
                   {emailError}
                 </p>
               )}
@@ -251,7 +251,7 @@ const LoginPage = () => {
             <div className="relative">
               <label
                 htmlFor="customer-login-password"
-                className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5"
+                className="block text-sm font-bold uppercase tracking-wider text-gray-700 mb-1.5"
               >
                 Password *
               </label>
@@ -278,13 +278,13 @@ const LoginPage = () => {
                 </button>
               </div>
               {passwordError && (
-                <p className="text-red-600 text-xs mt-1 font-medium">
+                <p className="text-red-600 text-sm mt-1 font-medium">
                   {passwordError}
                 </p>
               )}
             </div>
 
-            <div className="flex flex-wrap gap-3 justify-between items-center text-xs">
+            <div className="flex flex-wrap gap-3 justify-between items-center text-sm">
               <label className="flex gap-2 items-center text-gray-600 cursor-pointer">
                 <input
                   type="checkbox"
@@ -303,7 +303,7 @@ const LoginPage = () => {
             {loader ? (
               <div
                 aria-label="Signing in"
-                className="w-full min-h-[48px] rounded-lg bg-primary text-white flex justify-center items-center gap-2 text-xs font-bold uppercase tracking-wider"
+                className="w-full min-h-[48px] rounded-lg bg-primary text-white flex justify-center items-center gap-2 text-sm font-bold uppercase tracking-wider"
               >
                 <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
                 <span>Signing In...</span>
@@ -312,7 +312,7 @@ const LoginPage = () => {
               <button
                 type="submit"
                 disabled={googleLoading}
-                className="w-full min-h-[48px] rounded-lg bg-primary hover:bg-gray-800 text-white cursor-pointer text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-60"
+                className="w-full min-h-[48px] rounded-lg bg-primary hover:bg-gray-800 text-white cursor-pointer text-sm font-bold uppercase tracking-wider transition-colors disabled:opacity-60"
               >
                 Sign In
               </button>
@@ -322,7 +322,7 @@ const LoginPage = () => {
               type="button"
               disabled={googleLoading || loader}
               onClick={handleGoogleLogin}
-              className="w-full min-h-[48px] rounded-lg bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 font-semibold text-xs uppercase tracking-wider flex items-center gap-2.5 justify-center cursor-pointer transition-colors disabled:opacity-60"
+              className="w-full min-h-[48px] rounded-lg bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 font-semibold text-sm uppercase tracking-wider flex items-center gap-2.5 justify-center cursor-pointer transition-colors disabled:opacity-60"
             >
               {googleLoading ? (
                 <>
@@ -340,14 +340,14 @@ const LoginPage = () => {
             {googleAuthNotice && (
               <div
                 role="alert"
-                className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs leading-5 text-amber-900"
+                className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm leading-5 text-amber-900"
               >
                 {googleAuthNotice}
               </div>
             )}
 
             <div className="text-center pt-2 border-t border-gray-100">
-              <p className="text-xs sm:text-sm text-gray-600">
+              <p className="text-sm text-gray-600">
                 No account yet?{" "}
                 <Link
                   to="/register"

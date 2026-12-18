@@ -98,10 +98,10 @@ html[lang="bn"] .hybrid-serif {
 }
 
 .v5-micro {
-  font-size: 10px;
-  letter-spacing: 0.17em;
+  font-size: 12px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .v5-wordmark {
@@ -132,6 +132,13 @@ html[lang="bn"] .hybrid-serif {
   background-color: #cde2e5;
 }
 
+/* Standard Readable Admin Workspace Controls */
+.admin-workspace input:not([type="checkbox"]):not([type="radio"]),
+.admin-workspace select,
+.admin-workspace textarea {
+  font-size: 14px;
+}
+
 /* Pagination controls */
 .pagination {
   display: flex !important;
@@ -145,11 +152,11 @@ html[lang="bn"] .hybrid-serif {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
-  min-height: 36px;
-  padding: 0 10px !important;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 12px !important;
   border-radius: 999px !important;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #171a19 !important;
   text-decoration: none;

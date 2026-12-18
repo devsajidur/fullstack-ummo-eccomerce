@@ -112,13 +112,13 @@ export default function AdminWaitlistDemandTab({ onCatalogMutated }) {
       <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 px-2.5 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-amber-50 text-amber-800 px-2.5 py-0.5 rounded-full">
               <BellRing size={12} /> Stock Recovery &amp; Notification Outbox
             </span>
             <h2 className="text-lg sm:text-xl font-bold text-gray-900 mt-1">
               Variant Waitlist Demand &amp; Event Notifications
             </h2>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-sm text-gray-500 mt-0.5">
               WhatsApp Cloud API:{" "}
               <strong>
                 {metrics.whatsappLiveProviderEnabled
@@ -132,14 +132,14 @@ export default function AdminWaitlistDemandTab({ onCatalogMutated }) {
             <button
               type="button"
               onClick={loadDemand}
-              className="inline-flex items-center gap-1.5 border border-gray-300 text-gray-700 text-xs font-semibold px-3 py-2 rounded-xl hover:bg-gray-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 border border-gray-300 text-gray-700 text-sm font-semibold px-3 py-2 rounded-xl hover:bg-gray-50 cursor-pointer"
             >
               <RefreshCw size={13} /> Refresh
             </button>
             <button
               type="button"
               onClick={handleExportDemandCsv}
-              className="inline-flex items-center gap-1.5 border border-gray-300 text-gray-800 text-xs font-semibold px-3 py-2 rounded-xl hover:bg-gray-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 border border-gray-300 text-gray-800 text-sm font-semibold px-3 py-2 rounded-xl hover:bg-gray-50 cursor-pointer"
             >
               <Download size={13} /> Export Demand CSV
             </button>
@@ -148,7 +148,7 @@ export default function AdminWaitlistDemandTab({ onCatalogMutated }) {
               disabled={busy}
               onClick={handleDispatchWorker}
               data-testid="admin-dispatch-outbox-btn"
-              className="inline-flex items-center gap-1.5 bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2 rounded-xl cursor-pointer"
             >
               <Send size={13} /> Dispatch Outbox Worker
             </button>
@@ -160,25 +160,25 @@ export default function AdminWaitlistDemandTab({ onCatalogMutated }) {
             <p className="text-xl font-black text-amber-900">
               {metrics.activeWaitingRequests || 0}
             </p>
-            <p className="text-xs text-amber-800">Active Waitlist Requests</p>
+            <p className="text-sm text-amber-800">Active Waitlist Requests</p>
           </div>
           <div className="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
             <p className="text-xl font-black text-indigo-900">
               {metrics.totalRequestedUnits || 0}
             </p>
-            <p className="text-xs text-indigo-800">Requested Variant Units</p>
+            <p className="text-sm text-indigo-800">Requested Variant Units</p>
           </div>
           <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
             <p className="text-xl font-black text-emerald-900">
               {metrics.notifiedCount || 0}
             </p>
-            <p className="text-xs text-emerald-800">Alerts Dispatched</p>
+            <p className="text-sm text-emerald-800">Alerts Dispatched</p>
           </div>
           <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
             <p className="text-xl font-black text-gray-900">
               {metrics.outboxPending || 0}
             </p>
-            <p className="text-xs text-gray-600">Pending Outbox Jobs</p>
+            <p className="text-sm text-gray-600">Pending Outbox Jobs</p>
           </div>
         </div>
       </div>
@@ -188,15 +188,15 @@ export default function AdminWaitlistDemandTab({ onCatalogMutated }) {
           Top Requested Out-of-Stock Variants (Fulfillment Opportunities)
         </h3>
         {loading ? (
-          <p className="text-xs text-gray-500">Loading demand analytics...</p>
+          <p className="text-sm text-gray-500">Loading demand analytics...</p>
         ) : !data?.topRequestedVariants?.length ? (
-          <p className="text-xs text-gray-500">
+          <p className="text-sm text-gray-500">
             No variant waitlist requests submitted yet.
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-gray-50 text-gray-600 uppercase text-[10px]">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
                 <tr>
                   <th className="p-2.5">Product</th>
                   <th className="p-2.5">Variant</th>
@@ -251,13 +251,13 @@ export default function AdminWaitlistDemandTab({ onCatalogMutated }) {
           Transactional Notification Outbox &amp; Manual Fallback Copy
         </h3>
         {!data?.recentOutboxJobs?.length ? (
-          <p className="text-xs text-gray-500">Outbox queue is empty.</p>
+          <p className="text-sm text-gray-500">Outbox queue is empty.</p>
         ) : (
           <div className="space-y-2.5 max-h-80 overflow-y-auto">
             {data.recentOutboxJobs.slice(0, 20).map((job) => (
               <div
                 key={job.jobId}
-                className="border border-gray-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                className="border border-gray-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm"
               >
                 <div className="min-w-0">
                   <p className="font-bold text-gray-900">

@@ -169,7 +169,7 @@ const DiscountsPage = () => {
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="text-xs font-semibold uppercase tracking-wider text-gray-600 mb-4 flex items-center gap-1.5"
+          className="text-sm font-semibold uppercase tracking-wider text-gray-600 mb-4 flex items-center gap-1.5"
         >
           <Link to="/" className="hover:text-gray-900">
             {t("nav.home", "Home")}
@@ -184,14 +184,14 @@ const DiscountsPage = () => {
         <div className="bg-[#153a2c] text-[#fffefa] p-5 sm:p-8 md:p-10 mb-6 relative overflow-hidden">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#d8fb77] text-[#11251c] text-[10px] font-extrabold uppercase tracking-[0.14em] mb-3">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#d8fb77] text-[#11251c] text-xs font-extrabold uppercase tracking-[0.14em] mb-3">
                 <Flame size={13} />
                 Verified Markdowns • Up to {maxDiscountPct}% {t("product.off", "OFF")}
               </span>
               <h1 className="v5-serif text-3xl sm:text-4xl md:text-5xl font-normal leading-[1.03] tracking-[-0.025em]">
                 {t("discounts.heroTitle", "Considered savings.")}
               </h1>
-              <p className="text-xs sm:text-sm text-white/75 mt-2 leading-relaxed">
+              <p className="text-sm text-white/75 mt-2 leading-relaxed">
                 {t(
                   "discounts.heroSubtitle",
                   "Transparent original vs. sale USD pricing across Men, Women, Kids, Beauty, Electronics & Living."
@@ -204,7 +204,7 @@ const DiscountsPage = () => {
                 <span className="v5-serif block text-2xl sm:text-3xl text-white">
                   {allDiscountedProducts.length}
                 </span>
-                <span className="text-[10px] font-bold text-white/70 uppercase tracking-[0.12em]">
+                <span className="text-xs font-bold text-white/70 uppercase tracking-[0.12em]">
                   Active Deals
                 </span>
               </div>
@@ -212,7 +212,7 @@ const DiscountsPage = () => {
                 <span className="v5-serif block text-2xl sm:text-3xl text-[#d8fb77]">
                   -{maxDiscountPct}%
                 </span>
-                <span className="text-[10px] font-bold text-white/70 uppercase tracking-[0.12em]">
+                <span className="text-xs font-bold text-white/70 uppercase tracking-[0.12em]">
                   Top Discount
                 </span>
               </div>
@@ -227,7 +227,7 @@ const DiscountsPage = () => {
             <button
               type="button"
               onClick={() => handleSelectDepartment("all")}
-              className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+              className={`px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors cursor-pointer ${
                 selectedDept === "all"
                   ? "bg-white text-gray-900 shadow"
                   : "bg-black/40 text-white hover:bg-black/60"
@@ -246,7 +246,7 @@ const DiscountsPage = () => {
                   key={dept.slug}
                   type="button"
                   onClick={() => handleSelectDepartment(dept.slug)}
-                  className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors cursor-pointer ${
                     selectedDept === dept.slug
                       ? "bg-[#C32929] text-white shadow"
                       : "bg-black/40 text-white hover:bg-black/60"
@@ -265,7 +265,7 @@ const DiscountsPage = () => {
             <button
               type="button"
               onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden inline-flex items-center gap-1.5 px-3.5 min-h-[42px] rounded-lg bg-gray-900 text-white text-xs font-bold uppercase tracking-wider cursor-pointer shrink-0"
+              className="lg:hidden inline-flex items-center gap-1.5 px-3.5 min-h-[42px] rounded-lg bg-gray-900 text-white text-sm font-bold uppercase tracking-wider cursor-pointer shrink-0"
             >
               <SlidersHorizontal size={15} />
               <span>Filters</span>
@@ -280,20 +280,20 @@ const DiscountsPage = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search discounted items..."
-                className="w-full h-[42px] pl-9 pr-3 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 outline-none focus:border-gray-900"
+                className="w-full h-[42px] pl-9 pr-3 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 outline-none focus:border-gray-900"
               />
             </div>
           </div>
 
           <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
-            <span className="text-xs font-semibold text-gray-600">
+            <span className="text-sm font-semibold text-gray-600">
               Showing <strong className="text-gray-900">{filteredDeals.length}</strong> deals
             </span>
             <select
               aria-label="Sort discounted products"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="h-[42px] px-3 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 outline-none focus:border-gray-900 cursor-pointer"
+              className="h-[42px] px-3 rounded-lg border border-gray-300 bg-white text-sm font-bold text-gray-800 outline-none focus:border-gray-900 cursor-pointer"
             >
               <option value="biggest-discount">
                 {t("discounts.sort.biggestDiscount", "Biggest Discount (%)")}
@@ -315,14 +315,14 @@ const DiscountsPage = () => {
           {/* Desktop Filter Sidebar */}
           <aside className="hidden lg:block w-64 shrink-0 bg-white border border-gray-200 rounded-xl p-5 sticky top-24">
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-gray-900 flex items-center gap-1.5">
+              <h2 className="text-sm font-extrabold uppercase tracking-wider text-gray-900 flex items-center gap-1.5">
                 <Tag size={14} className="text-[#C32929]" />
                 Refine Deals
               </h2>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="text-[11px] font-bold text-[#C32929] hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-[#C32929] hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw size={12} />
                 Reset
@@ -331,7 +331,7 @@ const DiscountsPage = () => {
 
             {/* Minimum Discount % */}
             <div className="mb-5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700 mb-2.5">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700 mb-2.5">
                 {t("discounts.minDiscount", "Minimum Discount")}
               </h3>
               <div className="space-y-1.5">
@@ -345,7 +345,7 @@ const DiscountsPage = () => {
                     key={opt.value}
                     type="button"
                     onClick={() => setMinDiscount(opt.value)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                       minDiscount === opt.value
                         ? "bg-gray-900 text-white"
                         : "bg-gray-50 text-gray-700 hover:bg-gray-100"
@@ -361,10 +361,10 @@ const DiscountsPage = () => {
             {/* Max Price Filter */}
             <div className="mb-5">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700">
                   {t("discounts.priceRange", "Max Price")}
                 </h3>
-                <span className="text-xs font-extrabold text-gray-900">
+                <span className="text-sm font-extrabold text-gray-900">
                   ${maxPrice}
                 </span>
               </div>
@@ -378,7 +378,7 @@ const DiscountsPage = () => {
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
                 className="w-full accent-gray-900 cursor-pointer"
               />
-              <div className="flex justify-between text-[11px] text-gray-600 mt-1">
+              <div className="flex justify-between text-xs text-gray-600 mt-1">
                 <span>$15</span>
                 <span>$3,000</span>
               </div>
@@ -386,7 +386,7 @@ const DiscountsPage = () => {
 
             {/* Availability */}
             <div>
-              <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-gray-800 p-2.5 rounded-lg bg-gray-50 hover:bg-gray-100">
+              <label className="flex items-center gap-2.5 cursor-pointer text-sm font-semibold text-gray-800 p-2.5 rounded-lg bg-gray-50 hover:bg-gray-100">
                 <input
                   type="checkbox"
                   checked={inStockOnly}
@@ -426,7 +426,7 @@ const DiscountsPage = () => {
                     <button
                       type="button"
                       onClick={() => setVisibleCount((prev) => prev + 24)}
-                      className="inline-flex items-center justify-center px-6 min-h-[44px] rounded-xl bg-gray-900 hover:bg-[#C32929] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center px-6 min-h-[44px] rounded-xl bg-gray-900 hover:bg-[#C32929] text-white text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer"
                     >
                       Load More Deals ({filteredDeals.length - visibleCount} remaining)
                     </button>
@@ -442,7 +442,7 @@ const DiscountsPage = () => {
                     "No Active Discounts Match Your Filters"
                   )}
                 </h3>
-                <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-md mx-auto">
+                <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">
                   {t(
                     "discounts.emptyDesc",
                     "Try clearing your department or discount percentage filters to view all active offers."
@@ -451,7 +451,7 @@ const DiscountsPage = () => {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gray-900 text-white text-xs font-bold uppercase tracking-wider hover:bg-gray-800 cursor-pointer"
+                  className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gray-900 text-white text-sm font-bold uppercase tracking-wider hover:bg-gray-800 cursor-pointer"
                 >
                   <RotateCcw size={14} />
                   {t("discounts.clearFilters", "Reset Filters")}
@@ -490,14 +490,14 @@ const DiscountsPage = () => {
 
             <div className="flex-1 overflow-y-auto p-4 space-y-6">
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                <h4 className="text-sm font-bold uppercase tracking-wider text-gray-700 mb-2">
                   Department
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
                     onClick={() => handleSelectDepartment("all")}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+                    className={`px-3 py-1.5 rounded-lg text-sm font-bold ${
                       selectedDept === "all"
                         ? "bg-gray-900 text-white"
                         : "bg-gray-100 text-gray-700"
@@ -510,7 +510,7 @@ const DiscountsPage = () => {
                       key={dept.slug}
                       type="button"
                       onClick={() => handleSelectDepartment(dept.slug)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+                      className={`px-3 py-1.5 rounded-lg text-sm font-bold ${
                         selectedDept === dept.slug
                           ? "bg-[#C32929] text-white"
                           : "bg-gray-100 text-gray-700"
@@ -523,7 +523,7 @@ const DiscountsPage = () => {
               </div>
 
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                <h4 className="text-sm font-bold uppercase tracking-wider text-gray-700 mb-2">
                   Minimum Discount
                 </h4>
                 <div className="grid grid-cols-2 gap-2">
@@ -532,7 +532,7 @@ const DiscountsPage = () => {
                       key={val}
                       type="button"
                       onClick={() => setMinDiscount(val)}
-                      className={`py-2.5 px-3 rounded-lg text-xs font-bold border ${
+                      className={`py-2.5 px-3 rounded-lg text-sm font-bold border ${
                         minDiscount === val
                           ? "border-gray-900 bg-gray-900 text-white"
                           : "border-gray-200 text-gray-700"
@@ -546,10 +546,10 @@ const DiscountsPage = () => {
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700">
+                  <h4 className="text-sm font-bold uppercase tracking-wider text-gray-700">
                     Max Price
                   </h4>
-                  <span className="text-xs font-extrabold text-gray-900">
+                  <span className="text-sm font-extrabold text-gray-900">
                     ${maxPrice}
                   </span>
                 </div>
@@ -564,7 +564,7 @@ const DiscountsPage = () => {
                 />
               </div>
 
-              <label className="flex items-center gap-2.5 text-xs font-semibold text-gray-800 p-3 rounded-lg bg-gray-50">
+              <label className="flex items-center gap-2.5 text-sm font-semibold text-gray-800 p-3 rounded-lg bg-gray-50">
                 <input
                   type="checkbox"
                   checked={inStockOnly}
@@ -579,14 +579,14 @@ const DiscountsPage = () => {
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="min-h-[44px] rounded-lg border border-gray-300 bg-white text-xs font-bold uppercase tracking-wider text-gray-800"
+                className="min-h-[44px] rounded-lg border border-gray-300 bg-white text-sm font-bold uppercase tracking-wider text-gray-800"
               >
                 Reset
               </button>
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}
-                className="min-h-[44px] rounded-lg bg-gray-900 text-white text-xs font-bold uppercase tracking-wider"
+                className="min-h-[44px] rounded-lg bg-gray-900 text-white text-sm font-bold uppercase tracking-wider"
               >
                 Apply ({filteredDeals.length})
               </button>

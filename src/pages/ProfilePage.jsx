@@ -428,38 +428,38 @@ const ProfilePage = () => {
               <br />
               <em className="italic text-[#ae4a58]">considered.</em>
             </h1>
-            <p className="text-xs sm:text-[13px] text-[#7e5b59] max-w-[430px] mt-3 leading-relaxed">
+            <p className="text-sm sm:text-[15px] text-[#6d4e4c] max-w-[450px] mt-3 leading-relaxed">
               A personal place for pieces you love, verified orders in motion,
               delivery tracking, and seamless returns.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="px-4 py-2 rounded-full bg-white/75 border border-[#dfc8c3] text-[11px] font-bold text-[#171a19]">
+            <div className="px-4 py-2 rounded-full bg-white/75 border border-[#dfc8c3] text-xs sm:text-[13px] font-bold text-[#171a19]">
               {orders.length} Orders · {currency.format(totalSpent)} USD
             </div>
             <button
               type="button"
               onClick={() => loadCustomerOrdersAndProfile(user)}
-              className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider rounded-full border border-[#93544d]/40 bg-white/80 hover:bg-white text-[#171a19] px-4 min-h-[40px] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-extrabold uppercase tracking-wider rounded-full border border-[#93544d]/40 bg-white/80 hover:bg-white text-[#171a19] px-4 min-h-[42px] cursor-pointer transition-colors"
             >
-              <RefreshCw size={13} className={syncing ? "animate-spin" : ""} />
+              <RefreshCw size={14} className={syncing ? "animate-spin" : ""} />
               Sync
             </button>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider rounded-full bg-[#171a19] hover:bg-[#ae4a58] text-white px-4 min-h-[40px] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-extrabold uppercase tracking-wider rounded-full bg-[#171a19] hover:bg-[#ae4a58] text-white px-4 min-h-[42px] cursor-pointer transition-colors"
             >
-              <LogOut size={13} />
+              <LogOut size={14} />
               {t("profile.logout", "Sign Out")}
             </button>
           </div>
         </div>
       </div>
 
-      {/* V5 Account Body: 240px Sidebar on Desktop / Pill Rail on Mobile */}
-      <div className="max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-14 pt-7 sm:pt-10 grid grid-cols-1 lg:grid-cols-[235px_1fr] gap-6 lg:gap-10">
+      {/* V5 Account Body: 255px Sidebar on Desktop / Pill Rail on Mobile */}
+      <div className="max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-14 pt-7 sm:pt-10 grid grid-cols-1 lg:grid-cols-[255px_1fr] gap-6 lg:gap-10">
         <nav
           aria-label="Customer account sections"
           className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-2 lg:pb-0 lg:border-r lg:border-[#e5e3de] lg:pr-5"
@@ -472,13 +472,13 @@ const ProfilePage = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => handleTabChange(tab.id)}
-                className={`shrink-0 inline-flex items-center gap-2.5 px-4 py-3 rounded-full lg:rounded-[6px] text-left text-[11px] sm:text-xs font-extrabold transition-colors cursor-pointer ${
+                className={`shrink-0 inline-flex items-center gap-2.5 px-4 py-3 rounded-full lg:rounded-[6px] text-left text-xs sm:text-sm font-extrabold transition-colors cursor-pointer ${
                   isActive
                     ? "bg-[#173b30] text-white"
-                    : "bg-[#eeefe9] lg:bg-transparent text-[#5e6660] hover:text-[#171a19] hover:bg-[#eeefe9]"
+                    : "bg-[#eeefe9] lg:bg-transparent text-[#525a54] hover:text-[#171a19] hover:bg-[#eeefe9]"
                 }`}
               >
-                <IconComponent size={15} />
+                <IconComponent size={16} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -515,7 +515,7 @@ const ProfilePage = () => {
                         <h2 className="v5-display text-[38px] sm:text-[52px] text-white mt-3">
                           {orderHeadline}
                         </h2>
-                        <p className="text-xs text-[#b2cfc1] mt-2 max-w-md leading-relaxed">
+                        <p className="text-sm text-[#c2dcd0] mt-2 max-w-md leading-relaxed">
                           {featuredOrder.shippingTracking?.trackingNumber
                             ? `${featuredOrder.shippingTracking.carrierName || "Carrier"} · Tracking #${featuredOrder.shippingTracking.trackingNumber}${
                                 featuredOrder.shippingTracking.dispatchHub
@@ -528,7 +528,7 @@ const ProfilePage = () => {
 
                       <div>
                         {/* Real Order Stepper */}
-                        <div className="flex flex-wrap items-center gap-2 text-[10px] text-[#e1f0e5] mt-5">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#e1f0e5] mt-5">
                           <strong className="text-white">Placed</strong>
                           <span className="w-6 sm:w-10 h-[2px] bg-[#9bc7bd]" />
                           <strong
@@ -570,14 +570,14 @@ const ProfilePage = () => {
                           <button
                             type="button"
                             onClick={() => handleTabChange("orders")}
-                            className="px-4 py-2 rounded-full bg-[#d8fb77] text-[#0b3326] text-[10px] font-extrabold uppercase tracking-[0.12em] cursor-pointer"
+                            className="px-4 py-2.5 rounded-full bg-[#d8fb77] text-[#0b3326] text-xs font-extrabold uppercase tracking-[0.09em] cursor-pointer"
                           >
                             Inspect Full Order ↗
                           </button>
                           <button
                             type="button"
                             onClick={() => handleTabChange("returns")}
-                            className="px-4 py-2 rounded-full border border-white/25 text-white text-[10px] font-extrabold uppercase tracking-[0.12em] hover:bg-white/10 cursor-pointer"
+                            className="px-4 py-2.5 rounded-full border border-white/25 text-white text-xs font-extrabold uppercase tracking-[0.09em] hover:bg-white/10 cursor-pointer"
                           >
                             Request Return / Refund
                           </button>
@@ -604,14 +604,14 @@ const ProfilePage = () => {
                       <h2 className="v5-display text-[36px] sm:text-[46px] text-white mt-2">
                         Begin your edit.
                       </h2>
-                      <p className="text-xs text-[#b2cfc1] mt-2 max-w-md">
+                      <p className="text-sm text-[#c2dcd0] mt-2 max-w-md leading-relaxed">
                         Once you place an order, real fulfillment stages and
                         verified carrier tracking appear here automatically.
                       </p>
                     </div>
                     <Link
                       to="/shop"
-                      className="shrink-0 px-6 py-3.5 rounded-full bg-[#d8fb77] text-[#0b3326] text-[11px] font-extrabold uppercase tracking-[0.12em]"
+                      className="shrink-0 px-6 py-3.5 rounded-full bg-[#d8fb77] text-[#0b3326] text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.09em]"
                     >
                       Explore Collection ↗
                     </Link>
@@ -632,13 +632,13 @@ const ProfilePage = () => {
 
                 {wishProduct.length === 0 ? (
                   <div className="border border-dashed border-[#b8c9bc] bg-[#fffefa] p-8 text-center">
-                    <p className="text-xs text-[#56685e] mb-4">
+                    <p className="text-sm text-[#4e5f56] mb-4">
                       You have not saved any objects yet. Tap the heart icon on
                       any product card to keep it in your private edit.
                     </p>
                     <Link
                       to="/shop"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#171a19] text-white text-[11px] font-extrabold uppercase tracking-[0.1em]"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#171a19] text-white text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.09em]"
                     >
                       Discover Objects ↗
                     </Link>
@@ -670,17 +670,17 @@ const ProfilePage = () => {
                           <div className="pt-2.5 px-1">
                             <Link
                               to={`/shop/${item.id}`}
-                              className="text-xs font-bold text-[#171a19] hover:text-[#155c42] block truncate"
+                              className="text-sm font-bold text-[#171a19] hover:text-[#155c42] block truncate"
                             >
                               {item.title}
                             </Link>
-                            <span className="hybrid-mono text-xs font-extrabold text-[#171a19] block mt-0.5">
+                            <span className="hybrid-mono text-sm font-extrabold text-[#171a19] block mt-0.5">
                               ${ds.effectivePrice.toFixed(2)}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleMoveSavedToBag(item)}
-                              className="w-full mt-2.5 py-2 border border-[#d1dbd6] bg-[#e9eee8] hover:bg-[#173b30] hover:text-white text-[10px] font-extrabold uppercase tracking-[0.1em] transition-colors cursor-pointer"
+                              className="w-full mt-2.5 py-2.5 border border-[#d1dbd6] bg-[#e9eee8] hover:bg-[#173b30] hover:text-white text-xs font-extrabold uppercase tracking-[0.08em] transition-colors cursor-pointer"
                             >
                               + ADD TO BAG
                             </button>

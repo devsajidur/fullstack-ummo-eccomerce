@@ -132,7 +132,7 @@ export default function AiShoppingAssistantWidget({
           onClick={() => setOpen(true)}
           aria-label="Open UOMO AI Shopping Assistant"
           data-testid="ai-assistant-launcher"
-          className="fixed bottom-20 lg:bottom-6 right-4 z-40 inline-flex items-center gap-2 bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold px-4 py-3 rounded-full shadow-xl border border-white/15 cursor-pointer"
+          className="fixed bottom-20 lg:bottom-6 right-4 z-40 inline-flex items-center gap-2 bg-gray-900 hover:bg-gray-800 text-white text-sm font-bold px-4 py-3 rounded-full shadow-xl border border-white/15 cursor-pointer"
         >
           <Sparkles size={15} className="text-amber-300" />
           <span>Ask AI (EN / বাংলা)</span>
@@ -152,10 +152,10 @@ export default function AiShoppingAssistantWidget({
                 <Bot size={17} className="text-amber-300" />
               </div>
               <div>
-                <p className="text-xs font-bold leading-tight">
+                <p className="text-sm font-bold leading-tight">
                   UOMO Shopping Assistant
                 </p>
-                <p className="text-[10px] text-gray-300 flex items-center gap-1">
+                <p className="text-xs text-gray-300 flex items-center gap-1">
                   <ShieldCheck size={11} className="text-emerald-400" /> Live Stock &amp; Policy Grounded
                 </p>
               </div>
@@ -173,14 +173,14 @@ export default function AiShoppingAssistantWidget({
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-gray-50/70 text-xs">
+          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-gray-50/70 text-sm">
             <div className="flex flex-wrap gap-1.5">
               {STARTER_PROMPTS.map((p) => (
                 <button
                   key={p}
                   type="button"
                   onClick={() => handleSend(p)}
-                  className="text-[11px] bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-full px-2.5 py-1 cursor-pointer"
+                  className="text-xs bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-full px-2.5 py-1 cursor-pointer"
                 >
                   {p}
                 </button>
@@ -214,7 +214,7 @@ export default function AiShoppingAssistantWidget({
                           setOpen(false);
                           navigate(c.canonicalUrl || "/faq");
                         }}
-                        className="text-[10px] bg-indigo-50 text-indigo-800 border border-indigo-200 rounded px-2 py-0.5 cursor-pointer"
+                        className="text-xs bg-indigo-50 text-indigo-800 border border-indigo-200 rounded px-2 py-0.5 cursor-pointer"
                       >
                         Source: {c.title} (v{c.version})
                       </button>
@@ -245,7 +245,7 @@ export default function AiShoppingAssistantWidget({
                         )}
                         <div className="min-w-0 flex-1">
                           <p className="font-bold text-gray-900 truncate">{prod.title}</p>
-                          <p className="text-[11px] text-gray-600">
+                          <p className="text-xs text-gray-600">
                             <strong>${Number(prod.effectivePrice).toFixed(2)} USD</strong>
                             {prod.isDiscountActive && (
                               <span className="ml-1.5 text-red-600 font-bold">
@@ -274,7 +274,7 @@ export default function AiShoppingAssistantWidget({
                         }`
                       );
                     }}
-                    className="mt-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-[11px] px-3 py-1.5 rounded-lg cursor-pointer"
+                    className="mt-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer"
                   >
                     Open Variant Waitlist Form →
                   </button>
@@ -285,7 +285,7 @@ export default function AiShoppingAssistantWidget({
                     type="button"
                     onClick={() => setShowTicketForm(true)}
                     data-testid="ai-open-ticket-form-btn"
-                    className="mt-1.5 inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-[11px] px-3 py-1.5 rounded-lg cursor-pointer"
+                    className="mt-1.5 inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-3 py-1.5 rounded-lg cursor-pointer"
                   >
                     <LifeBuoy size={12} /> Escalate to Human Support Ticket
                   </button>
@@ -329,7 +329,7 @@ export default function AiShoppingAssistantWidget({
                   data-testid="ai-ticket-summary-input"
                   className="w-full border border-gray-300 rounded-lg p-2"
                 />
-                <label className="flex items-start gap-2 cursor-pointer text-[11px] text-gray-700">
+                <label className="flex items-start gap-2 cursor-pointer text-xs text-gray-700">
                   <input
                     type="checkbox"
                     checked={ticketConsent}
@@ -366,7 +366,7 @@ export default function AiShoppingAssistantWidget({
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask in English, বাংলা, or Banglish..."
               data-testid="ai-chat-input"
-              className="flex-1 border border-gray-300 rounded-xl px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-gray-900"
+              className="flex-1 border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-gray-900"
             />
             <button
               type="submit"

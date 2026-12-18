@@ -38,7 +38,7 @@ export default function ProductCompareDrawer({
       {!expanded && (
         <div
           data-testid="compare-floating-pill"
-          className="fixed bottom-20 lg:bottom-6 left-4 z-40 flex items-center gap-2 bg-white border border-gray-300 shadow-xl rounded-full pl-3.5 pr-2 py-1.5 text-xs"
+          className="fixed bottom-20 lg:bottom-6 left-4 z-40 flex items-center gap-2 bg-white border border-gray-300 shadow-xl rounded-full pl-3.5 pr-2 py-1.5 text-sm"
         >
           <button
             type="button"
@@ -76,7 +76,7 @@ export default function ProductCompareDrawer({
                 <button
                   type="button"
                   onClick={() => clearComparedProducts()}
-                  className="inline-flex items-center gap-1 text-xs text-red-600 font-semibold hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-sm text-red-600 font-semibold hover:underline cursor-pointer"
                 >
                   <Trash2 size={13} /> Clear All
                 </button>
@@ -92,7 +92,7 @@ export default function ProductCompareDrawer({
             </div>
 
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="w-full text-left text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-gray-200">
                     <th className="p-2.5 text-gray-500 w-32">Attribute</th>

@@ -86,7 +86,7 @@ export default function BlogPage() {
                   key={cat}
                   type="button"
                   onClick={() => setActiveCategory(cat)}
-                  className={`text-xs cursor-pointer font-medium tracking-wide transition-colors ${
+                  className={`text-sm cursor-pointer font-medium tracking-wide transition-colors ${
                     isActive
                       ? "underline underline-offset-8 text-primary"
                       : "hover:opacity-70 text-gray"

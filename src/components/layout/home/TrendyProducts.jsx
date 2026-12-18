@@ -106,7 +106,7 @@ const TrendyProducts = () => {
               </h2>
             )}
           </div>
-          <p className="hidden sm:block text-xs text-[#5f6761] max-w-[310px] leading-relaxed">
+          <p className="hidden sm:block text-sm text-[#545c56] max-w-[340px] leading-relaxed">
             {t(
               "home.v5FormsDesc",
               "A catalogue of character. Every piece has its own story, verified pricing, and space to shine."
@@ -126,7 +126,7 @@ const TrendyProducts = () => {
                   setActiveFilter(tab.id);
                   setExpanded(false);
                 }}
-                className={`shrink-0 px-4 py-2.5 rounded-full text-[10.5px] sm:text-[11px] font-extrabold tracking-wide transition-colors cursor-pointer border ${
+                className={`shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-[13px] font-extrabold tracking-wide transition-colors cursor-pointer border ${
                   isActive
                     ? "bg-[#172a23] text-white border-[#172a23]"
                     : "bg-[#f0eee9] text-[#40443c] border-[#e3e1dd] hover:border-[#172a23]"
@@ -149,13 +149,13 @@ const TrendyProducts = () => {
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="px-5 py-3 rounded-full border border-[#171a19] text-[#171a19] hover:bg-[#171a19] hover:text-white text-[11px] font-extrabold uppercase tracking-[0.1em] transition-colors cursor-pointer"
+            className="px-5 py-3 rounded-full border border-[#171a19] text-[#171a19] hover:bg-[#171a19] hover:text-white text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.08em] transition-colors cursor-pointer"
           >
             {expanded ? "Show fewer objects" : "Load more objects"}
           </button>
           <Link
             to="/shop"
-            className="px-6 py-3 rounded-full bg-[#17291f] hover:bg-[#155c42] text-white text-[11px] font-extrabold uppercase tracking-[0.1em] inline-flex items-center gap-2 transition-colors"
+            className="px-6 py-3 rounded-full bg-[#17291f] hover:bg-[#155c42] text-white text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.08em] inline-flex items-center gap-2 transition-colors"
           >
             <span>{t("home.exploreFullArchive", "Explore all 194+ objects")}</span>
             <span aria-hidden="true">↗</span>

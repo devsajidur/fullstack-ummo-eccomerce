@@ -129,7 +129,7 @@ export default function ProfileSettingsTab({
         <h3 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-4">
           Personal Profile Details
         </h3>
-        <form onSubmit={onSaveProfile} className="space-y-4 text-xs">
+        <form onSubmit={onSaveProfile} className="space-y-4 text-sm">
           <div>
             <label
               htmlFor="profile-display-name"
@@ -210,7 +210,7 @@ export default function ProfileSettingsTab({
         <form
           onSubmit={handleSavePreferences}
           data-testid="profile-notification-prefs-form"
-          className="bg-white border border-gray-200 rounded-xl p-6 shadow-xs space-y-3.5 text-xs"
+          className="bg-white border border-gray-200 rounded-xl p-6 shadow-xs space-y-3.5 text-sm"
         >
           <h3 className="text-sm font-bold uppercase tracking-wider text-gray-900 flex items-center gap-2">
             <Bell size={15} className="text-[#142A22]" />
@@ -269,7 +269,7 @@ export default function ProfileSettingsTab({
                 onChange={(e) =>
                   setPrefs({ ...prefs, preferredLocale: e.target.value })
                 }
-                className="w-full min-h-[40px] border border-gray-300 rounded-lg px-3 text-xs font-semibold"
+                className="w-full min-h-[40px] border border-gray-300 rounded-lg px-3 text-sm font-semibold"
               >
                 <option value="en">English ($ USD)</option>
                 <option value="bn">বাংলা ($ USD)</option>
@@ -289,7 +289,7 @@ export default function ProfileSettingsTab({
                   })
                 }
                 placeholder="E.g., Leave with concierge / Call on arrival"
-                className="w-full min-h-[40px] border border-gray-300 rounded-lg px-3 text-xs"
+                className="w-full min-h-[40px] border border-gray-300 rounded-lg px-3 text-sm"
               />
             </div>
           </div>
@@ -311,7 +311,7 @@ export default function ProfileSettingsTab({
               <Shield size={15} className="text-[#142A22]" />
               Account Security &amp; Password
             </h3>
-            <p className="text-xs text-gray-500 leading-relaxed mb-5">
+            <p className="text-sm text-gray-500 leading-relaxed mb-5">
               Authenticated account: <strong>{userEmail}</strong>. Customer
               records are strictly isolated to your UID. Request a verified
               Firebase password reset link below at any time.
@@ -321,7 +321,7 @@ export default function ProfileSettingsTab({
             type="button"
             disabled={sendingReset}
             onClick={handlePasswordReset}
-            className="inline-flex items-center justify-center gap-2 border border-gray-900 text-gray-900 text-xs font-semibold uppercase tracking-wider px-5 min-h-[44px] rounded-lg hover:bg-gray-50 cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 border border-gray-900 text-gray-900 text-sm font-semibold uppercase tracking-wider px-5 min-h-[44px] rounded-lg hover:bg-gray-50 cursor-pointer disabled:opacity-60"
           >
             <KeyRound size={15} />
             {sendingReset ? "Sending..." : "Send Password Reset Email"}

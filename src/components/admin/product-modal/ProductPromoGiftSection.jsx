@@ -45,7 +45,7 @@ export default function ProductPromoGiftSection({
               key={preset.hours}
               type="button"
               onClick={() => onApplyTimerPresetHours(preset.hours)}
-              className="px-2.5 py-1.5 rounded-lg bg-gray-900 text-white text-[11px] font-semibold hover:bg-black cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-gray-900 text-white text-xs font-semibold hover:bg-black cursor-pointer"
             >
               {preset.label}
             </button>
@@ -58,7 +58,7 @@ export default function ProductPromoGiftSection({
                 discountEndTime: "none",
               })
             }
-            className="px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-700 text-[11px] font-semibold hover:bg-gray-100 cursor-pointer"
+            className="px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-100 cursor-pointer"
           >
             Clear Timer
           </button>
@@ -71,7 +71,7 @@ export default function ProductPromoGiftSection({
                 discountEndTime: "none",
               })
             }
-            className="px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-700 text-[11px] font-semibold hover:bg-red-100 cursor-pointer"
+            className="px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 cursor-pointer"
           >
             Remove Discount
           </button>
@@ -127,7 +127,7 @@ export default function ProductPromoGiftSection({
                     });
                   }
                 }}
-                className="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 bg-white text-xs"
+                className="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 bg-white text-sm"
               >
                 <option value="">-- Custom Gift Item --</option>
                 {products.slice(0, 40).map((p) => (

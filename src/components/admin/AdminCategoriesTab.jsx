@@ -150,7 +150,7 @@ export default function AdminCategoriesTab({ products = [], onUpdateProduct }) {
               <FolderTree size={17} />
               Canonical Category Taxonomy ({departments.length} Departments)
             </h2>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-sm text-gray-500 mt-0.5">
               Every product is deterministically mapped to a primary department
               and subcategory without fake gender assignments.
             </p>
@@ -159,7 +159,7 @@ export default function AdminCategoriesTab({ products = [], onUpdateProduct }) {
             <button
               type="button"
               onClick={() => setShowReviewOnly((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 px-3.5 min-h-[38px] rounded-lg text-xs font-bold cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3.5 min-h-[38px] rounded-lg text-sm font-bold cursor-pointer ${
                 showReviewOnly
                   ? "bg-amber-600 text-white"
                   : "bg-amber-50 border border-amber-200 text-amber-800"
@@ -192,11 +192,11 @@ export default function AdminCategoriesTab({ products = [], onUpdateProduct }) {
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-extrabold uppercase tracking-wider truncate">
+                  <span className="text-sm font-extrabold uppercase tracking-wider truncate">
                     {dept.name}
                   </span>
                   <span
-                    className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                    className={`text-sm font-bold px-2 py-0.5 rounded-full ${
                       isSelected
                         ? "bg-white text-gray-900"
                         : "bg-gray-200 text-gray-800"
@@ -206,7 +206,7 @@ export default function AdminCategoriesTab({ products = [], onUpdateProduct }) {
                   </span>
                 </div>
                 <p
-                  className={`text-[11px] mt-1.5 truncate ${
+                  className={`text-xs mt-1.5 truncate ${
                     isSelected ? "text-gray-300" : "text-gray-500"
                   }`}
                 >
@@ -223,7 +223,7 @@ export default function AdminCategoriesTab({ products = [], onUpdateProduct }) {
         onSubmit={handleCreateCustomDepartment}
         className="bg-white border border-gray-200 rounded-xl p-4 sm:p-5 shadow-xs"
       >
-        <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-900 mb-3 flex items-center gap-1.5">
+        <h3 className="text-sm font-extrabold uppercase tracking-wider text-gray-900 mb-3 flex items-center gap-1.5">
           <Plus size={14} />
           Add New Department / Category
         </h3>
@@ -233,25 +233,25 @@ export default function AdminCategoriesTab({ products = [], onUpdateProduct }) {
             value={newDeptName}
             onChange={(e) => setNewDeptName(e.target.value)}
             placeholder="Department Name (e.g., Festive Wear)"
-            className="h-10 px-3 rounded-lg border border-gray-300 text-xs outline-none focus:border-gray-900"
+            className="h-10 px-3 rounded-lg border border-gray-300 text-sm outline-none focus:border-gray-900"
           />
           <input
             type="text"
             value={newDeptSlug}
             onChange={(e) => setNewDeptSlug(e.target.value)}
             placeholder="URL Slug (e.g., festive-wear)"
-            className="h-10 px-3 rounded-lg border border-gray-300 text-xs outline-none focus:border-gray-900"
+            className="h-10 px-3 rounded-lg border border-gray-300 text-sm outline-none focus:border-gray-900"
           />
           <input
             type="text"
             value={newDeptSubs}
             onChange={(e) => setNewDeptSubs(e.target.value)}
             placeholder="Subcategories (comma-separated)"
-            className="h-10 px-3 rounded-lg border border-gray-300 text-xs outline-none focus:border-gray-900"
+            className="h-10 px-3 rounded-lg border border-gray-300 text-sm outline-none focus:border-gray-900"
           />
           <button
             type="submit"
-            className="h-10 px-4 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+            className="h-10 px-4 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-sm font-bold uppercase tracking-wider cursor-pointer"
           >
             Save Department
           </button>
@@ -272,20 +272,20 @@ export default function AdminCategoriesTab({ products = [], onUpdateProduct }) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search products by title, category, or department..."
-                className="w-full h-10 pl-9 pr-3 border border-gray-300 rounded-lg text-xs outline-none focus:border-gray-900"
+                className="w-full h-10 pl-9 pr-3 border border-gray-300 rounded-lg text-sm outline-none focus:border-gray-900"
               />
             </div>
             {selectedDeptSlug !== "all" && (
               <button
                 type="button"
                 onClick={() => setSelectedDeptSlug("all")}
-                className="px-3 h-10 rounded-lg bg-gray-100 text-xs font-bold text-gray-700 hover:bg-gray-200 cursor-pointer"
+                className="px-3 h-10 rounded-lg bg-gray-100 text-sm font-bold text-gray-700 hover:bg-gray-200 cursor-pointer"
               >
                 Show All
               </button>
             )}
           </div>
-          <span className="text-xs font-semibold text-gray-500">
+          <span className="text-sm font-semibold text-gray-500">
             Showing <strong>{filteredItems.length}</strong> products
           </span>
         </div>
@@ -313,22 +313,22 @@ export default function AdminCategoriesTab({ products = [], onUpdateProduct }) {
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-xs font-bold text-gray-900 truncate">
+                      <p className="text-sm font-bold text-gray-900 truncate">
                         {product.title}
                       </p>
                       {taxonomy.needsReview ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
                           <AlertTriangle size={10} />
                           Needs Confirmation
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">
                           <CheckCircle2 size={10} />
                           Verified
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-gray-500 mt-0.5">
+                    <p className="text-xs text-gray-500 mt-0.5">
                       Source tag:{" "}
                       <span className="font-mono text-gray-700">
                         {product.category}
@@ -358,7 +358,7 @@ export default function AdminCategoriesTab({ products = [], onUpdateProduct }) {
                         nextDept?.subcategories?.[0] || "General"
                       );
                     }}
-                    className="h-9 px-2.5 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 cursor-pointer"
+                    className="h-9 px-2.5 rounded-lg border border-gray-300 bg-white text-sm font-bold text-gray-800 cursor-pointer"
                   >
                     {departments.map((d) => (
                       <option key={d.slug} value={d.slug}>
@@ -377,7 +377,7 @@ export default function AdminCategoriesTab({ products = [], onUpdateProduct }) {
                         e.target.value
                       )
                     }
-                    className="h-9 px-2.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 cursor-pointer"
+                    className="h-9 px-2.5 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 cursor-pointer"
                   >
                     {availableSubs.map((sub) => (
                       <option key={sub} value={sub}>

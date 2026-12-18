@@ -150,11 +150,11 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
       <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-gray-900 text-white">
+            <span className="inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-gray-900 text-white">
               <Sparkles size={12} /> Featured Products Campaign
             </span>
             <span
-              className={`text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full ${
+              className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${
                 form.enabled !== false
                   ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                   : "bg-gray-100 text-gray-600 border border-gray-200"
@@ -166,7 +166,7 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
           <h2 className="text-base sm:text-lg font-bold text-gray-900 mt-2">
             Spring / Featured Collection Spotlight Manager
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-sm text-gray-500 mt-0.5">
             Control the homepage Featured Collection banner, title, image,
             countdown timer, campaign discount, and the curated products shown
             when shoppers click &ldquo;{form.ctaText || "SHOP NOW"}&rdquo;.
@@ -178,14 +178,14 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
             to="/featured"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 border border-gray-200 text-gray-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl hover:bg-gray-50"
+            className="inline-flex items-center gap-1.5 border border-gray-200 text-gray-700 text-sm font-semibold px-3.5 py-2.5 rounded-xl hover:bg-gray-50"
           >
             Preview Page <ExternalLink size={13} />
           </Link>
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 border border-gray-300 text-gray-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl hover:bg-gray-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 border border-gray-300 text-gray-700 text-sm font-semibold px-3.5 py-2.5 rounded-xl hover:bg-gray-50 cursor-pointer"
           >
             <RotateCcw size={13} /> Reset
           </button>
@@ -193,7 +193,7 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
             type="submit"
             disabled={saving}
             data-testid="save-featured-collection-btn"
-            className="inline-flex items-center gap-1.5 bg-gray-900 text-white text-xs font-semibold uppercase tracking-wider px-5 py-2.5 rounded-xl hover:bg-gray-800 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-gray-900 text-white text-sm font-semibold uppercase tracking-wider px-5 py-2.5 rounded-xl hover:bg-gray-800 disabled:opacity-60 cursor-pointer"
           >
             <Save size={14} />
             {saving ? "Publishing..." : "Publish Campaign"}
@@ -207,7 +207,7 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
             <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider">
               1. Headline, Image &amp; Appearance
             </h3>
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.enabled !== false}
@@ -218,7 +218,7 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
             </label>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
               <label className="block font-semibold text-gray-700 mb-1">
                 Top Badge / Tagline
@@ -277,7 +277,7 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
+            <label className="block text-sm font-semibold text-gray-700 mb-1">
               Campaign Subtitle / Description
             </label>
             <textarea
@@ -293,10 +293,10 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-gray-700">
+                <label className="block text-sm font-semibold text-gray-700">
                   Banner Image (Cloudinary or URL)
                 </label>
-                <label className="inline-flex items-center gap-1 text-xs font-bold text-gray-900 hover:underline cursor-pointer">
+                <label className="inline-flex items-center gap-1 text-sm font-bold text-gray-900 hover:underline cursor-pointer">
                   <UploadCloud size={13} />
                   {uploading ? "Uploading..." : "Upload Image"}
                   <input
@@ -316,12 +316,12 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
                 value={form.image || ""}
                 onChange={(e) => updateField("image", e.target.value)}
                 placeholder="Leave blank for default Spring banner or paste URL"
-                className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-xs"
+                className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">
+              <label className="block text-sm font-semibold text-gray-700 mb-1">
                 Background Color
               </label>
               <div className="flex items-center gap-2">
@@ -335,7 +335,7 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
                   type="text"
                   value={form.bgColor || "#ebebeb"}
                   onChange={(e) => updateField("bgColor", e.target.value)}
-                  className="flex-1 border border-gray-300 rounded-xl px-3 py-2 text-xs font-mono"
+                  className="flex-1 border border-gray-300 rounded-xl px-3 py-2 text-sm font-mono"
                 />
               </div>
               <div className="flex flex-wrap gap-1.5 mt-2">
@@ -344,7 +344,7 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
                     key={preset.value}
                     type="button"
                     onClick={() => updateField("bgColor", preset.value)}
-                    className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-gray-200 text-[11px] text-gray-700 hover:bg-gray-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-gray-200 text-xs text-gray-700 hover:bg-gray-50 cursor-pointer"
                   >
                     <span
                       className="w-3 h-3 rounded-full border border-gray-300"
@@ -365,7 +365,7 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
             </h3>
 
             <div>
-              <label className="flex items-center justify-between text-xs font-semibold text-gray-700 mb-1">
+              <label className="flex items-center justify-between text-sm font-semibold text-gray-700 mb-1">
                 <span className="inline-flex items-center gap-1">
                   <Percent size={13} /> Campaign Discount Percentage (0–90%)
                 </span>
@@ -389,7 +389,7 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
                 }
                 className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm"
               />
-              <p className="text-[11px] text-gray-500 mt-1">
+              <p className="text-xs text-gray-500 mt-1">
                 Automatically applies at least {campaignDiscount}% off to every
                 selected product below while the campaign is active.
               </p>
@@ -397,10 +397,10 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
 
             <div className="pt-2 border-t border-gray-100 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700">
                   <Clock size={13} /> Live Countdown Timer
                 </span>
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={form.timerEnabled !== false}
@@ -426,7 +426,7 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
                         val ? new Date(val).toISOString() : ""
                       );
                     }}
-                    className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-xs"
+                    className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm"
                   />
                   <div className="flex flex-wrap gap-1.5">
                     {[
@@ -439,7 +439,7 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
                         key={p.label}
                         type="button"
                         onClick={() => applyTimerPresetHours(p.hrs)}
-                        className="px-2.5 py-1 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-[11px] font-semibold text-gray-700 cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-xs font-semibold text-gray-700 cursor-pointer"
                       >
                         {p.label}
                       </button>
@@ -455,7 +455,7 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
             className="rounded-2xl border border-gray-200 p-4 sm:p-5 flex items-center justify-between gap-4 overflow-hidden"
           >
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#c32929]">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#c32929]">
                 {form.tag || "DEAL OF THE WEEK"}
               </p>
               <h4 className="text-lg sm:text-xl uppercase text-gray-900 mt-0.5 truncate">
@@ -463,13 +463,13 @@ export default function AdminFeaturedCollectionTab({ products = [] }) {
                 {form.titleRegular || "Collection"}
               </h4>
               {campaignDiscount > 0 && (
-                <span className="inline-block mt-1.5 text-[10px] font-bold uppercase bg-[#c32929] text-white px-2 py-0.5 rounded">
+                <span className="inline-block mt-1.5 text-xs font-bold uppercase bg-[#c32929] text-white px-2 py-0.5 rounded">
                   Up to {campaignDiscount}% Off • {selectedProducts.length}{" "}
                   Items
                 </span>
               )}
               <div className="mt-3">
-                <span className="inline-block bg-gray-900 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded">
+                <span className="inline-block bg-gray-900 text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded">
                   {form.ctaText || "SHOP NOW"}
                 </span>
               </div>

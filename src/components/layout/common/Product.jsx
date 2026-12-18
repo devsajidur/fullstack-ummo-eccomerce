@@ -166,12 +166,12 @@ const Product = ({
         className="relative overflow-hidden rounded-[4px] aspect-[0.88] min-h-[175px] sm:min-h-[245px] flex items-center justify-center p-4 sm:p-5"
       >
         <span
-          className={`absolute left-3 top-3 z-10 text-[8.5px] sm:text-[9px] font-black uppercase tracking-[0.16em] px-2 py-0.5 rounded-full ${
+          className={`absolute left-3 top-3 z-10 text-[10.5px] sm:text-xs font-extrabold uppercase tracking-[0.09em] px-2.5 py-0.5 rounded-full ${
             isOutOfStock
               ? "bg-[#171a19] text-white"
               : discountState.isDiscountActive && activeDiscountPct > 0
                 ? "bg-[#155c42] text-[#e4fa9c]"
-                : "text-[#171a19]/85 bg-white/45 backdrop-blur-[2px]"
+                : "text-[#171a19]/90 bg-white/60 backdrop-blur-[2px]"
           }`}
         >
           {microTag}
@@ -242,24 +242,24 @@ const Product = ({
       {/* V5 Editorial Metadata Row (Real Backend Title, Category & Authoritative USD Price) */}
       <div className="flex items-start justify-between gap-2.5 pt-3 pb-1 px-0.5">
         <div className="min-w-0 flex-1">
-          <h3 className="text-[12px] sm:text-[13px] font-bold text-[#171a19] leading-snug line-clamp-1 group-hover:text-[#155c42] transition-colors">
+          <h3 className="text-sm sm:text-[15px] font-bold text-[#171a19] leading-snug line-clamp-1 group-hover:text-[#155c42] transition-colors">
             {resolvedTitle}
           </h3>
-          <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.12em] text-[#4d5650] mt-0.5 truncate">
+          <p className="text-[11.5px] sm:text-xs font-bold uppercase tracking-[0.09em] text-[#4d5650] mt-0.5 truncate">
             {taxonomy?.subcategoryLabel || resolvedCategory || "Curated Object"}
           </p>
         </div>
 
         <div className="text-right shrink-0">
-          <div className="hybrid-mono text-[12px] sm:text-[13px] font-black text-[#171a19] whitespace-nowrap">
+          <div className="hybrid-mono text-sm sm:text-[15px] font-black text-[#171a19] whitespace-nowrap">
             ${effectivePrice.toFixed(2)}
           </div>
           {discountState.isDiscountActive && regularPrice > effectivePrice && (
-            <div className="flex items-center justify-end gap-1 mt-0.5">
-              <span className="hybrid-mono text-[10px] text-[#525852] line-through">
+            <div className="flex items-center justify-end gap-1.5 mt-0.5">
+              <span className="hybrid-mono text-xs text-[#525852] line-through">
                 ${regularPrice.toFixed(2)}
               </span>
-              <span className="text-[9px] font-extrabold text-[#155c42]">
+              <span className="text-[11.5px] sm:text-xs font-extrabold text-[#155c42]">
                 Save {Math.round(activeDiscountPct)}%
               </span>
             </div>

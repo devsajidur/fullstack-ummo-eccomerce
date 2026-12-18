@@ -23,7 +23,7 @@ const CartPage = () => {
             type="button"
             onClick={() => navigate("/shop")}
             data-testid="cart-continue-shopping"
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 text-xs font-bold uppercase tracking-wider border border-gray-300 rounded-lg text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 text-sm font-bold uppercase tracking-wider border border-gray-300 rounded-lg text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors"
           >
             <ArrowLeft size={14} /> Continue Shopping
           </button>
@@ -32,7 +32,7 @@ const CartPage = () => {
               type="button"
               onClick={() => dispatch(EmptyCart())}
               data-testid="cart-empty-all"
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 text-xs font-bold uppercase tracking-wider border border-red-200 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 text-sm font-bold uppercase tracking-wider border border-red-200 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer transition-colors"
             >
               <Trash2 size={14} /> Clear Cart
             </button>
@@ -93,7 +93,7 @@ const CartPage = () => {
 
       <div className="flex mt-10 sm:mt-12.5 gap-10 lg:gap-14.5 flex-col lg:flex-row">
         <div className="flex-1 min-w-0">
-          <div className="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_96px_124px_100px_36px] items-center gap-4 border-b border-[#E4E4E4] pb-2.5 text-xs font-semibold uppercase tracking-wider text-gray-600">
+          <div className="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_96px_124px_100px_36px] items-center gap-4 border-b border-[#E4E4E4] pb-2.5 text-sm font-semibold uppercase tracking-wider text-gray-600">
             <span>Product</span>
             <span className="text-right">Price</span>
             <span className="text-center">Quantity</span>
@@ -111,13 +111,13 @@ const CartPage = () => {
                 <h3 className="text-lg font-medium text-primary">
                   Your shopping bag is currently empty.
                 </h3>
-                <p className="text-xs text-gray-500 max-w-sm">
+                <p className="text-sm text-gray-500 max-w-sm">
                   Browse our latest collections and add your favorite items to
                   get started.
                 </p>
                 <button
                   type="button"
-                  className="min-h-[44px] bg-primary text-white text-xs font-bold uppercase tracking-wider py-3 px-6 rounded-lg cursor-pointer hover:opacity-90"
+                  className="min-h-[44px] bg-primary text-white text-sm font-bold uppercase tracking-wider py-3 px-6 rounded-lg cursor-pointer hover:opacity-90"
                   onClick={() => navigate("/shop")}
                 >
                   Continue Shopping

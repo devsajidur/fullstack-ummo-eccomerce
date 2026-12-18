@@ -292,7 +292,7 @@ export default function AdminProductsTab({
                 placeholder="Search products, SKU, or department..."
                 value={productSearch}
                 onChange={(e) => setProductSearch(e.target.value)}
-                className="w-full h-10 border border-gray-300 rounded-lg pl-9 pr-3 text-xs outline-none focus:border-gray-900"
+                className="w-full h-10 border border-gray-300 rounded-lg pl-9 pr-3 text-sm outline-none focus:border-gray-900"
               />
             </div>
 
@@ -300,7 +300,7 @@ export default function AdminProductsTab({
               aria-label="Filter products by department"
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value)}
-              className="h-10 px-3 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 cursor-pointer"
+              className="h-10 px-3 rounded-lg border border-gray-300 bg-white text-sm font-bold text-gray-800 cursor-pointer"
             >
               <option value="all">All Departments ({products.length})</option>
               <option value="men">Men</option>
@@ -318,7 +318,7 @@ export default function AdminProductsTab({
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center justify-center gap-1.5 bg-gray-900 hover:bg-black text-white text-xs font-bold uppercase tracking-wider px-4 min-h-[42px] rounded-lg cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 bg-gray-900 hover:bg-black text-white text-sm font-bold uppercase tracking-wider px-4 min-h-[42px] rounded-lg cursor-pointer shrink-0"
           >
             <Plus size={15} /> Add New Product
           </button>
@@ -348,25 +348,25 @@ export default function AdminProductsTab({
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[10px] font-bold uppercase bg-gray-900 text-white px-2 py-0.5 rounded">
+                      <span className="text-xs font-bold uppercase bg-gray-900 text-white px-2 py-0.5 rounded">
                         {tax.departmentName}
                       </span>
-                      <span className="text-[10px] font-semibold bg-gray-200 text-gray-700 px-2 py-0.5 rounded">
+                      <span className="text-xs font-semibold bg-gray-200 text-gray-700 px-2 py-0.5 rounded">
                         {tax.subcategory}
                       </span>
                       {!isVisible && (
-                        <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">
+                        <span className="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">
                           DRAFT
                         </span>
                       )}
                     </div>
-                    <h4 className="text-xs font-bold text-gray-900 mt-1 truncate">
+                    <h4 className="text-sm font-bold text-gray-900 mt-1 truncate">
                       {product.title}
                     </h4>
-                    <p className="text-[11px] text-gray-500 font-mono">
+                    <p className="text-xs text-gray-500 font-mono">
                       SKU: {product.sku || `UMMO-${product.id}`}
                     </p>
-                    <p className="text-[10px] text-gray-500 mt-0.5">
+                    <p className="text-xs text-gray-500 mt-0.5">
                       {variants.sizes.length > 0
                         ? `${variants.sizes.length} Sizes`
                         : "No Sizes"}{" "}
@@ -378,7 +378,7 @@ export default function AdminProductsTab({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-gray-200 text-xs">
+                <div className="flex items-center justify-between pt-2 border-t border-gray-200 text-sm">
                   <div className="flex items-baseline gap-2">
                     <span className="font-extrabold text-gray-900 text-sm">
                       {currency.format(dState.effectivePrice)}
@@ -388,14 +388,14 @@ export default function AdminProductsTab({
                         <span className="text-gray-400 line-through">
                           {currency.format(dState.regularPrice)}
                         </span>
-                        <span className="text-[10px] font-bold bg-red-50 text-[#C32929] px-1.5 py-0.5 rounded">
+                        <span className="text-xs font-bold bg-red-50 text-[#C32929] px-1.5 py-0.5 rounded">
                           -{dState.discountPercentage}%
                         </span>
                       </>
                     )}
                   </div>
                   <span
-                    className={`text-[11px] font-bold px-2 py-0.5 rounded ${
+                    className={`text-xs font-bold px-2 py-0.5 rounded ${
                       Number(product.stock ?? 20) < 10
                         ? "bg-red-50 text-red-600"
                         : "bg-emerald-50 text-emerald-700"
@@ -409,7 +409,7 @@ export default function AdminProductsTab({
                   <button
                     type="button"
                     onClick={() => openEditModal(product)}
-                    className="min-h-[38px] rounded-lg bg-white border border-gray-300 text-gray-900 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="min-h-[38px] rounded-lg bg-white border border-gray-300 text-gray-900 text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Edit3 size={13} />
                     Edit Product
@@ -417,7 +417,7 @@ export default function AdminProductsTab({
                   <button
                     type="button"
                     onClick={() => onDeleteProduct(product)}
-                    className="min-h-[38px] rounded-lg bg-white border border-red-200 text-red-600 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="min-h-[38px] rounded-lg bg-white border border-red-200 text-red-600 text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Trash2 size={13} />
                     Delete
@@ -432,7 +432,7 @@ export default function AdminProductsTab({
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="border-b border-gray-200 text-[11px] font-bold uppercase text-gray-500">
+              <tr className="border-b border-gray-200 text-xs font-bold uppercase text-gray-500">
                 <th className="py-3 pr-4">Product</th>
                 <th className="py-3 pr-4">Department / Variants</th>
                 <th className="py-3 pr-4">Price &amp; Discount</th>
@@ -462,20 +462,20 @@ export default function AdminProductsTab({
                           className="w-11 h-11 rounded object-contain border border-gray-200 bg-white shrink-0"
                         />
                         <div>
-                          <p className="font-semibold text-gray-900 text-xs sm:text-sm">
+                          <p className="font-semibold text-gray-900 text-sm">
                             {product.title}
                           </p>
-                          <p className="text-[11px] text-gray-400 font-mono">
+                          <p className="text-xs text-gray-400 font-mono">
                             SKU: {product.sku || `UMMO-${product.id}`}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 pr-4 text-xs">
+                    <td className="py-3 pr-4 text-sm">
                       <span className="font-bold text-gray-900">
                         {tax.departmentName}
                       </span>
-                      <span className="block text-[11px] text-gray-500">
+                      <span className="block text-xs text-gray-500">
                         {tax.subcategory} •{" "}
                         {variants.sizes.length > 0
                           ? `${variants.sizes.length} sizes`
@@ -493,10 +493,10 @@ export default function AdminProductsTab({
                         </span>
                         {dState.isDiscountActive && (
                           <>
-                            <span className="text-xs text-gray-400 line-through">
+                            <span className="text-sm text-gray-400 line-through">
                               {currency.format(dState.regularPrice)}
                             </span>
-                            <span className="text-[10px] font-bold bg-red-50 text-[#D6001C] px-1.5 py-0.5 rounded">
+                            <span className="text-xs font-bold bg-red-50 text-[#D6001C] px-1.5 py-0.5 rounded">
                               -{dState.discountPercentage}%
                             </span>
                           </>
@@ -505,25 +505,25 @@ export default function AdminProductsTab({
                     </td>
                     <td className="py-3 pr-4">
                       {dState.hasActiveTimer ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded">
+                        <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded">
                           <Clock size={12} />
                           {dState.days > 0 ? `${dState.days}d ` : ""}
                           {pad2(dState.hours)}h:{pad2(dState.minutes)}m:
                           {pad2(dState.seconds)}s
                         </span>
                       ) : dState.timerExpired ? (
-                        <span className="text-[11px] text-gray-400">
+                        <span className="text-xs text-gray-400">
                           Timer Expired
                         </span>
                       ) : (
-                        <span className="text-[11px] text-gray-400">
+                        <span className="text-xs text-gray-400">
                           Standard
                         </span>
                       )}
                     </td>
                     <td className="py-3 pr-4">
                       {hasFreeGift ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">
                           <Gift size={12} className="text-emerald-600" />
                           Buy {product.freeGift.minBuyQty || 1} →{" "}
                           {product.freeGift.giftQty || 1}x{" "}
@@ -533,7 +533,7 @@ export default function AdminProductsTab({
                         <button
                           type="button"
                           onClick={() => openEditModal(product)}
-                          className="text-[11px] text-gray-500 hover:text-emerald-700 underline cursor-pointer"
+                          className="text-xs text-gray-500 hover:text-emerald-700 underline cursor-pointer"
                         >
                           + Set Gift
                         </button>
@@ -541,7 +541,7 @@ export default function AdminProductsTab({
                     </td>
                     <td className="py-3 pr-4">
                       <span
-                        className={`text-xs font-semibold px-2 py-0.5 rounded ${
+                        className={`text-sm font-semibold px-2 py-0.5 rounded ${
                           Number(product.stock ?? 20) < 10
                             ? "bg-red-50 text-red-600"
                             : "bg-emerald-50 text-emerald-700"
@@ -554,14 +554,14 @@ export default function AdminProductsTab({
                       <button
                         type="button"
                         onClick={() => openEditModal(product)}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-gray-900 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg cursor-pointer"
+                        className="inline-flex items-center gap-1 text-sm font-bold text-gray-900 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg cursor-pointer"
                       >
                         <Edit3 size={12} /> Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => onDeleteProduct(product)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-red-600 hover:text-red-700 border border-red-200 px-2.5 py-1.5 rounded-lg cursor-pointer"
+                        className="inline-flex items-center gap-1 text-sm font-medium text-red-600 hover:text-red-700 border border-red-200 px-2.5 py-1.5 rounded-lg cursor-pointer"
                       >
                         <Trash2 size={13} /> Delete
                       </button>

@@ -235,7 +235,7 @@ export default function CartFirstTotalBox() {
       {/* 1. Free Shipping Progress Bar */}
       {promo.freeShippingEnabled && (
         <div className="mb-4 p-4 rounded-lg border border-gray-200 bg-gray-50">
-          <div className="flex items-center justify-between text-xs font-semibold text-gray-800 mb-2">
+          <div className="flex items-center justify-between text-sm font-semibold text-gray-800 mb-2">
             <span className="flex items-center gap-1.5">
               <Truck size={15} className="text-emerald-600 shrink-0" />
               {promo.freeShippingUnlocked ? (
@@ -252,7 +252,7 @@ export default function CartFirstTotalBox() {
                 </span>
               )}
             </span>
-            <span className="text-[11px] font-bold text-gray-500">
+            <span className="text-xs font-bold text-gray-500">
               {promo.freeShippingProgress}%
             </span>
           </div>
@@ -269,8 +269,8 @@ export default function CartFirstTotalBox() {
 
       {/* 2. Per-Product Free Gifts Unlocked Banner */}
       {promo.unlockedFreeGifts.length > 0 && (
-        <div className="mb-4 p-3.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs text-emerald-900 space-y-2">
-          <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[11px] text-emerald-800">
+        <div className="mb-4 p-3.5 rounded-lg border border-emerald-200 bg-emerald-50 text-sm text-emerald-900 space-y-2">
+          <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-xs text-emerald-800">
             <Gift size={14} className="text-emerald-600 shrink-0" />
             <span>
               Your Free Product Gift
@@ -284,7 +284,7 @@ export default function CartFirstTotalBox() {
             >
               <span className="font-semibold">
                 🎁 {fg.earnedGiftQty}× {fg.giftName}{" "}
-                <span className="text-[10px] text-gray-500 font-normal">
+                <span className="text-xs text-gray-500 font-normal">
                   (with {fg.parentProductTitle})
                 </span>
               </span>
@@ -304,18 +304,18 @@ export default function CartFirstTotalBox() {
           value={couponInput}
           onChange={(e) => setCouponInput(e.target.value)}
           placeholder="Coupon Code (e.g. WELCOME10)"
-          className="w-full px-4 py-3 text-xs uppercase outline-none"
+          className="w-full px-4 py-3 text-sm uppercase outline-none"
         />
         <button
           type="submit"
-          className="bg-primary text-white text-xs font-medium uppercase px-5 cursor-pointer hover:opacity-90"
+          className="bg-primary text-white text-sm font-medium uppercase px-5 cursor-pointer hover:opacity-90"
         >
           Apply
         </button>
       </form>
 
       {availableCoupons.length > 0 && (
-        <div className="mb-4 flex flex-wrap items-center gap-1.5 text-[11px]">
+        <div className="mb-4 flex flex-wrap items-center gap-1.5 text-xs">
           <span className="text-gray-500 font-medium">Available:</span>
           {availableCoupons
             .filter((c) => c.active !== false && !isCouponExpired(c))
@@ -355,7 +355,7 @@ export default function CartFirstTotalBox() {
       )}
 
       {/* 4. Luxury Gift Packaging Option */}
-      <div className="mb-4 p-3.5 border border-gray-200 rounded-lg bg-white text-xs">
+      <div className="mb-4 p-3.5 border border-gray-200 rounded-lg bg-white text-sm">
         <label className="flex items-center justify-between cursor-pointer">
           <span className="flex items-center gap-2 font-semibold text-gray-800">
             <input
@@ -376,7 +376,7 @@ export default function CartFirstTotalBox() {
             value={giftNote}
             onChange={(e) => dispatch(setGiftNote(e.target.value))}
             placeholder="Write a complimentary gift message..."
-            className="mt-2.5 w-full border border-gray-300 rounded px-3 py-1.5 text-xs outline-none focus:border-primary"
+            className="mt-2.5 w-full border border-gray-300 rounded px-3 py-1.5 text-sm outline-none focus:border-primary"
           />
         )}
       </div>
@@ -389,7 +389,7 @@ export default function CartFirstTotalBox() {
 
           {/* Original Price & Product Discounts */}
           {promo.productDiscountSavings > 0 && (
-            <div className="grid grid-cols-2 gap-4 pb-2 text-xs text-[#D6001C] font-semibold">
+            <div className="grid grid-cols-2 gap-4 pb-2 text-sm text-[#D6001C] font-semibold">
               <span className="uppercase">Product Flash/Sale Discounts</span>
               <span className="text-right">
                 -${promo.productDiscountSavings.toFixed(2)}
@@ -416,7 +416,7 @@ export default function CartFirstTotalBox() {
               key={`summary-fg-${fg.parentProductId}-${idx}`}
               className="grid grid-cols-2 gap-4 py-2.5 border-t border-primary/10 text-emerald-700"
             >
-              <span className="text-xs font-semibold uppercase flex items-center gap-1.5">
+              <span className="text-sm font-semibold uppercase flex items-center gap-1.5">
                 <Gift size={13} /> Free Gift: {fg.earnedGiftQty}× {fg.giftName}
               </span>
               <span className="text-sm font-bold text-right">FREE ($0.00)</span>
@@ -426,7 +426,7 @@ export default function CartFirstTotalBox() {
           {/* Tiered Spend VIP Discount Row */}
           {promo.tieredDiscount > 0 && (
             <div className="grid grid-cols-2 gap-4 py-2.5 border-t border-primary/10 text-emerald-700">
-              <span className="text-xs font-semibold uppercase flex items-center gap-1.5">
+              <span className="text-sm font-semibold uppercase flex items-center gap-1.5">
                 <Sparkles size={13} /> VIP Spend Discount (
                 {promo.tieredDiscountPercent}% OFF)
               </span>
@@ -439,12 +439,12 @@ export default function CartFirstTotalBox() {
           {/* Coupon Discount Row */}
           {appliedCoupon && (
             <div className="grid grid-cols-2 gap-4 py-2.5 border-t border-primary/10 text-emerald-700">
-              <span className="text-xs font-semibold uppercase flex items-center gap-2">
+              <span className="text-sm font-semibold uppercase flex items-center gap-2">
                 Coupon ({appliedCoupon.code})
                 <button
                   type="button"
                   onClick={() => dispatch(removeCoupon())}
-                  className="text-[10px] text-red-500 underline cursor-pointer"
+                  className="text-xs text-red-500 underline cursor-pointer"
                 >
                   Remove
                 </button>
@@ -462,14 +462,14 @@ export default function CartFirstTotalBox() {
             </span>
             <div className="flex flex-col gap-2.5">
               {promo.freeShippingUnlocked ? (
-                <div className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded">
+                <div className="text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded">
                   FREE Express Delivery Unlocked ($0.00)
                 </div>
               ) : (
                 SHIPPING_OPTIONS.map((option) => (
                   <label
                     key={option.id}
-                    className="flex items-center gap-2.5 cursor-pointer text-primary font-normal leading-5 text-xs sm:text-sm"
+                    className="flex items-center gap-2.5 cursor-pointer text-primary font-normal leading-5 text-sm"
                   >
                     <input
                       type="checkbox"
@@ -487,7 +487,7 @@ export default function CartFirstTotalBox() {
           {/* Gift Wrap Row */}
           {giftWrapCost > 0 && (
             <div className="grid grid-cols-2 gap-4 py-3 border-t border-primary/10">
-              <span className="text-primary text-xs font-medium uppercase">
+              <span className="text-primary text-sm font-medium uppercase">
                 Luxury Gift Packaging
               </span>
               <span className="text-primary font-medium text-sm text-right">
@@ -520,7 +520,7 @@ export default function CartFirstTotalBox() {
           </div>
 
           {totalCustomerSavings > 0 && (
-            <div className="mb-4 p-2.5 rounded bg-emerald-50 border border-emerald-200 text-center text-xs font-bold text-emerald-800">
+            <div className="mb-4 p-2.5 rounded bg-emerald-50 border border-emerald-200 text-center text-sm font-bold text-emerald-800">
               🎉 You are saving ${totalCustomerSavings.toFixed(2)} on this order!
             </div>
           )}

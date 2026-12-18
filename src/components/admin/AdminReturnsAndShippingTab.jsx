@@ -111,7 +111,7 @@ export default function AdminReturnsAndShippingTab({
   };
 
   return (
-    <div className="space-y-6 text-xs" data-testid="admin-returns-shipping-tab">
+    <div className="space-y-6 text-sm" data-testid="admin-returns-shipping-tab">
       {/* Real Shipping & Fulfillment Dispatch */}
       <form
         onSubmit={handleSaveShippingCheckpoint}
@@ -123,7 +123,7 @@ export default function AdminReturnsAndShippingTab({
               <Truck size={16} className="text-[#142A22]" />
               Shipping &amp; Fulfillment Checkpoints
             </h3>
-            <p className="text-[11px] text-[#64635E]">
+            <p className="text-xs text-[#64635E]">
               Record real carrier tracking numbers and hub checkpoints visible
               in the customer&apos;s order tracker.
             </p>
@@ -256,7 +256,7 @@ export default function AdminReturnsAndShippingTab({
               <RotateCcw size={16} className="text-[#142A22]" />
               Returns, Refunds &amp; Inventory Reconciliation ({returnsList.length})
             </h3>
-            <p className="text-[11px] text-[#64635E]">
+            <p className="text-xs text-[#64635E]">
               Returned-item restocking requires <code>returns.approve</code>;
               monetary refund execution requires <code>refunds.approve</code>.
             </p>
@@ -289,19 +289,19 @@ export default function AdminReturnsAndShippingTab({
                       <span className="hybrid-mono font-extrabold text-sm text-[#121316]">
                         {rma.returnId}
                       </span>
-                      <span className="hybrid-mono text-[11px] text-[#4A4945]">
+                      <span className="hybrid-mono text-xs text-[#4A4945]">
                         Order #{rma.orderId}
                       </span>
-                      <span className="px-2 py-0.5 text-[10px] font-bold uppercase bg-white border border-[#D8D5CC]">
+                      <span className="px-2 py-0.5 text-xs font-bold uppercase bg-white border border-[#D8D5CC]">
                         {rma.status}
                       </span>
                       {rma.inventoryReconciled && (
-                        <span className="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-900">
+                        <span className="px-2 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-900">
                           Stock Reconciled ✓
                         </span>
                       )}
                       {rma.refundExecuted && (
-                        <span className="px-2 py-0.5 text-[10px] font-bold bg-purple-100 text-purple-900">
+                        <span className="px-2 py-0.5 text-xs font-bold bg-purple-100 text-purple-900">
                           Refunded ${Number(rma.refundedAmount || 0).toFixed(2)} USD
                         </span>
                       )}
@@ -317,7 +317,7 @@ export default function AdminReturnsAndShippingTab({
                     {rma.customerNotes ? `— "${rma.customerNotes}"` : ""}
                   </p>
 
-                  <div className="text-[11px] text-[#64635E]">
+                  <div className="text-xs text-[#64635E]">
                     Items:{" "}
                     {(rma.items || [])
                       .map(

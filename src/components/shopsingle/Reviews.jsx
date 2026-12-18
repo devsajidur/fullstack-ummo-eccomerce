@@ -42,13 +42,13 @@ const Review = ({ review }) => (
             {review.reviewerName}
           </h4>
           {review.verifiedBuyer && (
-            <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+            <span className="text-xs font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
               Verified Buyer
             </span>
           )}
         </div>
         {review.date && (
-          <p className="text-[11px] text-gray">
+          <p className="text-xs text-gray">
             {new Date(review.date).toLocaleDateString()}
           </p>
         )}
@@ -168,7 +168,7 @@ export default function Reviews() {
               </span>
               <div>
                 <RatingStars rating={averageRating} size={20} />
-                <p className="mt-1 text-xs text-gray">
+                <p className="mt-1 text-sm text-gray">
                   Based on {reviews.length}{" "}
                   {reviews.length === 1 ? "Review" : "Reviews"}
                 </p>
@@ -190,7 +190,7 @@ export default function Reviews() {
         </h4>
         <form onSubmit={handleSubmitReview} className="space-y-4">
           <div>
-            <label className="block text-xs text-gray mb-1.5">
+            <label className="block text-sm text-gray mb-1.5">
               Your Rating *
             </label>
             <div className="flex gap-2">
@@ -227,7 +227,7 @@ export default function Reviews() {
 
           <button
             type="submit"
-            className="bg-primary text-white text-xs uppercase tracking-wider font-medium px-8 py-3.5 cursor-pointer hover:opacity-90"
+            className="bg-primary text-white text-sm uppercase tracking-wider font-medium px-8 py-3.5 cursor-pointer hover:opacity-90"
           >
             Submit Review
           </button>

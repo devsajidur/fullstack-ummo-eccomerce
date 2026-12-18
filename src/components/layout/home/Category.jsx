@@ -27,7 +27,7 @@ const Category = () => {
             </div>
 
             <div className="relative z-10">
-              <span className="inline-flex items-center gap-3 px-5 py-3 rounded-full border border-[#171a19] group-hover:bg-[#171a19] group-hover:text-white text-[11px] font-extrabold uppercase tracking-[0.09em] transition-colors">
+              <span className="inline-flex items-center gap-3 px-5 py-3 rounded-full border border-[#171a19] group-hover:bg-[#171a19] group-hover:text-white text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.08em] transition-colors">
                 <span>{t("home.v5TechObjects", "Tech objects")}</span>
                 <span aria-hidden="true">↗</span>
               </span>
@@ -60,7 +60,7 @@ const Category = () => {
             </div>
 
             <div className="relative z-10">
-              <span className="inline-flex items-center gap-3 px-5 py-3 rounded-full border border-[#171a19] group-hover:bg-[#171a19] group-hover:text-white text-[11px] font-extrabold uppercase tracking-[0.09em] transition-colors">
+              <span className="inline-flex items-center gap-3 px-5 py-3 rounded-full border border-[#171a19] group-hover:bg-[#171a19] group-hover:text-white text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.08em] transition-colors">
                 <span>{t("home.v5LeatherGoods", "Leather goods")}</span>
                 <span aria-hidden="true">↗</span>
               </span>
@@ -132,10 +132,10 @@ const Category = () => {
                 {dept.kicker}
               </span>
               <div className="relative z-10">
-                <h4 className="v5-serif text-xl sm:text-2xl text-[#171a19]">
+                <h4 className="v5-serif text-[22px] sm:text-[26px] text-[#171a19]">
                   {dept.title}
                 </h4>
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#113d30] mt-1">
+                <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-[0.1em] text-[#113d30] mt-1">
                   <span>{t("home.shopNow", "Explore")}</span>
                   <span aria-hidden="true">↗</span>
                 </span>

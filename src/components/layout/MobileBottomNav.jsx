@@ -153,7 +153,7 @@ const MobileBottomNav = () => {
                     </span>
                   )}
                 </span>
-                <span className="text-[9.5px] leading-none tracking-tight truncate max-w-[64px]">
+                <span className="text-[11px] sm:text-xs leading-none tracking-tight truncate max-w-[66px]">
                   {tab.label}
                 </span>
               </button>

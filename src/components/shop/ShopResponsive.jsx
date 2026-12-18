@@ -53,7 +53,7 @@ const ShopResponsive = () => {
         <button
           type="button"
           onClick={handleShowSlide}
-          className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] hover:opacity-70 focus:outline-none cursor-pointer px-2.5 py-1.5 border border-gray-200 rounded"
+          className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.12em] hover:opacity-70 focus:outline-none cursor-pointer px-2.5 py-1.5 border border-gray-200 rounded"
         >
           {showSlide ? (
             <GoX className="h-4 w-4" />
@@ -66,13 +66,13 @@ const ShopResponsive = () => {
         {showSlide && (
           <div className="absolute left-0 top-14 bg-white border border-gray-200 rounded-lg shadow-2xl z-30 max-h-[75vh] overflow-y-auto p-3">
             <div className="flex items-center justify-between pb-2 mb-2 border-b border-gray-100">
-              <span className="text-xs font-bold uppercase text-gray-500">
+              <span className="text-sm font-bold uppercase text-gray-500">
                 Filter Products
               </span>
               <button
                 type="button"
                 onClick={() => setshowSlide(false)}
-                className="text-xs font-semibold text-gray-700 px-2 py-0.5 border border-gray-200 rounded cursor-pointer"
+                className="text-sm font-semibold text-gray-700 px-2 py-0.5 border border-gray-200 rounded cursor-pointer"
               >
                 Done
               </button>
@@ -132,7 +132,7 @@ const ShopResponsive = () => {
           <p className="text-sm font-semibold text-gray-800">
             No products matched your current filter criteria.
           </p>
-          <p className="text-xs text-gray-500 mt-1 mb-4">
+          <p className="text-sm text-gray-500 mt-1 mb-4">
             Try clearing your search keyword or adjusting the price range.
           </p>
           <button
@@ -142,7 +142,7 @@ const ShopResponsive = () => {
               setSearchParams({});
               setInitialPage(1);
             }}
-            className="bg-gray-900 text-white text-xs font-semibold uppercase px-5 py-2.5 rounded cursor-pointer"
+            className="bg-gray-900 text-white text-sm font-semibold uppercase px-5 py-2.5 rounded cursor-pointer"
           >
             Reset All Filters
           </button>
@@ -168,7 +168,7 @@ const ShopResponsive = () => {
                         <em className="italic">your way.</em>
                       </h3>
                     </div>
-                    <span className="relative z-10 inline-flex items-center gap-2 self-start px-3.5 py-2 rounded-full border border-[#171a19] text-[9.5px] font-extrabold uppercase tracking-[0.12em]">
+                    <span className="relative z-10 inline-flex items-center gap-2 self-start px-3.5 py-2 rounded-full border border-[#171a19] text-xs font-extrabold uppercase tracking-[0.12em]">
                       Silhouette Edit ↗
                     </span>
                     <img
@@ -187,7 +187,7 @@ const ShopResponsive = () => {
           </div>
 
           <div className="text-center mt-8">
-            <h3 className="text-xs font-medium text-gray-600 mb-2">
+            <h3 className="text-sm font-medium text-gray-600 mb-2">
               SHOWING {visibleCount} OF {AllProduct.length} ITEMS
             </h3>
 

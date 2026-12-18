@@ -448,7 +448,7 @@ const BillingInformation = () => {
           <h2 className="text-lg font-bold text-gray-900 uppercase">
             Your Checkout Bag Is Empty
           </h2>
-          <p className="text-xs text-gray-500 mt-1.5 mb-6">
+          <p className="text-sm text-gray-500 mt-1.5 mb-6">
             Add products to your shopping bag before proceeding to billing and
             payment.
           </p>
@@ -456,14 +456,14 @@ const BillingInformation = () => {
             <button
               type="button"
               onClick={() => navigate("/shop")}
-              className="min-h-[44px] px-6 py-2.5 bg-gray-900 text-white text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer hover:bg-gray-800"
+              className="min-h-[44px] px-6 py-2.5 bg-gray-900 text-white text-sm font-bold uppercase tracking-wider rounded-lg cursor-pointer hover:bg-gray-800"
             >
               Continue Shopping
             </button>
             <button
               type="button"
               onClick={() => navigate("/cart")}
-              className="min-h-[44px] px-5 py-2.5 border border-gray-300 text-gray-800 text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer hover:bg-gray-50"
+              className="min-h-[44px] px-5 py-2.5 border border-gray-300 text-gray-800 text-sm font-bold uppercase tracking-wider rounded-lg cursor-pointer hover:bg-gray-50"
             >
               View Cart
             </button>
@@ -513,7 +513,7 @@ const BillingInformation = () => {
               className="w-full border border-gray-300 rounded-md px-4 py-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
             />
             <div className="relative">
-              <label className="block text-xs text-primary px-1 mb-1 absolute left-5 -top-1.5 z-10 bg-white">
+              <label className="block text-sm text-primary px-1 mb-1 absolute left-5 -top-1.5 z-10 bg-white">
                 Country / Region *
               </label>
               <div className="relative">

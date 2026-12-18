@@ -134,8 +134,8 @@ export default function VariantWaitlistModal({
             />
           )}
           <div className="min-w-0">
-            <p className="text-xs font-bold text-gray-900 truncate">{product.title}</p>
-            <p className="text-xs text-amber-900 font-semibold mt-0.5">
+            <p className="text-sm font-bold text-gray-900 truncate">{product.title}</p>
+            <p className="text-sm text-amber-900 font-semibold mt-0.5">
               Variant: <span data-testid="waitlist-variant-label">{variantBadge}</span> • Out of Stock
             </p>
           </div>
@@ -143,7 +143,7 @@ export default function VariantWaitlistModal({
 
         {submittedRecord ? (
           <div className="mt-4 space-y-3" data-testid="waitlist-confirmation-view">
-            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-1.5">
+            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 space-y-1.5">
               <p className="font-bold text-sm flex items-center gap-1.5 text-emerald-900">
                 <CheckCircle2 size={16} /> Status: {submittedRecord.status}
               </p>
@@ -154,7 +154,7 @@ export default function VariantWaitlistModal({
                 Variant: <strong>{variantBadge}</strong> × {submittedRecord.requestedQty} unit(s)
               </p>
               <p>Contact: {submittedRecord.contactMasked}</p>
-              <p className="text-[11px] text-emerald-800 pt-1 border-t border-emerald-200/70">
+              <p className="text-xs text-emerald-800 pt-1 border-t border-emerald-200/70">
                 {disclaimerText}
               </p>
             </div>
@@ -166,7 +166,7 @@ export default function VariantWaitlistModal({
                   disabled={submitting}
                   onClick={handleWithdrawNow}
                   data-testid="waitlist-opt-out-btn"
-                  className="text-xs font-semibold text-red-600 hover:underline cursor-pointer"
+                  className="text-sm font-semibold text-red-600 hover:underline cursor-pointer"
                 >
                   Withdraw Consent &amp; Opt Out
                 </button>
@@ -174,14 +174,14 @@ export default function VariantWaitlistModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="ml-auto bg-gray-900 text-white text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-xl cursor-pointer"
+                className="ml-auto bg-gray-900 text-white text-sm font-bold uppercase tracking-wider px-5 py-2.5 rounded-xl cursor-pointer"
               >
                 Done
               </button>
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-4 space-y-3.5 text-xs">
+          <form onSubmit={handleSubmit} className="mt-4 space-y-3.5 text-sm">
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="wl-qty" className="block font-semibold text-gray-700 mb-1">
@@ -325,7 +325,7 @@ export default function VariantWaitlistModal({
               </label>
             </div>
 
-            <p className="text-[11px] text-gray-500 flex items-center gap-1.5">
+            <p className="text-xs text-gray-500 flex items-center gap-1.5">
               <ShieldCheck size={14} className="text-emerald-600 shrink-0" />
               Contact data is encrypted at rest and retained for up to 90 days. You can opt out anytime from your profile or alert token.
             </p>
@@ -334,7 +334,7 @@ export default function VariantWaitlistModal({
               type="submit"
               disabled={submitting}
               data-testid="waitlist-submit-btn"
-              className="w-full bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider py-3 rounded-xl cursor-pointer"
+              className="w-full bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white text-sm font-bold uppercase tracking-wider py-3 rounded-xl cursor-pointer"
             >
               {submitting ? "Submitting Request..." : "Notify Me When Back In Stock"}
             </button>

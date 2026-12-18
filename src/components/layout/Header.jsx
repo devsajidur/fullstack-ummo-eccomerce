@@ -312,7 +312,7 @@ const Header = () => {
 
   return (
     <>
-      <div className="bg-[#163d34] text-[#e8f6dc] min-h-[28px] px-3 py-1.5 flex items-center justify-center text-[9px] sm:text-[10px] font-extrabold uppercase tracking-[0.18em] text-center">
+      <div className="bg-[#163d34] text-[#e8f6dc] min-h-[30px] px-3 py-1.5 flex items-center justify-center text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.11em] text-center">
         <span>
           {t(
             "header.v5DropBar",
@@ -366,7 +366,7 @@ const Header = () => {
                 onClick={toggleLang}
                 aria-label="Toggle language between English and Bangla"
                 data-testid="mobile-header-locale-toggle"
-                className="min-h-[30px] px-2 rounded-full border border-[#d9dbd4] bg-[#fffefa] text-[10px] font-extrabold text-[#113d30] cursor-pointer"
+                className="min-h-[32px] px-2.5 rounded-full border border-[#d9dbd4] bg-[#fffefa] text-xs font-extrabold text-[#113d30] cursor-pointer"
               >
                 {lang === "bn" ? "EN" : "বাংলা"}
               </button>
@@ -375,7 +375,7 @@ const Header = () => {
             <Link
               to="/"
               aria-label="UOMO Storefront Home"
-              className="v5-wordmark text-[23px] text-[#171a19] shrink-0 select-none"
+              className="v5-wordmark text-[24px] text-[#171a19] shrink-0 select-none"
             >
               UOM<span className="text-[#d72e3d]">O</span>
             </Link>
@@ -401,7 +401,7 @@ const Header = () => {
                 type="button"
                 aria-label={`Open Shopping Bag (${totalCartItems})`}
                 onClick={openCartDrawerWithFocusSave}
-                className="bg-[#113d30] hover:bg-[#082d25] text-white rounded-full px-3 py-2 text-[9.5px] font-extrabold uppercase tracking-[0.1em] inline-flex items-center gap-1 cursor-pointer"
+                className="bg-[#113d30] hover:bg-[#082d25] text-white rounded-full px-3 py-2 text-xs font-extrabold uppercase tracking-[0.08em] inline-flex items-center gap-1 cursor-pointer"
               >
                 <span>BAG</span>
                 <span data-testid="mobile-header-cart-count">

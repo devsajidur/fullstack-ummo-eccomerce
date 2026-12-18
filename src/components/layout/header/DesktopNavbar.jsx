@@ -25,15 +25,15 @@ export default function DesktopNavbar({
   const formattedBagCount = String(totalCartItems).padStart(2, "0");
 
   return (
-    <div className="hidden lg:grid grid-cols-[1fr_auto_1fr] items-center h-[70px] px-6 xl:px-12">
+    <div className="hidden lg:grid grid-cols-[1fr_auto_1fr] items-center h-[72px] px-6 xl:px-12">
       {/* Left Editorial Navigation */}
       <nav aria-label="Main desktop navigation">
-        <ul className="flex items-center gap-5 xl:gap-7">
+        <ul className="flex items-center gap-4 xl:gap-6">
           <li>
             <NavLink
               to="/shop"
               className={({ isActive }) =>
-                `text-[11px] font-extrabold uppercase tracking-[0.13em] py-1.5 transition-colors ${
+                `text-[13px] xl:text-sm font-extrabold uppercase tracking-[0.08em] py-1.5 transition-colors ${
                   isActive
                     ? "text-[#113d30] border-b-2 border-[#113d30]"
                     : "text-[#171a19] hover:text-[#155c42]"
@@ -46,7 +46,7 @@ export default function DesktopNavbar({
           <li>
             <NavLink
               to="/shop?category=mens-shoes"
-              className="text-[11px] font-extrabold uppercase tracking-[0.13em] py-1.5 text-[#171a19] hover:text-[#155c42] transition-colors"
+              className="text-[13px] xl:text-sm font-extrabold uppercase tracking-[0.08em] py-1.5 text-[#171a19] hover:text-[#155c42] transition-colors"
             >
               {t("nav.footwear", "Footwear")}
             </NavLink>
@@ -55,7 +55,7 @@ export default function DesktopNavbar({
             <NavLink
               to="/category/women"
               className={({ isActive }) =>
-                `text-[11px] font-extrabold uppercase tracking-[0.13em] py-1.5 transition-colors ${
+                `text-[13px] xl:text-sm font-extrabold uppercase tracking-[0.08em] py-1.5 transition-colors ${
                   isActive
                     ? "text-[#113d30] border-b-2 border-[#113d30]"
                     : "text-[#171a19] hover:text-[#155c42]"
@@ -69,7 +69,7 @@ export default function DesktopNavbar({
             <NavLink
               to="/category/men"
               className={({ isActive }) =>
-                `text-[11px] font-extrabold uppercase tracking-[0.13em] py-1.5 transition-colors ${
+                `text-[13px] xl:text-sm font-extrabold uppercase tracking-[0.08em] py-1.5 transition-colors ${
                   isActive
                     ? "text-[#113d30] border-b-2 border-[#113d30]"
                     : "text-[#171a19] hover:text-[#155c42]"
@@ -83,7 +83,7 @@ export default function DesktopNavbar({
             <NavLink
               to="/category/kids"
               className={({ isActive }) =>
-                `text-[11px] font-extrabold uppercase tracking-[0.13em] py-1.5 transition-colors ${
+                `text-[13px] xl:text-sm font-extrabold uppercase tracking-[0.08em] py-1.5 transition-colors ${
                   isActive
                     ? "text-[#113d30] border-b-2 border-[#113d30]"
                     : "text-[#171a19] hover:text-[#155c42]"
@@ -97,7 +97,7 @@ export default function DesktopNavbar({
             <NavLink
               to="/discounts"
               className={({ isActive }) =>
-                `text-[11px] font-extrabold uppercase tracking-[0.13em] px-3 py-1 rounded-full transition-colors ${
+                `text-xs xl:text-[13px] font-extrabold uppercase tracking-[0.08em] px-3.5 py-1.5 rounded-full transition-colors ${
                   isActive
                     ? "bg-[#155c42] text-white"
                     : "bg-[#e0f1cd] text-[#113d30] hover:bg-[#d2ebc0]"
@@ -114,7 +114,7 @@ export default function DesktopNavbar({
       <Link
         to="/"
         aria-label="UOMO Storefront Home"
-        className="v5-wordmark text-[26px] text-[#171a19] select-none px-4"
+        className="v5-wordmark text-[28px] xl:text-[30px] text-[#171a19] select-none px-4"
       >
         UOM<span className="text-[#d72e3d]">O</span>
       </Link>
@@ -126,7 +126,7 @@ export default function DesktopNavbar({
           onClick={toggleLang}
           aria-label="Toggle language between English and Bangla"
           data-testid="desktop-locale-toggle"
-          className="text-[11px] font-extrabold px-3 py-1.5 rounded-full border border-[#d9dbd4] hover:border-[#113d30] text-[#171a19] cursor-pointer transition-colors"
+          className="text-xs font-extrabold px-3.5 py-1.5 rounded-full border border-[#d9dbd4] hover:border-[#113d30] text-[#171a19] cursor-pointer transition-colors"
         >
           {lang === "bn" ? "EN" : "বাংলা"}
         </button>
@@ -186,15 +186,15 @@ export default function DesktopNavbar({
                           className="w-11 h-11 rounded object-contain bg-[#e6ece6] p-1 shrink-0"
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-[#171a19] truncate">
+                          <p className="text-sm font-bold text-[#171a19] truncate">
                             {item.title}
                           </p>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-xs font-extrabold text-[#113d30]">
+                            <span className="text-sm font-extrabold text-[#113d30]">
                               ${ds.effectivePrice.toFixed(2)}
                             </span>
                             {ds.isDiscountActive && (
-                              <span className="text-[11px] text-[#7c827a] line-through">
+                              <span className="text-xs text-[#7c827a] line-through">
                                 ${ds.regularPrice.toFixed(2)}
                               </span>
                             )}
@@ -257,7 +257,7 @@ export default function DesktopNavbar({
           type="button"
           aria-label={`Open Shopping Bag (${totalCartItems})`}
           onClick={onOpenCart}
-          className="ml-1 bg-[#113d30] hover:bg-[#082d25] text-white rounded-full px-4 py-2.5 text-[10px] font-extrabold uppercase tracking-[0.12em] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          className="ml-1 bg-[#113d30] hover:bg-[#082d25] text-white rounded-full px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.1em] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
         >
           <span>{t("nav.bag", "BAG")}</span>
           <span data-testid="desktop-header-cart-count">{formattedBagCount}</span>

@@ -58,7 +58,7 @@ export default function ProductImageGallery({
         <span className="v5-micro">UOMO / OBJECT NO. {idDisplay}</span>
         <div className="flex items-center gap-2.5">
           {discountState?.isDiscountActive && (
-            <span className="px-3 py-1 rounded-full bg-[#e4fa9c] text-[#0b3326] text-[10px] font-extrabold uppercase tracking-wider">
+            <span className="px-3 py-1 rounded-full bg-[#e4fa9c] text-[#0b3326] text-xs font-extrabold uppercase tracking-wider">
               -{discountState.discountPercentage ?? discountState.discountPercent}% OFF
             </span>
           )}
@@ -156,7 +156,7 @@ export default function ProductImageGallery({
               type="button"
               onClick={() => setShowVideo(true)}
               aria-label="Play product video"
-              className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-[#101e19] text-[#e4fa9c] flex flex-col items-center justify-center shrink-0 cursor-pointer text-[9px] font-extrabold"
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-[#101e19] text-[#e4fa9c] flex flex-col items-center justify-center shrink-0 cursor-pointer text-xs font-extrabold"
             >
               <Play size={14} />
               <span>VIDEO</span>

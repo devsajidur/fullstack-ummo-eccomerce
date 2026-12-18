@@ -42,7 +42,7 @@ export default function FeaturedProductPicker({
           <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider">
             3. Curated Featured Products ({selectedProducts.length} Selected)
           </h3>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-sm text-gray-500 mt-0.5">
             Select the exact products customers will see when they click &ldquo;
             {ctaText || "SHOP NOW"}&rdquo; on the Featured Collection banner.
           </p>
@@ -51,7 +51,7 @@ export default function FeaturedProductPicker({
           <button
             type="button"
             onClick={onClearSelection}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-red-600 hover:underline cursor-pointer"
           >
             <Trash2 size={13} /> Clear Selection
           </button>
@@ -63,7 +63,7 @@ export default function FeaturedProductPicker({
           {selectedProducts.map((item) => (
             <span
               key={item.id}
-              className="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-gray-800 shadow-2xs"
+              className="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-800 shadow-2xs"
             >
               <img
                 src={item.thumbnail}
@@ -95,13 +95,13 @@ export default function FeaturedProductPicker({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search products by title, brand, SKU, or ID..."
-            className="w-full border border-gray-300 rounded-xl pl-9 pr-3.5 py-2.5 text-xs sm:text-sm"
+            className="w-full border border-gray-300 rounded-xl pl-9 pr-3.5 py-2.5 text-sm"
           />
         </div>
         <select
           value={deptFilter}
           onChange={(e) => setDeptFilter(e.target.value)}
-          className="border border-gray-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm bg-white"
+          className="border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm bg-white"
         >
           <option value="all">All Departments</option>
           {departments.map((d) => (
@@ -144,18 +144,18 @@ export default function FeaturedProductPicker({
                 className="w-12 h-12 rounded-lg object-cover bg-gray-100 shrink-0"
               />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-gray-900 truncate">
+                <p className="text-sm font-bold text-gray-900 truncate">
                   {item.title}
                 </p>
-                <p className="text-[11px] text-gray-500 capitalize truncate">
+                <p className="text-xs text-gray-500 capitalize truncate">
                   {item.department} • #{item.id}
                 </p>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="text-xs font-bold text-gray-900">
+                  <span className="text-sm font-bold text-gray-900">
                     ${salePrice}
                   </span>
                   {effectivePct > 0 && (
-                    <span className="text-[10px] line-through text-gray-400">
+                    <span className="text-xs line-through text-gray-400">
                       ${regPrice.toFixed(2)}
                     </span>
                   )}

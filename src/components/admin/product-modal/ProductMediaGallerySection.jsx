@@ -75,7 +75,7 @@ export default function ProductMediaGallerySection({
           Product Image Gallery ({galleryImages.length} Images)
         </label>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex items-center gap-1.5 bg-gray-900 hover:bg-black text-white px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 bg-gray-900 hover:bg-black text-white px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
             <UploadCloud size={13} />
             {uploadingField === "thumbnail"
               ? "Uploading..."
@@ -95,7 +95,7 @@ export default function ProductMediaGallerySection({
             />
           </label>
 
-          <label className="inline-flex items-center gap-1.5 bg-[#142A22] hover:bg-[#0D0E11] text-white px-3 min-h-[38px] rounded-lg text-[11px] font-bold cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 bg-[#142A22] hover:bg-[#0D0E11] text-white px-3 min-h-[38px] rounded-lg text-xs font-bold cursor-pointer">
             <Camera size={13} />
             {uploadingField === "cameraShot"
               ? "Uploading..."
@@ -116,7 +116,7 @@ export default function ProductMediaGallerySection({
             />
           </label>
 
-          <label className="inline-flex items-center gap-1.5 border border-gray-900 text-gray-900 hover:bg-gray-100 px-3 min-h-[38px] rounded-lg text-[11px] font-bold cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 border border-gray-900 text-gray-900 hover:bg-gray-100 px-3 min-h-[38px] rounded-lg text-xs font-bold cursor-pointer">
             <ImagePlus size={13} />
             {uploadingField === "galleryImage"
               ? "Uploading..."
@@ -176,7 +176,7 @@ export default function ProductMediaGallerySection({
       </div>
 
       {uploadStatusMsg && (
-        <p className="text-[11px] font-semibold text-emerald-700">
+        <p className="text-xs font-semibold text-emerald-700">
           {uploadStatusMsg}
         </p>
       )}
@@ -204,7 +204,7 @@ export default function ProductMediaGallerySection({
                     type="button"
                     onClick={() => handleSetPrimaryImage(imgUrl)}
                     title="Set as primary thumbnail"
-                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase cursor-pointer ${
+                    className={`px-1.5 py-0.5 rounded text-xs font-bold uppercase cursor-pointer ${
                       isPrimary
                         ? "bg-gray-900 text-white"
                         : "bg-gray-200 text-gray-700 hover:bg-gray-300"

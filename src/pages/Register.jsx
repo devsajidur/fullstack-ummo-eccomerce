@@ -238,7 +238,7 @@ export default function Register() {
             <h1 className="text-xl sm:text-2xl text-primary font-bold uppercase tracking-wider">
               Create Customer Account
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 mt-1.5">
+            <p className="text-sm text-gray-500 mt-1.5">
               Register to track your orders, save delivery addresses, and checkout faster.
             </p>
           </div>
@@ -248,7 +248,7 @@ export default function Register() {
             <div className="relative">
               <label
                 htmlFor="customer-register-name"
-                className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5"
+                className="block text-sm font-bold uppercase tracking-wider text-gray-700 mb-1.5"
               >
                 Full Name *
               </label>
@@ -269,7 +269,7 @@ export default function Register() {
                 } rounded-lg text-sm text-primary focus:border-primary outline-none transition-colors`}
               />
               {nameError && (
-                <p className="text-red-600 text-xs mt-1 font-medium">
+                <p className="text-red-600 text-sm mt-1 font-medium">
                   {nameError}
                 </p>
               )}
@@ -279,7 +279,7 @@ export default function Register() {
             <div className="relative">
               <label
                 htmlFor="customer-register-email"
-                className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5"
+                className="block text-sm font-bold uppercase tracking-wider text-gray-700 mb-1.5"
               >
                 Email Address *
               </label>
@@ -300,7 +300,7 @@ export default function Register() {
                 } rounded-lg text-sm text-primary focus:border-primary outline-none transition-colors`}
               />
               {emailError && (
-                <p className="text-red-600 text-xs mt-1 font-medium">
+                <p className="text-red-600 text-sm mt-1 font-medium">
                   {emailError}
                 </p>
               )}
@@ -310,7 +310,7 @@ export default function Register() {
             <div className="relative">
               <label
                 htmlFor="customer-register-password"
-                className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5"
+                className="block text-sm font-bold uppercase tracking-wider text-gray-700 mb-1.5"
               >
                 Password * (Min 8 characters)
               </label>
@@ -342,13 +342,13 @@ export default function Register() {
                 </button>
               </div>
               {passwordError && (
-                <p className="text-red-600 text-xs mt-1 font-medium">
+                <p className="text-red-600 text-sm mt-1 font-medium">
                   {passwordError}
                 </p>
               )}
             </div>
 
-            <p className="text-xs leading-5 text-gray-500">
+            <p className="text-sm leading-5 text-gray-500">
               Your personal data will be used to support your shopping experience,
               manage access to your account, and fulfill orders securely.
             </p>
@@ -356,7 +356,7 @@ export default function Register() {
             {loading ? (
               <div
                 aria-label="Creating account"
-                className="w-full min-h-[48px] rounded-lg bg-primary text-white flex justify-center items-center gap-2 text-xs font-bold uppercase tracking-wider"
+                className="w-full min-h-[48px] rounded-lg bg-primary text-white flex justify-center items-center gap-2 text-sm font-bold uppercase tracking-wider"
               >
                 <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
                 <span>Creating Account...</span>
@@ -365,7 +365,7 @@ export default function Register() {
               <button
                 type="submit"
                 disabled={googleLoading}
-                className="w-full min-h-[48px] rounded-lg bg-primary hover:bg-gray-800 text-white cursor-pointer text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-60"
+                className="w-full min-h-[48px] rounded-lg bg-primary hover:bg-gray-800 text-white cursor-pointer text-sm font-bold uppercase tracking-wider transition-colors disabled:opacity-60"
               >
                 Create Account
               </button>
@@ -375,7 +375,7 @@ export default function Register() {
               type="button"
               disabled={googleLoading || loading}
               onClick={handleGoogleSignUp}
-              className="w-full min-h-[48px] rounded-lg bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 font-semibold text-xs uppercase tracking-wider flex items-center gap-2.5 justify-center cursor-pointer transition-colors disabled:opacity-60"
+              className="w-full min-h-[48px] rounded-lg bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 font-semibold text-sm uppercase tracking-wider flex items-center gap-2.5 justify-center cursor-pointer transition-colors disabled:opacity-60"
             >
               {googleLoading ? (
                 <>
@@ -393,14 +393,14 @@ export default function Register() {
             {googleAuthNotice && (
               <div
                 role="alert"
-                className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs leading-5 text-amber-900"
+                className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm leading-5 text-amber-900"
               >
                 {googleAuthNotice}
               </div>
             )}
 
             <div className="text-center pt-2 border-t border-gray-100">
-              <p className="text-xs sm:text-sm text-gray-600">
+              <p className="text-sm text-gray-600">
                 Already have an account?{" "}
                 <Link
                   to="/login"

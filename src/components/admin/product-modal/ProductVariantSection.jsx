@@ -115,7 +115,7 @@ export default function ProductVariantSection({ productForm, setProductForm }) {
               variantsTouched: true,
             });
           }}
-          className="px-2.5 py-1 rounded-md bg-white border border-gray-300 text-[11px] font-bold text-gray-700 hover:bg-gray-100 cursor-pointer"
+          className="px-2.5 py-1 rounded-md bg-white border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-100 cursor-pointer"
         >
           Auto-Match Category Defaults
         </button>
@@ -133,7 +133,7 @@ export default function ProductVariantSection({ productForm, setProductForm }) {
                 key={grp.id}
                 type="button"
                 onClick={() => handleApplySizePreset(grp.sizes)}
-                className={`px-2 py-1 rounded text-[10px] font-bold border cursor-pointer transition-colors ${
+                className={`px-2 py-1 rounded text-xs font-bold border cursor-pointer transition-colors ${
                   grp.id === "none"
                     ? "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
                     : "border-gray-300 bg-white text-gray-700 hover:border-gray-900"
@@ -150,7 +150,7 @@ export default function ProductVariantSection({ productForm, setProductForm }) {
             {activeSizes.map((sz) => (
               <span
                 key={sz}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-900 text-white text-[11px] font-bold"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-900 text-white text-xs font-bold"
               >
                 {sz}
                 <button
@@ -165,7 +165,7 @@ export default function ProductVariantSection({ productForm, setProductForm }) {
             ))}
           </div>
         ) : (
-          <p className="text-[11px] text-gray-500 italic">
+          <p className="text-xs text-gray-500 italic">
             No size options enabled — single-product page will hide the Size
             selector (ideal for groceries, bags, accessories, etc.).
           </p>
@@ -211,7 +211,7 @@ export default function ProductVariantSection({ productForm, setProductForm }) {
                 variantsTouched: true,
               })
             }
-            className="px-2 py-1 rounded text-[10px] font-bold border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 cursor-pointer"
+            className="px-2 py-1 rounded text-xs font-bold border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 cursor-pointer"
           >
             No Colors
           </button>
@@ -228,7 +228,7 @@ export default function ProductVariantSection({ productForm, setProductForm }) {
                 type="button"
                 onClick={() => handleTogglePaletteColor(preset)}
                 title={`Toggle ${preset.name}`}
-                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-[10px] font-semibold cursor-pointer transition-all ${
+                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-semibold cursor-pointer transition-all ${
                   selected
                     ? "border-gray-900 bg-gray-900 text-white"
                     : "border-gray-300 bg-white text-gray-700 hover:border-gray-500"
@@ -249,7 +249,7 @@ export default function ProductVariantSection({ productForm, setProductForm }) {
             {activeColors.map((col) => (
               <span
                 key={col.name}
-                className="inline-flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-full bg-white border border-gray-900 text-gray-900 text-[11px] font-bold shadow-2xs"
+                className="inline-flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-full bg-white border border-gray-900 text-gray-900 text-xs font-bold shadow-2xs"
               >
                 <span
                   style={{ backgroundColor: col.hex }}
@@ -268,7 +268,7 @@ export default function ProductVariantSection({ productForm, setProductForm }) {
             ))}
           </div>
         ) : (
-          <p className="text-[11px] text-gray-500 italic">
+          <p className="text-xs text-gray-500 italic">
             No color swatches enabled — single-product page will hide the Color
             selector.
           </p>

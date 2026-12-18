@@ -108,15 +108,15 @@ export default function ProductShareSheet({
             />
           )}
           <div className="min-w-0">
-            <p className="text-xs font-bold text-gray-900 truncate">{product.title}</p>
-            <p className="text-[11px] text-gray-500">
+            <p className="text-sm font-bold text-gray-900 truncate">{product.title}</p>
+            <p className="text-xs text-gray-500">
               Permanent canonical link • Zero private account data
             </p>
           </div>
         </div>
 
         {(selectedSize || selectedColor) && (
-          <label className="mt-3 flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
+          <label className="mt-3 flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
             <input
               type="checkbox"
               checked={includeVariant}
@@ -137,20 +137,20 @@ export default function ProductShareSheet({
             value={shareUrl}
             aria-label="Shareable canonical product URL"
             data-testid="share-canonical-url-input"
-            className="flex-1 bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs font-mono text-gray-800"
+            className="flex-1 bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-sm font-mono text-gray-800"
           />
           <button
             type="button"
             onClick={handleCopyLink}
             data-testid="share-copy-link-btn"
-            className="inline-flex items-center gap-1.5 bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold px-3.5 py-2.5 rounded-xl cursor-pointer shrink-0"
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
             {copied ? "Copied" : "Copy Link"}
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs font-semibold">
+        <div className="mt-4 grid grid-cols-2 gap-2.5 text-sm font-semibold">
           {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
             <button
               type="button"

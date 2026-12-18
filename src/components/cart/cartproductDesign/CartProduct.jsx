@@ -91,7 +91,7 @@ const CartProduct = (props) => {
                 {props.title}
               </h2>
               {variantLabelParts.length > 0 && (
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p className="text-sm text-gray-500 mt-0.5">
                   {variantLabelParts.join(" • ")}
                 </p>
               )}
@@ -110,14 +110,14 @@ const CartProduct = (props) => {
           {/* Mobile unit price */}
           <div className="flex sm:hidden items-center gap-2 mt-1">
             <span
-              className={`text-xs font-semibold ${
+              className={`text-sm font-semibold ${
                 pricing.isDiscountActive ? "text-[#D6001C]" : "text-gray-700"
               }`}
             >
               Unit: ${pricing.unitPrice.toFixed(2)}
             </span>
             {pricing.isDiscountActive && (
-              <span className="text-[11px] text-gray-400 line-through">
+              <span className="text-xs text-gray-400 line-through">
                 ${pricing.originalPrice.toFixed(2)}
               </span>
             )}
@@ -125,14 +125,14 @@ const CartProduct = (props) => {
 
           {/* Product-Specific Optional Message Editor */}
           <div className="mt-2.5 max-w-md">
-            <div className="flex items-center justify-between text-[11px] text-gray-500 mb-1">
+            <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
               <label
                 htmlFor={`cart-msg-${props.cartLineId || props.id}`}
                 className="inline-flex items-center gap-1 font-medium text-gray-600"
               >
                 <MessageSquare size={11} /> Message for this product (optional)
               </label>
-              <span className="font-mono text-[10px]">{itemMsg.length}/500</span>
+              <span className="font-mono text-xs">{itemMsg.length}/500</span>
             </div>
             <input
               id={`cart-msg-${props.cartLineId || props.id}`}
@@ -142,13 +142,13 @@ const CartProduct = (props) => {
               onChange={handleMessageChange}
               data-testid="cart-item-message-input"
               placeholder="Add note for this item (e.g. gift wrap, pack separately)..."
-              className="w-full border border-gray-200 rounded px-2.5 py-1.5 text-xs text-primary bg-gray-50/70 focus:bg-white focus:border-primary outline-none transition-colors"
+              className="w-full border border-gray-200 rounded px-2.5 py-1.5 text-sm text-primary bg-gray-50/70 focus:bg-white focus:border-primary outline-none transition-colors"
             />
           </div>
 
           {/* Per-Product Free Gift Status */}
           {freeGiftState.hasFreeGiftRule && freeGiftState.unlocked && (
-            <div className="mt-2 inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded-md text-xs">
+            <div className="mt-2 inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded-md text-sm">
               <Gift size={13} className="text-emerald-600 shrink-0" />
               <span className="font-semibold">
                 FREE GIFT: {freeGiftState.earnedGiftQty}×{" "}
@@ -164,7 +164,7 @@ const CartProduct = (props) => {
               <button
                 type="button"
                 onClick={handleIncrease}
-                className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 rounded cursor-pointer transition-colors"
+                className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 rounded cursor-pointer transition-colors"
               >
                 <Gift size={12} /> Buy {freeGiftState.minBuyQty} to get{" "}
                 {freeGiftState.giftQtyPerBundle}× {freeGiftState.giftName} FREE
@@ -185,7 +185,7 @@ const CartProduct = (props) => {
         </span>
         {pricing.isDiscountActive && (
           <div className="flex items-center justify-end gap-1 mt-0.5">
-            <span className="text-xs text-gray-400 line-through">
+            <span className="text-sm text-gray-400 line-through">
               ${pricing.originalPrice.toFixed(2)}
             </span>
           </div>
@@ -229,7 +229,7 @@ const CartProduct = (props) => {
           {atMaxStock && (
             <span
               data-testid="cart-stock-cap-msg"
-              className="text-[10px] font-medium text-amber-700 mt-1"
+              className="text-xs font-medium text-amber-700 mt-1"
             >
               Max stock ({maxStock})
             </span>

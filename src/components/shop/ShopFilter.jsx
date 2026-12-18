@@ -89,7 +89,7 @@ export default function ShopFilter({ setCurrentPage = () => {} }) {
       {/* Active Filter Reset Banner */}
       {hasActiveFilters && (
         <div className="mb-4 p-3 bg-gray-100 rounded-md flex items-center justify-between">
-          <span className="text-xs font-semibold text-gray-700">
+          <span className="text-sm font-semibold text-gray-700">
             Active Filters
           </span>
           <button
@@ -98,7 +98,7 @@ export default function ShopFilter({ setCurrentPage = () => {} }) {
               dispatch(resetShopOptions());
               setCurrentPage(1);
             }}
-            className="text-xs font-bold text-red-600 hover:underline cursor-pointer"
+            className="text-sm font-bold text-red-600 hover:underline cursor-pointer"
           >
             Reset All
           </button>
@@ -119,7 +119,7 @@ export default function ShopFilter({ setCurrentPage = () => {} }) {
               value={options.searchQuery || ""}
               onChange={(e) => updateOptions({ searchQuery: e.target.value })}
               placeholder="Keyword, SKU, category..."
-              className="w-full border border-gray-300 py-2 pl-3 pr-8 text-xs xl:text-sm text-primary placeholder-gray outline-none focus:border-primary rounded-sm"
+              className="w-full border border-gray-300 py-2 pl-3 pr-8 text-sm xl:text-sm text-primary placeholder-gray outline-none focus:border-primary rounded-sm"
             />
             <FiSearch
               size={15}
@@ -145,7 +145,7 @@ export default function ShopFilter({ setCurrentPage = () => {} }) {
               onClick={() => updateOptions({ category: "" })}
             >
               <span>All Categories</span>
-              <span className="text-[11px] text-gray-600">
+              <span className="text-xs text-gray-600">
                 ({Products.length})
               </span>
             </li>
@@ -164,7 +164,7 @@ export default function ShopFilter({ setCurrentPage = () => {} }) {
                   >
                     {cat.replace(/-/g, " ")}
                   </button>
-                  <span className="text-[11px] text-gray-600">({count})</span>
+                  <span className="text-xs text-gray-600">({count})</span>
                 </li>
               );
             })}
@@ -186,7 +186,7 @@ export default function ShopFilter({ setCurrentPage = () => {} }) {
                 key={ratingVal}
                 type="button"
                 onClick={() => updateOptions({ minRating: ratingVal })}
-                className={`flex items-center justify-between w-full text-xs xl:text-sm py-1 cursor-pointer ${
+                className={`flex items-center justify-between w-full text-sm xl:text-sm py-1 cursor-pointer ${
                   (options.minRating || 0) === ratingVal
                     ? "font-bold text-black"
                     : "text-gray-600"
@@ -196,14 +196,14 @@ export default function ShopFilter({ setCurrentPage = () => {} }) {
                   {ratingVal > 0 ? `★ ${ratingVal}+ & Up` : "All Ratings"}
                 </span>
                 {(options.minRating || 0) === ratingVal && (
-                  <span className="text-[10px] bg-black text-white px-2 py-0.5 rounded">
+                  <span className="text-xs bg-black text-white px-2 py-0.5 rounded">
                     Active
                   </span>
                 )}
               </button>
             ))}
 
-            <label className="flex items-center gap-2.5 pt-2 border-t border-gray-100 text-xs xl:text-sm cursor-pointer">
+            <label className="flex items-center gap-2.5 pt-2 border-t border-gray-100 text-sm xl:text-sm cursor-pointer">
               <input
                 type="checkbox"
                 checked={Boolean(options.inStockOnly)}
@@ -233,7 +233,7 @@ export default function ShopFilter({ setCurrentPage = () => {} }) {
                 value={brandSearch}
                 onChange={(e) => setBrandSearch(e.target.value)}
                 placeholder="Filter brands..."
-                className="w-full border border-gray-300 py-2 pl-3 pr-9 text-xs xl:text-sm text-primary placeholder-gray outline-none focus:border-primary"
+                className="w-full border border-gray-300 py-2 pl-3 pr-9 text-sm xl:text-sm text-primary placeholder-gray outline-none focus:border-primary"
               />
               <FiSearch
                 size={15}
@@ -277,7 +277,7 @@ export default function ShopFilter({ setCurrentPage = () => {} }) {
         {openSections.price && (
           <div className="mt-5 space-y-4">
             <div>
-              <div className="flex items-center justify-between text-xs xl:text-sm mb-1">
+              <div className="flex items-center justify-between text-sm xl:text-sm mb-1">
                 <label htmlFor="shop-min-price-range" className="text-primary font-medium">
                   Min Price
                 </label>
@@ -297,7 +297,7 @@ export default function ShopFilter({ setCurrentPage = () => {} }) {
               />
             </div>
             <div>
-              <div className="flex items-center justify-between text-xs xl:text-sm mb-1">
+              <div className="flex items-center justify-between text-sm xl:text-sm mb-1">
                 <label htmlFor="shop-max-price-range" className="text-primary font-medium">
                   Max Price
                 </label>

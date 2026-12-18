@@ -118,7 +118,7 @@ export default function ProfileReturnsAndLockerTab({
 
   return (
     <div
-      className="space-y-6 text-xs"
+      className="space-y-6 text-sm"
       data-testid="profile-returns-and-locker-tab"
     >
       {/* Saved Shopping Locker (Wishlist) */}
@@ -132,7 +132,7 @@ export default function ProfileReturnsAndLockerTab({
           </h3>
           <Link
             to="/shop"
-            className="hybrid-mono text-[11px] font-bold uppercase tracking-wider text-[#142A22] underline"
+            className="hybrid-mono text-xs font-bold uppercase tracking-wider text-[#142A22] underline"
           >
             Browse Archive
           </Link>
@@ -177,7 +177,7 @@ export default function ProfileReturnsAndLockerTab({
                         ${ds.effectivePrice.toFixed(2)}
                       </span>
                       {ds.isDiscountActive && (
-                        <span className="text-[11px] text-[#75746E] line-through">
+                        <span className="text-xs text-[#75746E] line-through">
                           ${ds.regularPrice.toFixed(2)}
                         </span>
                       )}
@@ -186,7 +186,7 @@ export default function ProfileReturnsAndLockerTab({
                       <button
                         type="button"
                         onClick={() => handleMoveWishToBag(item)}
-                        className="inline-flex items-center gap-1 px-2.5 min-h-[32px] bg-[#142A22] hover:bg-[#0D0E11] text-white text-[11px] font-bold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 min-h-[32px] bg-[#142A22] hover:bg-[#0D0E11] text-white text-xs font-bold cursor-pointer"
                       >
                         <ShoppingBag size={12} /> + Bag
                       </button>
@@ -232,7 +232,7 @@ export default function ProfileReturnsAndLockerTab({
                   value={selectedOrderId}
                   onChange={(e) => setSelectedOrderId(e.target.value)}
                   data-testid="rma-order-select"
-                  className="w-full min-h-[42px] border border-[#D8D5CC] bg-white px-3 text-xs font-semibold"
+                  className="w-full min-h-[42px] border border-[#D8D5CC] bg-white px-3 text-sm font-semibold"
                 >
                   {eligibleOrders.map((o) => {
                     const oid = String(o.orderId || o.id);
@@ -254,7 +254,7 @@ export default function ProfileReturnsAndLockerTab({
                 <select
                   value={resolutionType}
                   onChange={(e) => setResolutionType(e.target.value)}
-                  className="w-full min-h-[42px] border border-[#D8D5CC] bg-white px-3 text-xs font-semibold"
+                  className="w-full min-h-[42px] border border-[#D8D5CC] bg-white px-3 text-sm font-semibold"
                 >
                   <option value="REFUND">Monetary Refund (Original Payment)</option>
                   <option value="EXCHANGE">Size / Variant Exchange</option>
@@ -273,7 +273,7 @@ export default function ProfileReturnsAndLockerTab({
                   onChange={(e) => setReason(e.target.value)}
                   data-testid="rma-reason-input"
                   placeholder="E.g., Size fit too snug, damaged outer box..."
-                  className="w-full min-h-[42px] border border-[#D8D5CC] px-3 text-xs"
+                  className="w-full min-h-[42px] border border-[#D8D5CC] px-3 text-sm"
                 />
               </div>
 
@@ -286,7 +286,7 @@ export default function ProfileReturnsAndLockerTab({
                   value={customerNotes}
                   onChange={(e) => setCustomerNotes(e.target.value)}
                   placeholder="Condition notes or preferred replacement size..."
-                  className="w-full border border-[#D8D5CC] p-2.5 text-xs"
+                  className="w-full border border-[#D8D5CC] p-2.5 text-sm"
                 />
               </div>
 
@@ -311,7 +311,7 @@ export default function ProfileReturnsAndLockerTab({
             <button
               type="button"
               onClick={loadReturns}
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#142A22] cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#142A22] cursor-pointer"
             >
               <RefreshCcw size={12} className={loadingReturns ? "animate-spin" : ""} />
               Refresh
@@ -334,7 +334,7 @@ export default function ProfileReturnsAndLockerTab({
                       {rma.returnId}
                     </span>
                     <span
-                      className={`hybrid-mono px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                      className={`hybrid-mono px-2 py-0.5 text-xs font-extrabold uppercase ${
                         rma.status === "COMPLETED" || rma.status === "APPROVED"
                           ? "bg-emerald-100 text-emerald-900"
                           : rma.status === "REJECTED"
@@ -345,7 +345,7 @@ export default function ProfileReturnsAndLockerTab({
                       {rma.status}
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#4A4945]">
+                  <div className="text-xs text-[#4A4945]">
                     Order <strong>#{rma.orderId}</strong> • {rma.resolutionType} •{" "}
                     <span className="hybrid-mono font-bold">
                       ${Number(rma.refundedAmount ?? rma.requestedRefundAmount ?? 0).toFixed(2)} USD
@@ -353,7 +353,7 @@ export default function ProfileReturnsAndLockerTab({
                   </div>
                   <p className="text-[#121316] font-medium">{rma.reason}</p>
                   {rma.adminNotes && (
-                    <p className="text-[11px] text-[#142A22] bg-[#E6F1EC] px-2.5 py-1.5">
+                    <p className="text-xs text-[#142A22] bg-[#E6F1EC] px-2.5 py-1.5">
                       <strong>Atelier Care Note:</strong> {rma.adminNotes}
                     </p>
                   )}

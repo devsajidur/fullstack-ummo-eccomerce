@@ -67,7 +67,7 @@ export default function MobileNavDrawer({
               onClick={toggleLang}
               aria-label="Toggle language between English and Bangla"
               data-testid="mobile-locale-toggle"
-              className="text-[11px] font-bold px-2.5 py-1 rounded-full border border-gray-300 text-gray-800 cursor-pointer"
+              className="text-xs font-bold px-2.5 py-1 rounded-full border border-gray-300 text-gray-800 cursor-pointer"
             >
               {lang === "bn" ? "EN" : "বাংলা"}
             </button>
@@ -89,7 +89,7 @@ export default function MobileNavDrawer({
               value={searchValue}
               onChange={onSearchInput}
               placeholder={t("nav.searchPlaceholder", "Search products...")}
-              className="w-full h-10 pl-3.5 pr-9 rounded-lg border border-gray-300 bg-white text-xs text-gray-900 outline-none focus:border-gray-900"
+              className="w-full h-10 pl-3.5 pr-9 rounded-lg border border-gray-300 bg-white text-sm text-gray-900 outline-none focus:border-gray-900"
             />
             <button
               type="submit"
@@ -121,10 +121,10 @@ export default function MobileNavDrawer({
                       className="w-9 h-9 rounded object-cover bg-gray-100 shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-gray-900 truncate">
+                      <p className="text-sm font-semibold text-gray-900 truncate">
                         {item.title}
                       </p>
-                      <p className="text-[11px] font-bold text-[#C32929]">
+                      <p className="text-xs font-bold text-[#C32929]">
                         ${ds.effectivePrice.toFixed(2)}
                       </p>
                     </div>
@@ -189,14 +189,14 @@ export default function MobileNavDrawer({
                 <Flame size={17} />
                 {t("nav.allDiscounts", "All Discounts")}
               </span>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#C32929] text-white">
+              <span className="text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#C32929] text-white">
                 HOT
               </span>
             </NavLink>
           </div>
 
           <div className="py-3 px-2">
-            <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+            <p className="px-3 pb-1.5 text-xs font-bold uppercase tracking-wider text-gray-400">
               {t("nav.departments", "Shop by Department")}
             </p>
             {primaryDepartments.map((dept) => {
@@ -234,7 +234,7 @@ export default function MobileNavDrawer({
                           key={sub}
                           to={`${dept.path}?sub=${encodeURIComponent(sub)}`}
                           onClick={onClose}
-                          className="px-2.5 py-1.5 rounded-md bg-gray-100 hover:bg-gray-900 hover:text-white text-xs font-medium text-gray-700 transition-colors"
+                          className="px-2.5 py-1.5 rounded-md bg-gray-100 hover:bg-gray-900 hover:text-white text-sm font-medium text-gray-700 transition-colors"
                         >
                           {sub}
                         </Link>
@@ -247,7 +247,7 @@ export default function MobileNavDrawer({
           </div>
 
           <div className="py-3 px-2">
-            <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+            <p className="px-3 pb-1.5 text-xs font-bold uppercase tracking-wider text-gray-400">
               {t("nav.moreCategories", "More Departments")}
             </p>
             <div className="grid grid-cols-1 gap-0.5">
@@ -256,7 +256,7 @@ export default function MobileNavDrawer({
                   key={dept.slug}
                   to={dept.path}
                   onClick={onClose}
-                  className="flex items-center justify-between px-3 min-h-[42px] rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+                  className="flex items-center justify-between px-3 min-h-[42px] rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-100 hover:text-gray-900"
                 >
                   <span>{dept.label}</span>
                   <ChevronRight size={14} className="text-gray-400" />
@@ -266,7 +266,7 @@ export default function MobileNavDrawer({
           </div>
 
           <div className="py-3 px-2">
-            <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+            <p className="px-3 pb-1.5 text-xs font-bold uppercase tracking-wider text-gray-400">
               {t("nav.customerCare", "Customer Care & Account")}
             </p>
             <Link
@@ -278,7 +278,7 @@ export default function MobileNavDrawer({
                 <Heart size={16} className="text-gray-600" />
                 {t("nav.wishlist", "Wishlist")}
               </span>
-              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-800">
+              <span className="px-2 py-0.5 rounded-full text-sm font-bold bg-gray-100 text-gray-800">
                 {wishCount}
               </span>
             </Link>
@@ -291,7 +291,7 @@ export default function MobileNavDrawer({
                 <ShoppingBag size={16} className="text-gray-600" />
                 {t("nav.cart", "Shopping Bag")}
               </span>
-              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-gray-900 text-white">
+              <span className="px-2 py-0.5 rounded-full text-sm font-bold bg-gray-900 text-white">
                 {totalCartItems}
               </span>
             </Link>
@@ -359,10 +359,10 @@ export default function MobileNavDrawer({
                   className="w-9 h-9 rounded-full object-cover border border-gray-300 shrink-0"
                 />
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-gray-900 truncate">
+                  <p className="text-sm font-bold text-gray-900 truncate">
                     {user.displayName || user.username || "Customer"}
                   </p>
-                  <p className="text-[11px] text-gray-500 truncate">
+                  <p className="text-xs text-gray-500 truncate">
                     {user.email}
                   </p>
                 </div>
@@ -370,7 +370,7 @@ export default function MobileNavDrawer({
               <button
                 type="button"
                 onClick={onSignOut}
-                className="inline-flex items-center gap-1 px-3 min-h-[38px] rounded-lg border border-gray-300 bg-white text-xs font-bold text-red-600 hover:bg-red-50 cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1 px-3 min-h-[38px] rounded-lg border border-gray-300 bg-white text-sm font-bold text-red-600 hover:bg-red-50 cursor-pointer shrink-0"
               >
                 <LogOut size={14} />
                 <span>{t("nav.signOut", "Sign Out")}</span>
@@ -380,7 +380,7 @@ export default function MobileNavDrawer({
             <Link
               to="/login"
               onClick={onClose}
-              className="w-full min-h-[44px] rounded-full bg-[#113d30] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#101e19] transition-colors"
+              className="w-full min-h-[44px] rounded-full bg-[#113d30] text-white text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#101e19] transition-colors"
             >
               <UserIcon size={15} />
               <span>{t("nav.signIn", "Sign In / Register")}</span>

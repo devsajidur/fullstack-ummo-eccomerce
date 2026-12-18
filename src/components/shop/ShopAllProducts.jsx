@@ -100,7 +100,7 @@ const ShopAllProducts = ({ currentPage, setCurrentPage }) => {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-3">
           <Breadcrumb />
-          <span className="text-xs text-gray-500 hidden sm:inline">
+          <span className="text-sm text-gray-500 hidden sm:inline">
             ({displayProducts.length} items)
           </span>
         </div>
@@ -114,7 +114,7 @@ const ShopAllProducts = ({ currentPage, setCurrentPage }) => {
             >
               <button
                 type="button"
-                className="cursor-pointer text-xs sm:text-sm font-medium uppercase whitespace-nowrap font-jost"
+                className="cursor-pointer text-sm font-medium uppercase whitespace-nowrap font-jost"
               >
                 {SORT_LABELS[options.sort] || "Default Select"}
               </button>
@@ -138,7 +138,7 @@ const ShopAllProducts = ({ currentPage, setCurrentPage }) => {
                 {Object.entries(SORT_LABELS).map(([key, label]) => (
                   <h3
                     key={key}
-                    className="cursor-pointer text-xs font-medium uppercase whitespace-nowrap font-jost hover:text-[#B9A16B]"
+                    className="cursor-pointer text-sm font-medium uppercase whitespace-nowrap font-jost hover:text-[#B9A16B]"
                     onClick={() => {
                       dispatch(setShopOptions({ sort: key }));
                       setCurrentPage(1);
@@ -176,7 +176,7 @@ const ShopAllProducts = ({ currentPage, setCurrentPage }) => {
           <p className="text-base font-semibold text-gray-800">
             No products matched your current filter criteria.
           </p>
-          <p className="text-xs text-gray-500 mt-1 mb-4">
+          <p className="text-sm text-gray-500 mt-1 mb-4">
             Try clearing your search keyword or adjusting the price range.
           </p>
           <button
@@ -186,7 +186,7 @@ const ShopAllProducts = ({ currentPage, setCurrentPage }) => {
               setSearchParams({});
               setCurrentPage(1);
             }}
-            className="bg-gray-900 text-white text-xs font-semibold uppercase px-5 py-2.5 rounded cursor-pointer hover:bg-gray-800"
+            className="bg-gray-900 text-white text-sm font-semibold uppercase px-5 py-2.5 rounded cursor-pointer hover:bg-gray-800"
           >
             Reset All Filters
           </button>
@@ -223,7 +223,7 @@ const ShopAllProducts = ({ currentPage, setCurrentPage }) => {
                           <em className="italic">your way.</em>
                         </h3>
                       </div>
-                      <span className="relative z-10 inline-flex items-center gap-2 self-start px-4 py-2 rounded-full border border-[#171a19] text-[10px] font-extrabold uppercase tracking-[0.12em] group-hover:bg-[#171a19] group-hover:text-white transition-colors">
+                      <span className="relative z-10 inline-flex items-center gap-2 self-start px-4 py-2 rounded-full border border-[#171a19] text-xs font-extrabold uppercase tracking-[0.12em] group-hover:bg-[#171a19] group-hover:text-white transition-colors">
                         Explore Silhouette Edit ↗
                       </span>
                       <img

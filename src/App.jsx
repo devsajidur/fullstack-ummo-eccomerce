@@ -35,7 +35,7 @@ function PageLoader({ minHeightClass = "min-h-screen" }) {
   return (
     <div
       aria-busy="true"
-      className={`${minHeightClass} flex items-center justify-center text-xs font-semibold uppercase tracking-widest text-gray-500`}
+      className={`${minHeightClass} flex items-center justify-center text-sm font-semibold uppercase tracking-widest text-gray-500`}
     >
       Loading...
     </div>

@@ -482,7 +482,7 @@ export default function ProductDetails() {
           />
 
           <div className="px-5 sm:px-9 lg:px-12 xl:px-14 py-8 sm:py-11 lg:py-14 flex flex-col justify-center bg-[#fffefa]">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#6d7770]">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold uppercase tracking-[0.11em] text-[#555e58]">
               <div className="flex flex-wrap items-center gap-1">
                 <span
                   className="cursor-pointer hover:text-[#171a19]"
@@ -506,7 +506,7 @@ export default function ProductDetails() {
                 </span>
               </div>
               <span
-                className={`px-3 py-1 rounded-full text-[10px] font-extrabold ${
+                className={`px-3 py-1 rounded-full text-xs font-extrabold ${
                   stockCount > 0
                     ? "bg-[#e0f1cd] text-[#113d30]"
                     : "bg-red-50 text-red-800"
@@ -525,7 +525,7 @@ export default function ProductDetails() {
                   : liveProduct.title}
               </h1>
 
-              <p className="mt-4 text-xs sm:text-[13.5px] leading-relaxed text-[#5c6560] max-w-[440px]">
+              <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-[#4f5853] max-w-[470px]">
                 {lang === "bn" && liveProduct.descriptionBn
                   ? liveProduct.descriptionBn
                   : liveProduct.description}
@@ -540,7 +540,7 @@ export default function ProductDetails() {
                     <span className="hybrid-mono text-base sm:text-lg text-[#525852] line-through font-medium">
                       ${discountState.regularPrice.toFixed(2)}
                     </span>
-                    <span className="text-[10.5px] font-extrabold uppercase tracking-wider bg-[#e0f1cd] text-[#113d30] px-3 py-1 rounded-full">
+                    <span className="text-xs font-extrabold uppercase tracking-wider bg-[#e0f1cd] text-[#113d30] px-3 py-1 rounded-full">
                       Save ${discountState.savingsAmount.toFixed(2)} (-
                       {discountState.discountPercentage}% OFF)
                     </span>
@@ -584,12 +584,12 @@ export default function ProductDetails() {
                 <div className="flex items-center justify-between mb-1.5">
                   <label
                     htmlFor="product-optional-message"
-                    className="text-xs font-semibold uppercase tracking-wider text-primary"
+                    className="text-xs sm:text-[13px] font-semibold uppercase tracking-wider text-primary"
                   >
                     Message for this product (optional)
                   </label>
                   <span
-                    className={`text-[11px] font-mono ${
+                    className={`text-xs font-mono ${
                       optionalMessage.length >= 480
                         ? "text-[#D6001C] font-bold"
                         : "text-gray-600"
@@ -609,7 +609,7 @@ export default function ProductDetails() {
                     )
                   }
                   placeholder="e.g. Please wrap this product as a gift / pack separately..."
-                  className="w-full border border-gray-300 bg-white rounded px-3 py-2 text-xs text-primary outline-none focus:border-primary"
+                  className="w-full border border-gray-300 bg-white rounded px-3 py-2.5 text-sm text-primary outline-none focus:border-primary"
                 />
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {[
@@ -622,7 +622,7 @@ export default function ProductDetails() {
                       key={preset}
                       type="button"
                       onClick={() => setOptionalMessage(preset)}
-                      className="text-[10px] bg-white hover:bg-gray-100 text-gray-600 border border-gray-200 rounded px-2 py-0.5 cursor-pointer transition-colors"
+                      className="text-xs bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 rounded px-2.5 py-1 cursor-pointer transition-colors"
                     >
                       + {preset}
                     </button>
@@ -661,11 +661,11 @@ export default function ProductDetails() {
                         type="button"
                         aria-label="Decrease quantity"
                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                        className="text-base font-bold cursor-pointer px-1"
+                        className="text-lg font-bold cursor-pointer px-1"
                       >
                         −
                       </button>
-                      <span className="text-xs font-extrabold w-5 text-center">
+                      <span className="text-sm font-extrabold w-5 text-center">
                         {quantity}
                       </span>
                       <button
@@ -676,7 +676,7 @@ export default function ProductDetails() {
                             Math.min(Math.max(1, stockCount), q + 1)
                           )
                         }
-                        className="text-base font-bold cursor-pointer px-1"
+                        className="text-lg font-bold cursor-pointer px-1"
                       >
                         +
                       </button>
@@ -686,7 +686,7 @@ export default function ProductDetails() {
                       type="button"
                       data-testid="add-to-cart-btn"
                       onClick={() => handleAddToCart(false)}
-                      className="flex-1 cursor-pointer bg-[#143c32] hover:bg-[#082d25] text-white rounded-full h-[52px] px-6 text-xs font-extrabold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 transition-colors"
+                      className="flex-1 cursor-pointer bg-[#143c32] hover:bg-[#082d25] text-white rounded-full h-[52px] px-6 text-xs sm:text-[13.5px] font-extrabold uppercase tracking-[0.1em] inline-flex items-center justify-center gap-2 transition-colors"
                     >
                       <span>
                         ADD TO BAG — $
@@ -709,7 +709,7 @@ export default function ProductDetails() {
                     type="button"
                     data-testid="buy-now-btn"
                     onClick={() => handleAddToCart(true)}
-                    className="w-full cursor-pointer border border-[#17291f] rounded-full h-[46px] px-6 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#17291f] hover:bg-[#17291f] hover:text-white transition-colors"
+                    className="w-full cursor-pointer border border-[#17291f] rounded-full h-[46px] px-6 text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.1em] text-[#17291f] hover:bg-[#17291f] hover:text-white transition-colors"
                   >
                     Buy Now · Instant Checkout
                   </button>
@@ -791,22 +791,22 @@ export default function ProductDetails() {
                 </button>
               </div>
 
-              <div className="mt-6 grid grid-cols-3 gap-2 pt-5 border-t border-[#e8e7df] text-[10.5px] font-semibold text-[#5c6560]">
+              <div className="mt-6 grid grid-cols-3 gap-2 pt-5 border-t border-[#e8e7df] text-xs font-semibold text-[#4f5853]">
                 <div className="flex items-center gap-1.5">
-                  <Truck size={14} className="text-[#143c32] shrink-0" />
+                  <Truck size={15} className="text-[#143c32] shrink-0" />
                   <span>Free $100+ Delivery</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <RotateCcw size={14} className="text-[#143c32] shrink-0" />
+                  <RotateCcw size={15} className="text-[#143c32] shrink-0" />
                   <span>30-Day Easy Returns</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <ShieldCheck size={14} className="text-[#143c32] shrink-0" />
+                  <ShieldCheck size={15} className="text-[#143c32] shrink-0" />
                   <span>Verified USD Checkout</span>
                 </div>
               </div>
 
-              <div className="mt-5 space-y-1.5 border-t border-gray/15 pt-4 text-xs text-gray">
+              <div className="mt-5 space-y-1.5 border-t border-gray/15 pt-4 text-[13px] sm:text-sm text-gray">
                 <p>
                   SKU:{" "}
                   <span className="text-primary">
@@ -834,8 +834,8 @@ export default function ProductDetails() {
           </div>
         </div>
 
-        <div className="mt-14 border-b border-gray/15 sm:mt-20">
-          <div className="flex flex-wrap justify-center gap-8 text-center text-xs tracking-wide sm:gap-12">
+        <div className="mt-14 border-b border-gray/15 sm:mt-20 px-4">
+          <div className="flex flex-wrap justify-center gap-6 text-center text-[13px] sm:text-sm font-semibold tracking-wide sm:gap-12">
             {[
               { id: "description", label: "DESCRIPTION" },
               { id: "additional", label: "SPECIFICATIONS & CARE" },
@@ -977,11 +977,11 @@ function SingleProductCountdownBanner({ pricedProduct }) {
 
 function TimerBox({ value, label }) {
   return (
-    <div className="bg-gray-900 text-white rounded px-2 py-1 text-center min-w-[42px]">
-      <span className="block text-xs sm:text-sm font-bold leading-tight">
+    <div className="bg-gray-900 text-white rounded px-2 py-1 text-center min-w-[44px]">
+      <span className="block text-sm font-bold leading-tight">
         {value}
       </span>
-      <span className="block text-[9px] text-gray-300 uppercase">{label}</span>
+      <span className="block text-[10.5px] text-gray-300 uppercase">{label}</span>
     </div>
   );
 }

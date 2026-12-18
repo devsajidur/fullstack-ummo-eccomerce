@@ -37,7 +37,7 @@ const ClickProductPage = () => {
         <button
           type="button"
           onClick={() => navigate("/shop")}
-          className="text-xs font-semibold underline cursor-pointer"
+          className="text-sm font-semibold underline cursor-pointer"
         >
           Open Full Shop Filter →
         </button>

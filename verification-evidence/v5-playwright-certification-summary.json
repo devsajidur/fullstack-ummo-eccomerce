@@ -1,5 +1,5 @@
 {
-  "executedAt": "2026-12-18T09:52:33.790Z",
+  "executedAt": "2026-12-18T10:53:31.022Z",
   "environment": "isolated-v5-preview-e2e",
   "database": "ummo_ecommerce_preview (in-memory mirror, zero live writes)",
   "viewportsTested": [

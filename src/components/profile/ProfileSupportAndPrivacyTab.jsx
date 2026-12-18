@@ -134,7 +134,7 @@ export default function ProfileSupportAndPrivacyTab({ user }) {
   };
 
   return (
-    <div className="space-y-6 text-xs" data-testid="profile-support-privacy-tab">
+    <div className="space-y-6 text-sm" data-testid="profile-support-privacy-tab">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <form
           onSubmit={handleSubmitTicket}
@@ -202,7 +202,7 @@ export default function ProfileSupportAndPrivacyTab({ user }) {
                 <div key={t.ticketId} className="border border-gray-200 rounded-xl p-3 space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-bold text-gray-900">{t.ticketId}</span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-800">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800">
                       {t.status}
                     </span>
                   </div>
@@ -247,7 +247,7 @@ export default function ProfileSupportAndPrivacyTab({ user }) {
                       {w.productTitleSnapshot} (
                       {[w.color, w.size].filter(Boolean).join(" / ") || "Standard"})
                     </p>
-                    <p className="text-[11px] text-gray-500">
+                    <p className="text-xs text-gray-500">
                       Status: <strong>{w.status}</strong> • Qty: {w.requestedQty}
                     </p>
                   </div>
@@ -274,7 +274,7 @@ export default function ProfileSupportAndPrivacyTab({ user }) {
           <label className="flex items-center justify-between p-3 border border-gray-200 rounded-xl cursor-pointer">
             <span>
               <strong>Opt Out of Anonymous First-Party Analytics</strong>
-              <span className="block text-[11px] text-gray-500">
+              <span className="block text-xs text-gray-500">
                 Disables product-view and funnel event telemetry in this browser
               </span>
             </span>

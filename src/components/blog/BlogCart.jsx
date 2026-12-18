@@ -9,7 +9,7 @@ function BlogCart({ post }) {
 
       <div className="flex flex-1 flex-col pt-5">
         <p
-          className="text-xs tracking-wide"
+          className="text-sm tracking-wide"
           style={{ color: "var(--color-gray)" }}
         >
           BY ADMIN &nbsp;&nbsp;{post.date}
@@ -31,7 +31,7 @@ function BlogCart({ post }) {
 
         <button
           type="button"
-          className="mt-4 cursor-pointer w-fit text-xs text-primary font-semibold  underline  underline-offset-4 transition-opacity hover:opacity-60"
+          className="mt-4 cursor-pointer w-fit text-sm text-primary font-semibold  underline  underline-offset-4 transition-opacity hover:opacity-60"
           
         >
           CONTINUE READING

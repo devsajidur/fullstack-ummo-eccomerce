@@ -82,7 +82,7 @@ const ShopBanner = () => {
               )}
             </div>
 
-            <p className="text-xs sm:text-[13px] text-[#354a4d] max-w-[320px] leading-relaxed">
+            <p className="text-sm sm:text-[15px] text-[#2b3f42] max-w-[350px] leading-relaxed">
               {t(
                 "shop.v5Subtitle",
                 "Objects that refuse to blend in. Explore curated silhouettes, considered details, and verified pieces."
@@ -127,7 +127,7 @@ const ShopBanner = () => {
                 key={chip.id}
                 type="button"
                 onClick={() => handleSelectChip(chip)}
-                className={`shrink-0 px-4 py-2.5 rounded-full text-[10.5px] sm:text-[11px] font-extrabold transition-colors cursor-pointer border ${
+                className={`shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-[13px] font-extrabold transition-colors cursor-pointer border ${
                   isSelected
                     ? "bg-[#172a23] text-white border-[#172a23]"
                     : "bg-[#f0eee9] text-[#40443c] border-[#e3e1dd] hover:border-[#172a23]"
@@ -140,7 +140,7 @@ const ShopBanner = () => {
 
           <Link
             to="/discounts"
-            className="shrink-0 px-4 py-2.5 rounded-full text-[10.5px] sm:text-[11px] font-extrabold bg-[#e0f1cd] text-[#113d30] border border-[#b0c7ab] hover:bg-[#155c42] hover:text-white transition-colors"
+            className="shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-[13px] font-extrabold bg-[#e0f1cd] text-[#113d30] border border-[#b0c7ab] hover:bg-[#155c42] hover:text-white transition-colors"
           >
             Today&apos;s Deals ↗
           </Link>
@@ -149,7 +149,7 @@ const ShopBanner = () => {
             <Link
               key={dept.slug}
               to={`/category/${dept.slug}`}
-              className="shrink-0 px-4 py-2.5 rounded-full text-[10.5px] sm:text-[11px] font-extrabold bg-[#fffefa] text-[#171a19] border border-[#d7dbd6] hover:border-[#171a19] transition-colors"
+              className="shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-[13px] font-extrabold bg-[#fffefa] text-[#171a19] border border-[#d7dbd6] hover:border-[#171a19] transition-colors"
             >
               {dept.name}
             </Link>
