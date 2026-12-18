@@ -605,7 +605,7 @@ export default function AdminDashboardPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0D0E11] text-sm text-gray-400">
+      <div className="min-h-screen flex items-center justify-center bg-[#101e19] text-sm text-[#b9cac1]">
         Verifying administrator session...
       </div>
     );
@@ -676,6 +676,7 @@ export default function AdminDashboardPage() {
       >
         {activeTab === "overview" && (
           <AdminOverviewTab
+            authUser={authUser}
             metrics={metrics}
             campaignsOverride={authUser.isDemo ? demoCampaigns : undefined}
             orders={orders}
@@ -683,6 +684,7 @@ export default function AdminDashboardPage() {
             coupons={coupons}
             onNavigateTab={handleSelectModule}
             onUpdateOrderStatus={handleUpdateOrderStatus}
+            onUpdateProduct={handleUpdateProductDirect}
           />
         )}
 

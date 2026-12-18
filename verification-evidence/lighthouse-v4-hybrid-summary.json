@@ -1,5 +1,5 @@
 {
-  "executedAt": "2026-12-17T11:59:16.210Z",
+  "executedAt": "2026-12-18T07:03:53.722Z",
   "environment": "isolated-v4-hybrid-preview",
   "targetDatabase": "ummo_ecommerce_preview",
   "targets": {
@@ -13,28 +13,22 @@
       "route": "/",
       "mode": "mobile",
       "scores": {
-        "performance": 92,
-        "accessibility": 96,
+        "performance": 96,
+        "accessibility": 100,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
         "fcp": "0.9 s",
-        "lcp": "2.5 s",
-        "lcpMs": 2488,
-        "tbt": "270 ms",
-        "tbtMs": 266,
+        "lcp": "2.8 s",
+        "lcpMs": 2801,
+        "tbt": "60 ms",
+        "tbtMs": 64,
         "cls": "0",
         "clsNumeric": 0,
-        "si": "1.2 s"
+        "si": "1.1 s"
       },
-      "failingA11y": [
-        {
-          "id": "color-contrast",
-          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
-          "score": 0
-        }
-      ]
+      "failingA11y": []
     },
     {
       "page": "home",
@@ -48,12 +42,12 @@
       },
       "metrics": {
         "fcp": "0.3 s",
-        "lcp": "0.5 s",
-        "lcpMs": 548,
+        "lcp": "0.7 s",
+        "lcpMs": 654,
         "tbt": "0 ms",
         "tbtMs": 0,
-        "cls": "0.009",
-        "clsNumeric": 0.0091,
+        "cls": "0",
+        "clsNumeric": 0,
         "si": "0.4 s"
       },
       "failingA11y": [
@@ -69,22 +63,28 @@
       "route": "/shop",
       "mode": "mobile",
       "scores": {
-        "performance": 92,
-        "accessibility": 100,
+        "performance": 91,
+        "accessibility": 98,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
         "fcp": "0.9 s",
-        "lcp": "3.2 s",
-        "lcpMs": 3202,
-        "tbt": "130 ms",
-        "tbtMs": 129,
+        "lcp": "2.7 s",
+        "lcpMs": 2737,
+        "tbt": "250 ms",
+        "tbtMs": 249,
         "cls": "0",
         "clsNumeric": 0,
-        "si": "1.2 s"
+        "si": "1.5 s"
       },
-      "failingA11y": []
+      "failingA11y": [
+        {
+          "id": "heading-order",
+          "title": "Heading elements are not in a sequentially-descending order",
+          "score": 0
+        }
+      ]
     },
     {
       "page": "shop",
@@ -92,24 +92,24 @@
       "mode": "desktop",
       "scores": {
         "performance": 100,
-        "accessibility": 96,
+        "accessibility": 98,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
         "fcp": "0.3 s",
-        "lcp": "0.8 s",
-        "lcpMs": 792,
-        "tbt": "60 ms",
-        "tbtMs": 61,
-        "cls": "0.003",
-        "clsNumeric": 0.0033,
-        "si": "0.6 s"
+        "lcp": "0.6 s",
+        "lcpMs": 611,
+        "tbt": "30 ms",
+        "tbtMs": 30,
+        "cls": "0.002",
+        "clsNumeric": 0.0017,
+        "si": "0.5 s"
       },
       "failingA11y": [
         {
-          "id": "color-contrast",
-          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+          "id": "heading-order",
+          "title": "Heading elements are not in a sequentially-descending order",
           "score": 0
         }
       ]
@@ -119,37 +119,43 @@
       "route": "/discounts",
       "mode": "mobile",
       "scores": {
-        "performance": 95,
-        "accessibility": 100,
+        "performance": 93,
+        "accessibility": 98,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
         "fcp": "0.9 s",
-        "lcp": "2.7 s",
-        "lcpMs": 2698,
-        "tbt": "140 ms",
-        "tbtMs": 139,
+        "lcp": "3.2 s",
+        "lcpMs": 3202,
+        "tbt": "80 ms",
+        "tbtMs": 82,
         "cls": "0",
         "clsNumeric": 0,
         "si": "1.3 s"
       },
-      "failingA11y": []
+      "failingA11y": [
+        {
+          "id": "heading-order",
+          "title": "Heading elements are not in a sequentially-descending order",
+          "score": 0
+        }
+      ]
     },
     {
       "page": "discounts",
       "route": "/discounts",
       "mode": "desktop",
       "scores": {
-        "performance": 100,
+        "performance": 99,
         "accessibility": 100,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
         "fcp": "0.3 s",
-        "lcp": "0.6 s",
-        "lcpMs": 639,
+        "lcp": "0.8 s",
+        "lcpMs": 831,
         "tbt": "0 ms",
         "tbtMs": 0,
         "cls": "0",
@@ -163,17 +169,17 @@
       "route": "/shop/777",
       "mode": "mobile",
       "scores": {
-        "performance": 92,
+        "performance": 90,
         "accessibility": 100,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
         "fcp": "0.9 s",
-        "lcp": "2.6 s",
-        "lcpMs": 2584,
-        "tbt": "260 ms",
-        "tbtMs": 255,
+        "lcp": "2.5 s",
+        "lcpMs": 2533,
+        "tbt": "330 ms",
+        "tbtMs": 327,
         "cls": "0",
         "clsNumeric": 0,
         "si": "1.3 s"
@@ -191,14 +197,14 @@
         "seo": 100
       },
       "metrics": {
-        "fcp": "0.3 s",
-        "lcp": "0.5 s",
-        "lcpMs": 544,
-        "tbt": "0 ms",
-        "tbtMs": 0,
+        "fcp": "0.2 s",
+        "lcp": "0.2 s",
+        "lcpMs": 248,
+        "tbt": "20 ms",
+        "tbtMs": 18,
         "cls": "0",
         "clsNumeric": 0,
-        "si": "0.4 s"
+        "si": "0.5 s"
       },
       "failingA11y": []
     }

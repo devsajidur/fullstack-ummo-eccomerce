@@ -12,7 +12,7 @@
       rel="canonical"
       href="https://fullstack-ummo-eccomerce.vercel.app/"
     />
-    <meta name="theme-color" content="#111827" />
+    <meta name="theme-color" content="#102b26" />
     <meta property="og:site_name" content="UOMO" />
     <meta property="og:type" content="website" />
     <meta
@@ -55,7 +55,9 @@
           var base = "https://res.cloudinary.com/wxjt7d8q/image/upload/f_auto,q_auto,";
           var urls = [];
           if (p === "/" || p === "/index.html") {
-            urls.push("/images/slider-hero.webp");
+            urls.push("/images/v5/p88.webp");
+          } else if (p === "/shop") {
+            urls.push("/images/v5/p174.webp");
           } else if (!isMob && p === "/discounts") {
             urls.push(base + "w_280,c_limit/ummo_products/product_124");
           } else if (p.indexOf("/shop/") === 0) {

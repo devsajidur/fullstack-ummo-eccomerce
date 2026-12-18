@@ -19,19 +19,19 @@ export default function ProductVariantPicker({
   onOpenSizeGuide,
 }) {
   return (
-    <>
+    <div className="mt-5 pt-5 border-t border-[#e5e4dd]">
       {variantInfo.sizes.length > 0 && (
-        <div className="mt-5" data-testid="product-size-selector">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray">
-              {variantInfo.sizeLabel}:{" "}
-              <strong className="text-primary">{selectedSize}</strong>
+        <div data-testid="product-size-selector">
+          <div className="flex items-center justify-between mb-3">
+            <span className="v5-micro text-[#171a19]">
+              SELECT YOUR {variantInfo.sizeLabel}{" "}
+              <strong className="text-[#155c42] ml-2">{selectedSize}</strong>
             </span>
             {variantInfo.showSizeGuide && (
               <button
                 type="button"
                 onClick={onOpenSizeGuide}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-primary underline hover:text-gray cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#171a19] underline hover:text-[#155c42] cursor-pointer"
               >
                 <Ruler size={13} />
                 Size Guide
@@ -41,16 +41,19 @@ export default function ProductVariantPicker({
           <div className="flex flex-wrap gap-2">
             {variantInfo.sizes.map((sz) => {
               const active = selectedSize === sz;
+              const isCompact = String(sz).length <= 4;
               return (
                 <button
                   key={sz}
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedSize(sz)}
-                  className={`min-w-[44px] min-h-[44px] px-3.5 text-xs font-bold border cursor-pointer transition-all ${
+                  className={`${
+                    isCompact ? "w-[46px] h-[46px]" : "min-w-[46px] h-[46px] px-4"
+                  } rounded-full text-xs font-extrabold border cursor-pointer transition-colors ${
                     active
-                      ? "border-[#121316] bg-[#121316] text-white shadow-2xs"
-                      : "border-[#D8D5CC] bg-white text-[#121316] hover:border-[#142A22]"
+                      ? "border-[#17291f] bg-[#17291f] text-white"
+                      : "border-[#d7dbd6] bg-transparent text-[#171a19] hover:border-[#17291f]"
                   }`}
                 >
                   {sz}
@@ -62,12 +65,12 @@ export default function ProductVariantPicker({
       )}
 
       {variantInfo.colors.length > 0 && (
-        <div className="mt-4" data-testid="product-color-selector">
-          <span className="text-xs font-semibold uppercase tracking-wider text-gray block mb-2">
-            {variantInfo.colorLabel}:{" "}
-            <strong className="text-primary">{selectedColor}</strong>
+        <div className="mt-5" data-testid="product-color-selector">
+          <span className="v5-micro text-[#171a19] block mb-2.5">
+            {variantInfo.colorLabel}{" "}
+            <strong className="text-[#155c42] ml-2">{selectedColor}</strong>
           </span>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {variantInfo.colors.map((col) => {
               const active = selectedColor === col.name;
               const light = isLightHex(col.hex);
@@ -78,10 +81,10 @@ export default function ProductVariantPicker({
                   aria-pressed={active}
                   aria-label={`Select ${variantInfo.colorLabel.toLowerCase()} ${col.name}`}
                   onClick={() => setSelectedColor(col.name)}
-                  className={`inline-flex items-center gap-2 pl-2 pr-3.5 min-h-[44px] border text-xs font-semibold cursor-pointer transition-all ${
+                  className={`inline-flex items-center gap-2 pl-2 pr-4 min-h-[44px] rounded-full border text-xs font-bold cursor-pointer transition-colors ${
                     active
-                      ? "border-[#142A22] bg-[#142A22] text-white shadow-2xs"
-                      : "border-[#D8D5CC] bg-white text-[#121316] hover:border-[#142A22]"
+                      ? "border-[#17291f] bg-[#17291f] text-white"
+                      : "border-[#d7dbd6] bg-[#fffefa] text-[#171a19] hover:border-[#17291f]"
                   }`}
                 >
                   <span
@@ -106,6 +109,6 @@ export default function ProductVariantPicker({
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

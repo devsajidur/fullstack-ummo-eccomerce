@@ -13,40 +13,40 @@ import { apiClient, fetchAdminAuthConfig } from "../../../services/api";
 
 export function AdminForbiddenGate({ authUser, onReturnStore, onSignOut }) {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-10 bg-[#0D0E11]">
+    <div className="min-h-screen flex items-center justify-center px-4 py-10 bg-[#101e19]">
       <Toaster position="top-right" />
-      <div className="max-w-md w-full bg-white border border-red-300 p-6 sm:p-8 shadow-2xl text-center">
-        <div className="w-12 h-12 bg-red-50 text-[#C8231E] flex items-center justify-center mx-auto mb-4 border border-red-200">
+      <div className="max-w-md w-full bg-[#fffefa] border border-[#dee5db] p-6 sm:p-8 shadow-2xl text-center">
+        <div className="w-12 h-12 rounded-full bg-red-50 text-[#ae3646] flex items-center justify-center mx-auto mb-4 border border-red-200">
           <ShieldAlert size={22} />
         </div>
-        <span className="hybrid-mono inline-block text-[10px] font-extrabold uppercase tracking-[0.18em] bg-red-100 text-red-900 px-3 py-1 mb-2">
-          HTTP 403 • ADMIN IDENTITY FORBIDDEN
+        <span className="inline-block text-[10px] font-extrabold uppercase tracking-[0.16em] bg-red-100 text-red-900 px-3 py-1 rounded-full mb-2.5">
+          HTTP 403 · Admin Identity Forbidden
         </span>
-        <h1 className="hybrid-serif text-lg sm:text-xl font-bold text-[#121316]">
-          Authorized Staff Identity Required
+        <h1 className="v5-serif text-2xl font-normal text-[#131d18]">
+          Authorized staff identity required.
         </h1>
-        <p className="text-xs sm:text-sm text-[#4A4945] mt-2 leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#5e6a63] mt-2 leading-relaxed">
           Signed in as{" "}
-          <strong className="text-[#121316]">{authUser.email}</strong> (Role:{" "}
-          <span className="hybrid-mono font-bold">
+          <strong className="text-[#131d18]">{authUser.email}</strong> (Role:{" "}
+          <span className="font-mono font-bold">
             {authUser.role || "CUSTOMER"}
           </span>
           ). Only the pinned <strong>SUPER_OWNER</strong> or Google accounts
-          with an active UMMO Staff RBAC grant can access Commerce OS.
+          with an active UOMO Studio RBAC grant can access Store Operations.
         </p>
 
         <div className="mt-6 space-y-2.5">
           <button
             type="button"
             onClick={onSignOut}
-            className="w-full min-h-[46px] bg-[#142A22] hover:bg-[#0D0E11] text-white text-xs font-extrabold uppercase tracking-[0.12em] cursor-pointer transition-colors"
+            className="w-full min-h-[46px] rounded-full bg-[#153a2c] hover:bg-[#101e19] text-[#d8fb77] text-xs font-extrabold uppercase tracking-[0.12em] cursor-pointer transition-colors"
           >
             Sign Out &amp; Switch Google Account
           </button>
           <button
             type="button"
             onClick={onReturnStore}
-            className="w-full min-h-[44px] border border-[#D8D5CC] text-[#121316] text-xs font-bold uppercase tracking-[0.12em] hover:bg-[#FAF9F7] cursor-pointer transition-colors"
+            className="w-full min-h-[44px] rounded-full border border-[#d1dbd2] text-[#131d18] text-xs font-bold uppercase tracking-[0.12em] hover:bg-[#f3f6f2] cursor-pointer transition-colors"
           >
             Return to Storefront
           </button>
@@ -100,30 +100,33 @@ export function AdminLoginPortal({
   const anyBusy = Boolean(loginSubmitting || googleSubmitting);
 
   return (
-    <div className="min-h-[100dvh] flex items-center justify-center px-3.5 py-6 sm:py-10 bg-[#0D0E11]">
+    <div className="min-h-[100dvh] flex items-center justify-center px-3.5 py-6 sm:py-10 bg-[#101e19]">
       <Toaster position="top-right" />
-      <div className="max-w-md w-full bg-white border border-[#24262D] p-5 sm:p-8 shadow-2xl">
-        <div className="flex items-center justify-between mb-5">
+      <div className="max-w-md w-full bg-[#fffefa] border border-white/15 p-6 sm:p-9 shadow-2xl">
+        <div className="flex items-center justify-between gap-2 mb-6">
           <div className="flex items-center gap-2">
-            <span className="hybrid-serif text-lg font-bold tracking-tight text-[#121316]">
-              UOMO<span className="text-[#C8231E]">.</span>
+            <span className="font-black text-xl tracking-[-0.04em] text-[#131d18]">
+              U<span className="text-[#f0475a]">O</span>MO
             </span>
-            <span className="hybrid-mono text-[10px] font-extrabold uppercase tracking-[0.16em] px-2 py-0.5 bg-[#142A22] text-white">
-              Commerce OS · V4
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full bg-[#153a2c] text-[#d8fb77]">
+              Studio Operations
             </span>
           </div>
-          <span className="hybrid-mono text-[10px] font-bold text-[#142A22] inline-flex items-center gap-1">
+          <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#153a2c] inline-flex items-center gap-1">
             <ShieldCheck size={13} /> Fail-Closed RBAC
           </span>
         </div>
 
-        <h1 className="hybrid-serif text-xl sm:text-2xl font-bold text-[#121316]">
-          Administrator Sign In
+        <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#5e6a63] mb-1.5">
+          Store Operations Access
+        </span>
+        <h1 className="v5-serif text-[30px] sm:text-[34px] font-normal leading-[1.06] tracking-[-0.025em] text-[#131d18]">
+          A clearer view.
         </h1>
-        <p className="text-xs text-[#64635E] mt-1.5 mb-5 leading-relaxed">
-          Restricted enterprise operating system. Authenticate with your
-          verified Google identity (pinned <strong>SUPER_OWNER</strong> or
-          invited Gmail staff with active RBAC permissions).
+        <p className="text-xs text-[#5e6a63] mt-2 mb-6 leading-relaxed">
+          Authenticate with your verified Google identity (pinned{" "}
+          <strong className="text-[#131d18]">SUPER_OWNER</strong> or invited
+          Google staff with active RBAC permissions).
         </p>
 
         {loginError && (
@@ -142,7 +145,7 @@ export function AdminLoginPortal({
           disabled={anyBusy}
           onClick={onGoogleSignIn}
           data-testid="admin-google-signin-btn"
-          className="w-full min-h-[48px] px-4 bg-[#0D0E11] hover:bg-[#142A22] text-white text-xs font-extrabold uppercase tracking-[0.12em] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
+          className="w-full min-h-[48px] px-5 rounded-full bg-[#153a2c] hover:bg-[#101e19] text-white text-xs font-extrabold uppercase tracking-[0.1em] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
         >
           <FcGoogle className="text-lg shrink-0 bg-white rounded-full p-0.5" />
           <span>
@@ -152,14 +155,14 @@ export function AdminLoginPortal({
           </span>
         </button>
 
-        {/* Transitional Owner Password Verification (Retained until Preview Google Owner Login is verified) */}
+        {/* Transitional Owner Password Verification */}
         {authConfig.legacyPasswordEnabled !== false && (
-          <div className="mt-5 pt-4 border-t border-[#ECEAE3]">
+          <div className="mt-5 pt-4 border-t border-[#e5ece3]">
             <button
               type="button"
               onClick={() => setShowLegacyFallback((v) => !v)}
               data-testid="toggle-legacy-owner-login"
-              className="w-full flex items-center justify-between text-[11px] font-bold text-[#4A4945] hover:text-[#121316] py-1 cursor-pointer"
+              className="w-full flex items-center justify-between text-[11px] font-bold text-[#4e5b53] hover:text-[#131d18] py-1 cursor-pointer"
             >
               <span className="inline-flex items-center gap-1.5">
                 <KeyRound size={13} />
@@ -178,7 +181,7 @@ export function AdminLoginPortal({
                 <div>
                   <label
                     htmlFor="admin-login-email"
-                    className="block text-xs font-bold text-[#4A4945] mb-1"
+                    className="block text-xs font-bold text-[#4e5b53] mb-1"
                   >
                     Administrator Email
                   </label>
@@ -190,14 +193,14 @@ export function AdminLoginPortal({
                     placeholder="owner@domain.com"
                     value={adminEmail}
                     onChange={(e) => setAdminEmail(e.target.value)}
-                    className="w-full min-h-[44px] border border-[#D8D5CC] px-3 text-sm text-[#121316] focus:outline-none focus:border-[#121316]"
+                    className="w-full min-h-[44px] border border-[#cfd9cf] bg-white px-3 text-sm text-[#131d18] focus:outline-none focus:border-[#153a2c]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="admin-login-password"
-                    className="block text-xs font-bold text-[#4A4945] mb-1"
+                    className="block text-xs font-bold text-[#4e5b53] mb-1"
                   >
                     Password
                   </label>
@@ -210,7 +213,7 @@ export function AdminLoginPortal({
                       placeholder="••••••••••••"
                       value={adminPass}
                       onChange={(e) => setAdminPass(e.target.value)}
-                      className="w-full min-h-[44px] border border-[#D8D5CC] pl-3 pr-10 text-sm text-[#121316] focus:outline-none focus:border-[#121316]"
+                      className="w-full min-h-[44px] border border-[#cfd9cf] bg-white pl-3 pr-10 text-sm text-[#131d18] focus:outline-none focus:border-[#153a2c]"
                     />
                     <button
                       type="button"
@@ -228,11 +231,11 @@ export function AdminLoginPortal({
                 <button
                   type="submit"
                   disabled={anyBusy}
-                  className="w-full min-h-[44px] bg-[#142A22] hover:bg-[#0D0E11] text-white text-xs font-extrabold uppercase tracking-[0.12em] disabled:opacity-60 cursor-pointer transition-colors"
+                  className="w-full min-h-[44px] rounded-full bg-[#d8fb77] hover:bg-[#c8ef60] text-[#11251c] text-xs font-extrabold uppercase tracking-[0.12em] disabled:opacity-60 cursor-pointer transition-colors"
                 >
                   {loginSubmitting
                     ? "Verifying Credentials..."
-                    : "Sign In to Admin Portal"}
+                    : "Sign In to Operations"}
                 </button>
               </form>
             )}
@@ -256,11 +259,11 @@ export function AdminLoginPortal({
           </div>
         )}
 
-        <div className="mt-5 pt-3.5 border-t border-[#ECEAE3] text-center">
+        <div className="mt-5 pt-3.5 border-t border-[#e5ece3] text-center">
           <button
             type="button"
             onClick={onReturnStore}
-            className="text-xs font-bold text-[#64635E] hover:text-[#121316] cursor-pointer"
+            className="text-xs font-bold text-[#5e6a63] hover:text-[#131d18] cursor-pointer"
           >
             ← Return to Storefront
           </button>

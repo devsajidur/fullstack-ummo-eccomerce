@@ -26,7 +26,7 @@ function getSharedIntersectionObserver() {
         }
       }
     },
-    { rootMargin: "80px 0px" }
+    { rootMargin: "240px 0px" }
   );
   return sharedObserver;
 }
@@ -87,10 +87,13 @@ const Image = ({
 
   const effectiveSrc = src || imgSrc;
   const effectiveAlt = alt || imgAlt || "UOMO Product";
-  const sourceEntity =
-    item ||
-    product ||
-    (productId ? { id: productId, image: effectiveSrc } : effectiveSrc);
+  const isExplicitLocalStudioAsset =
+    typeof effectiveSrc === "string" && effectiveSrc.startsWith("/images/");
+  const sourceEntity = isExplicitLocalStudioAsset
+    ? effectiveSrc
+    : item ||
+      product ||
+      (productId ? { id: productId, image: effectiveSrc } : effectiveSrc);
   const resolvedPrimary = resolveProductImage(
     sourceEntity,
     fallbackProduct || [],

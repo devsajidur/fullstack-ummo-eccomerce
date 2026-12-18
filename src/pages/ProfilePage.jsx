@@ -3,7 +3,10 @@ import Container from "../components/layout/common/Container";
 import Image from "../components/layout/common/Image";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { updateProfile } from "firebase/auth";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { addToCart, requestOpenCartDrawer } from "../slices/cartSlice";
+import { getProductDiscountState } from "../utils/discountTimer";
+import { getV5StudioCutout } from "../utils/v5VisualGrammar";
 import {
   clearSessionUser,
   getLocalOrders,
@@ -20,7 +23,6 @@ import {
 } from "../services/api";
 import toast, { Toaster } from "react-hot-toast";
 import {
-  Heart,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
@@ -29,8 +31,6 @@ import {
   RefreshCw,
   RotateCcw,
   Settings,
-  ShoppingBag,
-  Truck,
 } from "lucide-react";
 import ProfileOrdersTab from "../components/profile/ProfileOrdersTab";
 import ProfileAddressesTab from "../components/profile/ProfileAddressesTab";
@@ -54,6 +54,7 @@ const ALLOWED_TABS = [
 ];
 
 const ProfilePage = () => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useLocalization();
@@ -326,6 +327,38 @@ const ProfilePage = () => {
     (o) => o.status !== "CANCELLED" && o.status !== "DELIVERED"
   );
 
+  const featuredOrder = activeDeliveries[0] || orders[0] || null;
+  const featuredItem = Array.isArray(featuredOrder?.OrderItems)
+    ? featuredOrder.OrderItems[0]
+    : null;
+  const featuredItemImg = featuredItem
+    ? getV5StudioCutout(featuredItem, featuredItem.id || featuredItem.productId) ||
+      featuredItem.thumbnail ||
+      featuredItem.productImageSnapshot ||
+      featuredItem.image
+    : "/images/v5/p173.webp";
+
+  const handleMoveSavedToBag = (item) => {
+    const ds = getProductDiscountState(item);
+    dispatch(
+      addToCart({
+        ...item,
+        id: item.id,
+        title: item.title,
+        price: ds.effectivePrice,
+        originalPrice: ds.regularPrice,
+        discountPercent: ds.discountPercentage,
+        discountPercentage: ds.discountPercentage,
+        effectivePrice: ds.effectivePrice,
+        image: item.thumbnail || item.image,
+        thumbnail: item.thumbnail || item.image,
+        quantity: 1,
+        qun: 1,
+      })
+    );
+    requestOpenCartDrawer({ title: item.title, quantity: 1 });
+  };
+
   const navTabs = [
     {
       id: "overview",
@@ -339,17 +372,17 @@ const ProfilePage = () => {
     },
     {
       id: "returns",
-      label: `${t("profile.returns", "Returns & Locker")} (${wishProduct.length})`,
+      label: `${t("profile.returns", "Returns & Refunds")} (${wishProduct.length})`,
       icon: RotateCcw,
     },
     {
       id: "addresses",
-      label: `${t("profile.addresses", "Addresses")} (${addresses.length})`,
+      label: `${t("profile.addresses", "Delivery Addresses")} (${addresses.length})`,
       icon: MapPin,
     },
     {
       id: "support",
-      label: t("profile.support", "Support & Restock"),
+      label: t("profile.support", "Support & Privacy"),
       icon: LifeBuoy,
     },
     {
@@ -359,210 +392,304 @@ const ProfilePage = () => {
     },
   ];
 
+  const orderHeadline =
+    featuredOrder?.status === "DELIVERED"
+      ? "Delivered with care."
+      : featuredOrder?.status === "SHIPPED"
+        ? "On its way to you."
+        : featuredOrder?.status === "PROCESSING"
+          ? "Preparing your edit."
+          : "Order confirmed.";
+
   return (
-    <section className="py-6 sm:py-10 px-3 sm:px-4 bg-[#FAF9F7] min-h-[80vh]">
+    <section className="bg-[#fafaf8] min-h-[82vh] pb-16">
       <Toaster />
-      <Container>
-        <div className="max-w-5xl mx-auto">
-          {/* Unified Hybrid Clientèle Personal Shopping Header (Zero Public Admin Links) */}
-          <div className="bg-[#142A22] text-[#FAF9F7] border border-[#224236] p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[#E8C496] bg-[#0D1C16] shrink-0">
-                <Image
-                  className="w-full h-full object-cover"
-                  src={
-                    photoURL ||
-                    user.photoURL ||
-                    "https://static.vecteezy.com/system/resources/thumbnails/009/292/244/small/default-avatar-icon-of-social-media-user-vector.jpg"
-                  }
-                  alt={displayName || "Profile"}
-                />
-              </div>
-              <div className="min-w-0">
-                <span className="hybrid-mono inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-[#E8C496]">
-                  CLIENTÈLE PERSONAL LOCKER · VERIFIED
-                </span>
-                <h1 className="hybrid-serif text-lg sm:text-2xl font-bold text-[#FAF9F7] mt-1 truncate">
-                  {displayName || user.displayName || "Uomo Customer"}
-                </h1>
-                <p className="text-xs sm:text-sm text-[#C7D7D0] truncate">
-                  {user.email}
-                </p>
-              </div>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+      {/* V5 Rose Editorial Personal Header */}
+      <div
+        data-testid="v5-profile-rose-header"
+        className="relative overflow-hidden bg-[#f4e5e2] px-5 sm:px-9 lg:px-14 pt-10 pb-8 sm:pt-14 sm:pb-10 border-b border-[#e8d5d1]"
+      >
+        <div
+          aria-hidden="true"
+          className="v5-serif italic text-[68px] sm:text-[120px] lg:text-[156px] leading-none text-[#d3b6b1]/35 absolute -right-3 top-3 select-none pointer-events-none"
+        >
+          YOUR EDIT
+        </div>
+
+        <div className="max-w-[1440px] mx-auto relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div>
+            <span className="v5-micro text-[#93544d]">
+              YOUR PRIVATE UOMO SPACE &nbsp;/&nbsp;{" "}
+              {(displayName || user.displayName || user.email || "CLIENT").toUpperCase()}
+            </span>
+            <h1 className="v5-display text-[52px] sm:text-[74px] lg:text-[94px] text-[#171a19] mt-4">
+              Your world,
+              <br />
+              <em className="italic text-[#ae4a58]">considered.</em>
+            </h1>
+            <p className="text-xs sm:text-[13px] text-[#7e5b59] max-w-[430px] mt-3 leading-relaxed">
+              A personal place for pieces you love, verified orders in motion,
+              delivery tracking, and seamless returns.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="px-4 py-2 rounded-full bg-white/75 border border-[#dfc8c3] text-[11px] font-bold text-[#171a19]">
+              {orders.length} Orders · {currency.format(totalSpent)} USD
+            </div>
+            <button
+              type="button"
+              onClick={() => loadCustomerOrdersAndProfile(user)}
+              className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider rounded-full border border-[#93544d]/40 bg-white/80 hover:bg-white text-[#171a19] px-4 min-h-[40px] cursor-pointer transition-colors"
+            >
+              <RefreshCw size={13} className={syncing ? "animate-spin" : ""} />
+              Sync
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider rounded-full bg-[#171a19] hover:bg-[#ae4a58] text-white px-4 min-h-[40px] cursor-pointer transition-colors"
+            >
+              <LogOut size={13} />
+              {t("profile.logout", "Sign Out")}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* V5 Account Body: 240px Sidebar on Desktop / Pill Rail on Mobile */}
+      <div className="max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-14 pt-7 sm:pt-10 grid grid-cols-1 lg:grid-cols-[235px_1fr] gap-6 lg:gap-10">
+        <nav
+          aria-label="Customer account sections"
+          className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-2 lg:pb-0 lg:border-r lg:border-[#e5e3de] lg:pr-5"
+        >
+          {navTabs.map((tab) => {
+            const IconComponent = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
               <button
+                key={tab.id}
                 type="button"
-                onClick={() => loadCustomerOrdersAndProfile(user)}
-                className="inline-flex items-center gap-1.5 text-xs font-bold border border-white/25 bg-white/10 text-white px-3.5 min-h-[40px] hover:bg-white/20 cursor-pointer"
+                onClick={() => handleTabChange(tab.id)}
+                className={`shrink-0 inline-flex items-center gap-2.5 px-4 py-3 rounded-full lg:rounded-[6px] text-left text-[11px] sm:text-xs font-extrabold transition-colors cursor-pointer ${
+                  isActive
+                    ? "bg-[#173b30] text-white"
+                    : "bg-[#eeefe9] lg:bg-transparent text-[#5e6660] hover:text-[#171a19] hover:bg-[#eeefe9]"
+                }`}
               >
-                <RefreshCw
-                  size={14}
-                  className={syncing ? "animate-spin" : ""}
-                />
-                Sync
+                <IconComponent size={15} />
+                <span>{tab.label}</span>
               </button>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 text-xs font-bold bg-[#C8231E] text-white px-4 min-h-[40px] hover:bg-red-700 cursor-pointer"
-              >
-                <LogOut size={14} />
-                {t("profile.logout", "Sign Out")}
-              </button>
-            </div>
-          </div>
+            );
+          })}
+        </nav>
 
-          {/* 4-Card Responsive Customer Telemetry Strip */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mt-4 sm:mt-5">
-            <div className="bg-white border border-[#E5E2DA] p-4">
-              <span className="hybrid-mono text-[10px] font-bold uppercase tracking-wider text-[#64635E]">
-                {t("profile.totalOrders", "Orders Placed")}
-              </span>
-              <p className="hybrid-mono text-xl sm:text-2xl font-extrabold text-[#121316] mt-1">
-                {orders.length}
-              </p>
-            </div>
-            <div className="bg-white border border-[#E5E2DA] p-4">
-              <span className="hybrid-mono text-[10px] font-bold uppercase tracking-wider text-[#64635E]">
-                {t("profile.activeOrdersCount", "Active Deliveries")}
-              </span>
-              <p className="hybrid-mono text-xl sm:text-2xl font-extrabold text-[#142A22] mt-1">
-                {activeDeliveries.length}
-              </p>
-            </div>
-            <div className="bg-white border border-[#E5E2DA] p-4">
-              <span className="hybrid-mono text-[10px] font-bold uppercase tracking-wider text-[#64635E]">
-                {t("profile.savedWishlist", "Saved Pieces")}
-              </span>
-              <p className="hybrid-mono text-xl sm:text-2xl font-extrabold text-[#C8231E] mt-1">
-                {wishProduct.length}
-              </p>
-            </div>
-            <div className="bg-white border border-[#E5E2DA] p-4">
-              <span className="hybrid-mono text-[10px] font-bold uppercase tracking-wider text-[#64635E]">
-                {t("profile.totalSpent", "Settled Spend (USD)")}
-              </span>
-              <p className="hybrid-mono text-xl sm:text-2xl font-extrabold text-[#142A22] mt-1">
-                {currency.format(totalSpent)}
-              </p>
-            </div>
-          </div>
-
-          {/* Mobile-Friendly Navigation Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mt-5 mb-5 border-b border-[#E5E2DA] no-scrollbar">
-            {navTabs.map((tab) => {
-              const IconComponent = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => handleTabChange(tab.id)}
-                  className={`inline-flex items-center gap-2 px-3.5 min-h-[42px] text-xs font-bold uppercase tracking-wider whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
-                    isActive
-                      ? "border-[#142A22] text-[#142A22] bg-white"
-                      : "border-transparent text-[#64635E] hover:text-[#121316]"
-                  }`}
-                >
-                  <IconComponent size={15} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Tab Content */}
+        <div className="min-w-0">
           {activeTab === "overview" && (
-            <div className="space-y-6">
-              <div className="bg-white border border-[#E5E2DA] p-4 sm:p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#121316] flex items-center gap-2">
-                    <Truck size={17} className="text-[#142A22]" />
-                    {t("profile.activeDeliveries", "In-Transit Parcels")} (
-                    {activeDeliveries.length})
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange("orders")}
-                    className="text-xs font-bold text-[#142A22] underline cursor-pointer"
-                  >
-                    View All Orders
-                  </button>
+            <div className="space-y-9">
+              {/* Featured Real Order Journey Card */}
+              <div>
+                <div className="v5-micro text-[#6f756f] mb-3">
+                  FEATURED ORDER JOURNEY · AUTHORITATIVE ACCOUNT DATA
                 </div>
-                {activeDeliveries.length > 0 ? (
-                  <ProfileOrdersTab
-                    orders={activeDeliveries.slice(0, 2)}
-                    onCancelOrder={handleCancelCustomerOrder}
-                    onRequestReturn={handleOpenReturnForOrder}
-                  />
+
+                {featuredOrder ? (
+                  <div
+                    data-testid="v5-featured-order-story"
+                    className="bg-[#142c27] text-white grid grid-cols-1 sm:grid-cols-[1fr_210px] min-h-[270px] rounded-[4px] overflow-hidden"
+                  >
+                    <div className="p-6 sm:p-9 flex flex-col justify-between">
+                      <div>
+                        <span className="v5-micro text-[#b3d6bc]">
+                          ORDER / {featuredOrder.orderId || featuredOrder.id} ·{" "}
+                          {currency.format(
+                            Number(
+                              featuredOrder.totalAmount ??
+                                featuredOrder.total ??
+                                0
+                            )
+                          )}{" "}
+                          USD
+                        </span>
+                        <h2 className="v5-display text-[38px] sm:text-[52px] text-white mt-3">
+                          {orderHeadline}
+                        </h2>
+                        <p className="text-xs text-[#b2cfc1] mt-2 max-w-md leading-relaxed">
+                          {featuredOrder.shippingTracking?.trackingNumber
+                            ? `${featuredOrder.shippingTracking.carrierName || "Carrier"} · Tracking #${featuredOrder.shippingTracking.trackingNumber}${
+                                featuredOrder.shippingTracking.dispatchHub
+                                  ? ` (${featuredOrder.shippingTracking.dispatchHub})`
+                                  : ""
+                              }`
+                            : `Status: ${featuredOrder.status} · Payment: ${featuredOrder.paymentStatus || "PENDING"}`}
+                        </p>
+                      </div>
+
+                      <div>
+                        {/* Real Order Stepper */}
+                        <div className="flex flex-wrap items-center gap-2 text-[10px] text-[#e1f0e5] mt-5">
+                          <strong className="text-white">Placed</strong>
+                          <span className="w-6 sm:w-10 h-[2px] bg-[#9bc7bd]" />
+                          <strong
+                            className={
+                              ["PROCESSING", "SHIPPED", "DELIVERED"].includes(
+                                featuredOrder.status
+                              )
+                                ? "text-white"
+                                : "opacity-50"
+                            }
+                          >
+                            Packed
+                          </strong>
+                          <span className="w-6 sm:w-10 h-[2px] bg-[#9bc7bd]" />
+                          <strong
+                            className={
+                              ["SHIPPED", "DELIVERED"].includes(
+                                featuredOrder.status
+                              )
+                                ? "text-[#d8fb77]"
+                                : "opacity-50"
+                            }
+                          >
+                            Transit
+                          </strong>
+                          <span className="w-6 sm:w-10 h-[2px] bg-[#9bc7bd]" />
+                          <strong
+                            className={
+                              featuredOrder.status === "DELIVERED"
+                                ? "text-[#d8fb77]"
+                                : "opacity-50"
+                            }
+                          >
+                            Delivered
+                          </strong>
+                        </div>
+
+                        <div className="mt-5 flex flex-wrap gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => handleTabChange("orders")}
+                            className="px-4 py-2 rounded-full bg-[#d8fb77] text-[#0b3326] text-[10px] font-extrabold uppercase tracking-[0.12em] cursor-pointer"
+                          >
+                            Inspect Full Order ↗
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleTabChange("returns")}
+                            className="px-4 py-2 rounded-full border border-white/25 text-white text-[10px] font-extrabold uppercase tracking-[0.12em] hover:bg-white/10 cursor-pointer"
+                          >
+                            Request Return / Refund
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-[#a8ccc5] min-h-[180px] flex items-center justify-center p-5">
+                      <Image
+                        src={featuredItemImg}
+                        alt={featuredItem?.title || "Ordered object"}
+                        width={180}
+                        height={180}
+                        className="w-[85%] h-[85%] object-contain drop-shadow-[0_14px_16px_rgba(12,41,48,0.28)]"
+                      />
+                    </div>
+                  </div>
                 ) : (
-                  <p className="text-xs text-[#64635E] py-3">
-                    No active deliveries in transit right now.
-                  </p>
+                  <div className="bg-[#142c27] text-white p-7 sm:p-10 rounded-[4px] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                    <div>
+                      <span className="v5-micro text-[#b3d6bc]">
+                        NO ACTIVE ORDERS YET
+                      </span>
+                      <h2 className="v5-display text-[36px] sm:text-[46px] text-white mt-2">
+                        Begin your edit.
+                      </h2>
+                      <p className="text-xs text-[#b2cfc1] mt-2 max-w-md">
+                        Once you place an order, real fulfillment stages and
+                        verified carrier tracking appear here automatically.
+                      </p>
+                    </div>
+                    <Link
+                      to="/shop"
+                      className="shrink-0 px-6 py-3.5 rounded-full bg-[#d8fb77] text-[#0b3326] text-[11px] font-extrabold uppercase tracking-[0.12em]"
+                    >
+                      Explore Collection ↗
+                    </Link>
+                  </div>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <button
-                  type="button"
-                  onClick={() => handleTabChange("returns")}
-                  className="bg-white border border-[#E5E2DA] p-4 flex items-center justify-between hover:border-[#142A22] transition-colors text-left cursor-pointer"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-red-50 text-[#C8231E] flex items-center justify-center">
-                      <Heart size={18} />
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-bold uppercase text-[#121316]">
-                        Saved Locker &amp; Returns
-                      </h3>
-                      <p className="text-[11px] text-[#64635E]">
-                        {wishProduct.length} saved items • RMA Portal
-                      </p>
-                    </div>
-                  </div>
-                </button>
+              {/* "The pieces you kept." — Real Saved Edit */}
+              <div>
+                <div className="flex items-end justify-between gap-3 mb-4">
+                  <h3 className="v5-serif text-[30px] sm:text-[36px] text-[#171a19] leading-none">
+                    The pieces you kept.
+                  </h3>
+                  <span className="v5-micro text-[#6f756f]">
+                    YOUR SAVED EDIT ({wishProduct.length})
+                  </span>
+                </div>
 
-                <Link
-                  to="/discounts"
-                  className="bg-white border border-[#E5E2DA] p-4 flex items-center justify-between hover:border-[#142A22] transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-[#E6F1EC] text-[#142A22] flex items-center justify-center">
-                      <ShoppingBag size={18} />
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-bold uppercase text-[#121316]">
-                        Verified Markdowns
-                      </h3>
-                      <p className="text-[11px] text-[#64635E]">
-                        Original vs. sale USD pricing
-                      </p>
-                    </div>
+                {wishProduct.length === 0 ? (
+                  <div className="border border-dashed border-[#b8c9bc] bg-[#fffefa] p-8 text-center">
+                    <p className="text-xs text-[#56685e] mb-4">
+                      You have not saved any objects yet. Tap the heart icon on
+                      any product card to keep it in your private edit.
+                    </p>
+                    <Link
+                      to="/shop"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#171a19] text-white text-[11px] font-extrabold uppercase tracking-[0.1em]"
+                    >
+                      Discover Objects ↗
+                    </Link>
                   </div>
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => handleTabChange("addresses")}
-                  className="bg-white border border-[#E5E2DA] p-4 flex items-center justify-between hover:border-[#142A22] transition-colors text-left cursor-pointer"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-[#F2F0EA] text-[#121316] flex items-center justify-center">
-                      <MapPin size={18} />
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-bold uppercase text-[#121316]">
-                        Saved Addresses
-                      </h3>
-                      <p className="text-[11px] text-[#64635E]">
-                        {addresses.length} delivery locations
-                      </p>
-                    </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                    {wishProduct.slice(0, 6).map((item) => {
+                      const ds = getProductDiscountState(item);
+                      const cutout = getV5StudioCutout(item, item.id);
+                      return (
+                        <div
+                          key={item.id}
+                          className="border border-[#e0e2da] bg-white p-2.5 flex flex-col justify-between"
+                        >
+                          <Link
+                            to={`/shop/${item.id}`}
+                            className="bg-[#e5f0ef] h-36 sm:h-44 flex items-center justify-center p-3"
+                          >
+                            <Image
+                              src={cutout || item.thumbnail || item.image}
+                              alt={item.title}
+                              width={150}
+                              height={150}
+                              className={`max-h-[86%] object-contain ${
+                                cutout ? "drop-shadow-md" : "mix-blend-multiply"
+                              }`}
+                            />
+                          </Link>
+                          <div className="pt-2.5 px-1">
+                            <Link
+                              to={`/shop/${item.id}`}
+                              className="text-xs font-bold text-[#171a19] hover:text-[#155c42] block truncate"
+                            >
+                              {item.title}
+                            </Link>
+                            <span className="hybrid-mono text-xs font-extrabold text-[#171a19] block mt-0.5">
+                              ${ds.effectivePrice.toFixed(2)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleMoveSavedToBag(item)}
+                              className="w-full mt-2.5 py-2 border border-[#d1dbd6] bg-[#e9eee8] hover:bg-[#173b30] hover:text-white text-[10px] font-extrabold uppercase tracking-[0.1em] transition-colors cursor-pointer"
+                            >
+                              + ADD TO BAG
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                </button>
+                )}
               </div>
             </div>
           )}
@@ -614,7 +741,7 @@ const ProfilePage = () => {
             />
           )}
         </div>
-      </Container>
+      </div>
     </section>
   );
 };

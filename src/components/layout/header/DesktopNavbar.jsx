@@ -1,12 +1,9 @@
 import React from "react";
 import { Link, NavLink } from "react-router";
-import { Flame, Heart, Search, ShoppingBag, User as UserIcon } from "lucide-react";
-import Flex from "../common/Flex";
+import { Heart, Search, User as UserIcon } from "lucide-react";
 import Image from "../common/Image";
 import { getProductDiscountState } from "../../../utils/discountTimer";
 import { useLocalization } from "../../../i18n/LocalizationContext";
-
-const Logo = "/images/logo.png";
 
 export default function DesktopNavbar({
   t,
@@ -25,180 +22,150 @@ export default function DesktopNavbar({
   navigate,
 }) {
   const { lang, toggleLang } = useLocalization();
-  return (
-    <Flex className="justify-between items-center hidden lg:flex px-4">
-      <Flex className="gap-8 xl:gap-11 items-center">
-        <Link to="/" aria-label="UOMO Storefront Home" className="shrink-0">
-          <img
-            src={Logo}
-            alt="UOMO Logo"
-            width={112}
-            height={28}
-            loading="eager"
-            decoding="async"
-            className="w-28 h-7 object-contain"
-          />
-        </Link>
-        <nav aria-label="Main desktop navigation">
-          <ul className="flex gap-5 xl:gap-7 items-center">
-            <li>
-              <NavLink
-                to="/"
-                end
-                className={({ isActive }) =>
-                  `text-[13px] font-semibold uppercase tracking-wider py-2 transition-colors ${
-                    isActive
-                      ? "text-gray-900 border-b-2 border-gray-900"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`
-                }
-              >
-                {t("nav.home", "Home")}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/shop"
-                className={({ isActive }) =>
-                  `text-[13px] font-semibold uppercase tracking-wider py-2 transition-colors ${
-                    isActive
-                      ? "text-gray-900 border-b-2 border-gray-900"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`
-                }
-              >
-                {t("nav.shop", "Shop")}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/category/men"
-                className={({ isActive }) =>
-                  `text-[13px] font-semibold uppercase tracking-wider py-2 transition-colors ${
-                    isActive
-                      ? "text-gray-900 border-b-2 border-gray-900"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`
-                }
-              >
-                {t("dept.men", "Men")}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/category/women"
-                className={({ isActive }) =>
-                  `text-[13px] font-semibold uppercase tracking-wider py-2 transition-colors ${
-                    isActive
-                      ? "text-gray-900 border-b-2 border-gray-900"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`
-                }
-              >
-                {t("dept.women", "Women")}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/category/kids"
-                className={({ isActive }) =>
-                  `text-[13px] font-semibold uppercase tracking-wider py-2 transition-colors ${
-                    isActive
-                      ? "text-gray-900 border-b-2 border-gray-900"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`
-                }
-              >
-                {t("dept.kids", "Kids")}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/discounts"
-                className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-wider py-1.5 px-2.5 rounded-full transition-colors ${
-                    isActive
-                      ? "bg-[#C32929] text-white"
-                      : "text-[#C32929] bg-red-50 hover:bg-red-100"
-                  }`
-                }
-              >
-                <Flame size={13} />
-                {t("nav.allDiscounts", "Discounts")}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/blog"
-                className={({ isActive }) =>
-                  `text-[13px] font-semibold uppercase tracking-wider py-2 transition-colors ${
-                    isActive
-                      ? "text-gray-900 border-b-2 border-gray-900"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`
-                }
-              >
-                {t("nav.journal", "Journal")}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/contact"
-                className={({ isActive }) =>
-                  `text-[13px] font-semibold uppercase tracking-wider py-2 transition-colors ${
-                    isActive
-                      ? "text-gray-900 border-b-2 border-gray-900"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`
-                }
-              >
-                {t("nav.contact", "Contact")}
-              </NavLink>
-            </li>
-          </ul>
-        </nav>
-      </Flex>
+  const formattedBagCount = String(totalCartItems).padStart(2, "0");
 
-      <Flex className="gap-4 items-center">
+  return (
+    <div className="hidden lg:grid grid-cols-[1fr_auto_1fr] items-center h-[70px] px-6 xl:px-12">
+      {/* Left Editorial Navigation */}
+      <nav aria-label="Main desktop navigation">
+        <ul className="flex items-center gap-5 xl:gap-7">
+          <li>
+            <NavLink
+              to="/shop"
+              className={({ isActive }) =>
+                `text-[11px] font-extrabold uppercase tracking-[0.13em] py-1.5 transition-colors ${
+                  isActive
+                    ? "text-[#113d30] border-b-2 border-[#113d30]"
+                    : "text-[#171a19] hover:text-[#155c42]"
+                }`
+              }
+            >
+              {t("nav.shop", "Shop All")}
+            </NavLink>
+          </li>
+          <li>
+            <NavLink
+              to="/shop?category=mens-shoes"
+              className="text-[11px] font-extrabold uppercase tracking-[0.13em] py-1.5 text-[#171a19] hover:text-[#155c42] transition-colors"
+            >
+              {t("nav.footwear", "Footwear")}
+            </NavLink>
+          </li>
+          <li>
+            <NavLink
+              to="/category/women"
+              className={({ isActive }) =>
+                `text-[11px] font-extrabold uppercase tracking-[0.13em] py-1.5 transition-colors ${
+                  isActive
+                    ? "text-[#113d30] border-b-2 border-[#113d30]"
+                    : "text-[#171a19] hover:text-[#155c42]"
+                }`
+              }
+            >
+              {t("dept.women", "Women")}
+            </NavLink>
+          </li>
+          <li>
+            <NavLink
+              to="/category/men"
+              className={({ isActive }) =>
+                `text-[11px] font-extrabold uppercase tracking-[0.13em] py-1.5 transition-colors ${
+                  isActive
+                    ? "text-[#113d30] border-b-2 border-[#113d30]"
+                    : "text-[#171a19] hover:text-[#155c42]"
+                }`
+              }
+            >
+              {t("dept.men", "Men")}
+            </NavLink>
+          </li>
+          <li>
+            <NavLink
+              to="/category/kids"
+              className={({ isActive }) =>
+                `text-[11px] font-extrabold uppercase tracking-[0.13em] py-1.5 transition-colors ${
+                  isActive
+                    ? "text-[#113d30] border-b-2 border-[#113d30]"
+                    : "text-[#171a19] hover:text-[#155c42]"
+                }`
+              }
+            >
+              {t("dept.kids", "Kids")}
+            </NavLink>
+          </li>
+          <li>
+            <NavLink
+              to="/discounts"
+              className={({ isActive }) =>
+                `text-[11px] font-extrabold uppercase tracking-[0.13em] px-3 py-1 rounded-full transition-colors ${
+                  isActive
+                    ? "bg-[#155c42] text-white"
+                    : "bg-[#e0f1cd] text-[#113d30] hover:bg-[#d2ebc0]"
+                }`
+              }
+            >
+              {t("nav.allDiscounts", "The Edit / Deals")}
+            </NavLink>
+          </li>
+        </ul>
+      </nav>
+
+      {/* Center Wordmark */}
+      <Link
+        to="/"
+        aria-label="UOMO Storefront Home"
+        className="v5-wordmark text-[26px] text-[#171a19] select-none px-4"
+      >
+        UOM<span className="text-[#d72e3d]">O</span>
+      </Link>
+
+      {/* Right Utility & Pill Bag Action */}
+      <div className="flex items-center justify-end gap-2.5">
         <button
           type="button"
           onClick={toggleLang}
           aria-label="Toggle language between English and Bangla"
           data-testid="desktop-locale-toggle"
-          className="text-[11px] font-bold px-2.5 py-1 rounded-full border border-gray-300 hover:border-gray-900 text-gray-800 cursor-pointer"
+          className="text-[11px] font-extrabold px-3 py-1.5 rounded-full border border-[#d9dbd4] hover:border-[#113d30] text-[#171a19] cursor-pointer transition-colors"
         >
           {lang === "bn" ? "EN" : "বাংলা"}
         </button>
+
         <div className="relative">
           <button
             type="button"
             aria-label="Toggle product search"
             onClick={() => setSearchOpen((prev) => !prev)}
-            className="p-2 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#e6e5e0] transition-colors cursor-pointer text-[#171a19]"
           >
-            <Search size={20} className="text-gray-900" />
+            <Search size={19} strokeWidth={1.75} />
           </button>
+
           {searchOpen && (
-            <div className="absolute right-0 top-12 z-50 w-96 bg-white border border-gray-200 rounded-xl shadow-2xl p-4">
+            <div className="absolute right-0 top-12 z-50 w-96 bg-[#fffefa] border border-[#e1e0d8] rounded-2xl shadow-2xl p-4">
               <form onSubmit={onSearchSubmit} className="relative">
                 <input
                   value={searchValue}
                   onChange={onSearchInput}
-                  className="w-full py-2.5 pl-3.5 pr-10 border border-gray-300 rounded-lg text-sm outline-none focus:border-gray-900"
+                  className="w-full py-2.5 pl-3.5 pr-10 border-b border-[#a6b6ae] bg-transparent text-sm outline-none focus:border-[#113d30]"
                   type="text"
-                  placeholder={t("nav.searchPlaceholder", "Search products...")}
+                  placeholder={t(
+                    "nav.searchPlaceholder",
+                    "Try sneakers, leather, watch..."
+                  )}
                   autoFocus
                 />
                 <button
                   type="submit"
                   aria-label="Submit search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-900"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#5c635d] hover:text-[#171a19]"
                 >
-                  <Search size={18} />
+                  <Search size={17} />
                 </button>
               </form>
+
               {searchData.length > 0 && (
-                <div className="mt-3 max-h-72 overflow-y-auto divide-y divide-gray-100">
+                <div className="mt-3 max-h-72 overflow-y-auto divide-y divide-[#ecebe5]">
                   {searchData.map((item) => {
                     const ds = getProductDiscountState(item);
                     return (
@@ -211,28 +178,31 @@ export default function DesktopNavbar({
                           setSearchData([]);
                           navigate(`/shop/${item.id}`);
                         }}
-                        className="w-full flex items-center gap-3 py-2.5 px-2 hover:bg-gray-50 text-left rounded-lg transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-3 py-2.5 px-2 hover:bg-[#f5f3ee] text-left rounded-lg transition-colors cursor-pointer"
                       >
                         <img
                           src={item.thumbnail}
                           alt={item.title}
-                          className="w-11 h-11 rounded object-cover bg-gray-100 shrink-0"
+                          className="w-11 h-11 rounded object-contain bg-[#e6ece6] p-1 shrink-0"
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold text-gray-900 truncate">
+                          <p className="text-xs font-bold text-[#171a19] truncate">
                             {item.title}
                           </p>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-xs font-bold text-gray-900">
+                            <span className="text-xs font-extrabold text-[#113d30]">
                               ${ds.effectivePrice.toFixed(2)}
                             </span>
                             {ds.isDiscountActive && (
-                              <span className="text-[11px] text-gray-400 line-through">
+                              <span className="text-[11px] text-[#7c827a] line-through">
                                 ${ds.regularPrice.toFixed(2)}
                               </span>
                             )}
                           </div>
                         </div>
+                        <span aria-hidden="true" className="text-xs text-[#5c635d]">
+                          ↗
+                        </span>
                       </button>
                     );
                   })}
@@ -242,12 +212,29 @@ export default function DesktopNavbar({
           )}
         </div>
 
+        <button
+          type="button"
+          aria-label={`View Wishlist (${wishCount})`}
+          onClick={() => navigate("/wishlist")}
+          className="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#e6e5e0] transition-colors cursor-pointer text-[#171a19]"
+        >
+          <Heart size={19} strokeWidth={1.75} />
+          {wishCount > 0 && (
+            <span
+              aria-hidden="true"
+              className="absolute -top-0.5 -right-0.5 bg-[#155c42] h-4 min-w-[16px] px-1 rounded-full text-[9px] font-extrabold text-white flex items-center justify-center"
+            >
+              {wishCount}
+            </span>
+          )}
+        </button>
+
         {user ? (
           <button
             type="button"
             aria-label="Open My Account"
             onClick={() => navigate("/profile")}
-            className="w-8 h-8 rounded-full overflow-hidden border border-gray-300 cursor-pointer hover:ring-2 hover:ring-gray-900 transition-all"
+            className="w-9 h-9 rounded-full overflow-hidden border border-[#d7dbd6] cursor-pointer hover:ring-2 hover:ring-[#113d30] transition-all"
           >
             <Image
               className="w-full h-full object-cover"
@@ -260,43 +247,22 @@ export default function DesktopNavbar({
             type="button"
             aria-label="Sign in to account"
             onClick={() => navigate("/login")}
-            className="p-2 rounded-full hover:bg-gray-100 transition-colors cursor-pointer text-gray-900"
+            className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#e6e5e0] transition-colors cursor-pointer text-[#171a19]"
           >
-            <UserIcon size={20} />
+            <UserIcon size={19} strokeWidth={1.75} />
           </button>
         )}
 
         <button
           type="button"
-          aria-label={`View Wishlist (${wishCount})`}
-          onClick={() => navigate("/wishlist")}
-          className="relative p-2 rounded-full hover:bg-gray-100 transition-colors cursor-pointer text-gray-900"
-        >
-          <Heart size={20} />
-          <span
-            aria-hidden="true"
-            className="absolute -top-0.5 -right-0.5 bg-[#B9A16B] h-4 min-w-[16px] px-1 leading-4 rounded-full text-[10px] font-bold text-white flex items-center justify-center"
-          >
-            {wishCount}
-          </span>
-        </button>
-
-        <button
-          type="button"
           aria-label={`Open Shopping Bag (${totalCartItems})`}
           onClick={onOpenCart}
-          className="relative p-2 rounded-full hover:bg-gray-100 transition-colors cursor-pointer text-gray-900"
+          className="ml-1 bg-[#113d30] hover:bg-[#082d25] text-white rounded-full px-4 py-2.5 text-[10px] font-extrabold uppercase tracking-[0.12em] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
         >
-          <ShoppingBag size={20} />
-          <span
-            aria-hidden="true"
-            data-testid="desktop-header-cart-count"
-            className="absolute -top-0.5 -right-0.5 bg-gray-900 h-4 min-w-[16px] px-1 leading-4 rounded-full text-[10px] font-bold text-white flex items-center justify-center"
-          >
-            {totalCartItems}
-          </span>
+          <span>{t("nav.bag", "BAG")}</span>
+          <span data-testid="desktop-header-cart-count">{formattedBagCount}</span>
         </button>
-      </Flex>
-    </Flex>
+      </div>
+    </div>
   );
 }

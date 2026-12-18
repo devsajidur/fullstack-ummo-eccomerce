@@ -203,28 +203,25 @@ const CategoryPage = () => {
           )}
         </nav>
 
-        {/* Department Hero Header */}
-        <div className="rounded-2xl bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 text-white p-5 sm:p-8 mb-6 shadow-sm">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* V5 Cool Silver/Cyan Department Editorial Header */}
+        <div className="rounded-[4px] bg-[#d1dce3] text-[#171a19] p-6 sm:p-9 mb-6 overflow-hidden">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold uppercase tracking-wider mb-2.5">
+              <span className="v5-micro text-[#2c4043] inline-flex items-center gap-1.5 mb-2.5">
                 <Sparkles size={12} />
-                {currentDept.name} Department
+                THE COLLECTED EDIT / {currentDept.name}
               </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight capitalize">
+              <h1 className="v5-display text-[44px] sm:text-[62px] text-[#171a19] capitalize">
                 {currentDept.title}
               </h1>
-              <p className="text-xs sm:text-sm text-gray-300 mt-1.5 leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#354a4d] mt-2 leading-relaxed max-w-xl">
                 {currentDept.description}
               </p>
             </div>
             <div className="flex items-center gap-3 shrink-0">
-              <div className="bg-white/10 border border-white/15 rounded-xl px-4 py-2.5 text-center">
-                <span className="block text-xl font-extrabold text-white">
-                  {departmentProducts.length}
-                </span>
-                <span className="text-[10px] uppercase tracking-wider text-gray-300">
-                  Products
+              <div className="bg-white/65 border border-[#b8c7d0] rounded-full px-5 py-2.5 text-center">
+                <span className="v5-micro text-[#171a19]">
+                  {departmentProducts.length} SELECTED OBJECTS
                 </span>
               </div>
             </div>
@@ -235,7 +232,7 @@ const CategoryPage = () => {
             currentDept.subcategories.length > 0 && (
               <AutoSlideStrip
                 ariaLabel={`${currentDept.name} subcategory filters`}
-                className="mt-5 pt-4 border-t border-white/15 flex items-center gap-2 pb-1"
+                className="mt-6 pt-4 border-t border-[#b8c7d0] flex items-center gap-2 pb-1"
               >
                 <button
                   type="button"

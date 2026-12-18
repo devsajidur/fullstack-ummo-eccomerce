@@ -180,18 +180,18 @@ const DiscountsPage = () => {
           </span>
         </nav>
 
-        {/* Unified Hybrid Editorial Hero Banner */}
-        <div className="border border-[#224236] bg-[#142A22] text-[#FAF9F7] p-5 sm:p-8 md:p-10 mb-6">
+        {/* V5 Editorial Discounts Hero Banner */}
+        <div className="bg-[#153a2c] text-[#fffefa] p-5 sm:p-8 md:p-10 mb-6 relative overflow-hidden">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="max-w-2xl">
-              <span className="hybrid-mono inline-flex items-center gap-1.5 px-3 py-1 bg-[#C8231E] text-white text-[11px] font-extrabold uppercase tracking-[0.14em] mb-3">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#d8fb77] text-[#11251c] text-[10px] font-extrabold uppercase tracking-[0.14em] mb-3">
                 <Flame size={13} />
                 Verified Markdowns • Up to {maxDiscountPct}% {t("product.off", "OFF")}
               </span>
-              <h1 className="hybrid-serif text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight">
-                {t("discounts.heroTitle", "Verified Markdowns & Seasonal Archive")}
+              <h1 className="v5-serif text-3xl sm:text-4xl md:text-5xl font-normal leading-[1.03] tracking-[-0.025em]">
+                {t("discounts.heroTitle", "Considered savings.")}
               </h1>
-              <p className="text-xs sm:text-sm text-[#C7D7D0] mt-2 leading-relaxed">
+              <p className="text-xs sm:text-sm text-white/75 mt-2 leading-relaxed">
                 {t(
                   "discounts.heroSubtitle",
                   "Transparent original vs. sale USD pricing across Men, Women, Kids, Beauty, Electronics & Living."
@@ -200,19 +200,19 @@ const DiscountsPage = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-3 shrink-0">
-              <div className="bg-[#0D1C16] border border-white/15 px-4 py-3 text-center">
-                <span className="hybrid-mono block text-xl sm:text-2xl font-extrabold text-white">
+              <div className="bg-[#101e19]/80 border border-white/15 px-4 py-3 text-center">
+                <span className="v5-serif block text-2xl sm:text-3xl text-white">
                   {allDiscountedProducts.length}
                 </span>
-                <span className="hybrid-mono text-[10px] text-[#C7D7D0] uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-white/70 uppercase tracking-[0.12em]">
                   Active Deals
                 </span>
               </div>
-              <div className="bg-[#0D1C16] border border-white/15 px-4 py-3 text-center">
-                <span className="hybrid-mono block text-xl sm:text-2xl font-extrabold text-[#E8C496]">
+              <div className="bg-[#101e19]/80 border border-white/15 px-4 py-3 text-center">
+                <span className="v5-serif block text-2xl sm:text-3xl text-[#d8fb77]">
                   -{maxDiscountPct}%
                 </span>
-                <span className="hybrid-mono text-[10px] text-[#C7D7D0] uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-white/70 uppercase tracking-[0.12em]">
                   Top Discount
                 </span>
               </div>

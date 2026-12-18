@@ -643,8 +643,8 @@ async function runV4FullCertification() {
     await adminPage.waitForTimeout(250);
     await saveShot(adminPage, "v4-12-admin-overview-android-360.png");
 
-    // Android 360x800 Atomic Inventory Stepper test via Mobile Bottom Dock ("Stock")
-    await adminPage.getByRole("button", { name: "Stock", exact: true }).click();
+    // Android 360x800 Atomic Inventory Stepper test via Mobile Bottom Dock ("Inventory")
+    await adminPage.getByTestId("admin-dock-inventory").click();
     await adminPage.getByTestId("admin-inventory-tab").waitFor({ timeout: 5000 });
     const countBefore = Number(
       await adminPage.getByTestId("stepper-count-777").textContent()
