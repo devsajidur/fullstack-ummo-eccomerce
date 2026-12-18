@@ -66,33 +66,34 @@ const BestDealsSection = () => {
 
   return (
     <section
-      className="py-10 sm:py-14 px-3 sm:px-4 bg-gradient-to-b from-[#fffafa] to-white border-y border-red-100/60 mt-8"
+      className="py-12 sm:py-16 px-3.5 sm:px-6 lg:px-12 bg-[#f7f7f3] border-t border-[#e8e7e1]"
       data-testid="best-deals-section"
     >
       <Container>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-[#C32929] text-[11px] font-extrabold uppercase tracking-wider mb-2">
+            <span className="v5-micro text-[#155c42] flex items-center gap-1.5 mb-2">
               <Flame size={13} />
-              Limited-Time Savings
+              05 — CONSIDERED MARKDOWNS
             </span>
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-gray-900 uppercase tracking-tight">
-              {t("discounts.bestDealsTitle", "Best Deals for You")}
+            <h2 className="v5-display text-[36px] sm:text-[46px] text-[#171a19]">
+              {t("discounts.bestDealsTitle", "Selected")}{" "}
+              <em className="italic">savings.</em>
             </h2>
-            <p className="text-xs sm:text-sm text-gray-600 mt-1">
+            <p className="text-xs sm:text-[13px] text-[#6a706b] mt-1.5">
               {t(
                 "discounts.bestDealsSubtitle",
-                "Handpicked limited-time savings — real prices, verified stock"
+                "Verified markdowns across our archive — transparent USD pricing and live stock."
               )}
             </p>
           </div>
 
           <Link
             to="/discounts"
-            className="inline-flex items-center justify-center gap-2 px-4 min-h-[42px] rounded-lg bg-gray-900 hover:bg-[#C32929] text-white text-xs font-bold uppercase tracking-wider transition-colors self-start md:self-auto"
+            className="inline-flex items-center justify-center gap-2 px-5 min-h-[42px] rounded-full bg-[#17291f] hover:bg-[#155c42] text-white text-[11px] font-extrabold uppercase tracking-[0.1em] transition-colors self-start md:self-auto"
           >
             <span>{t("discounts.viewAll", "View All Discounts")}</span>
-            <ArrowRight size={15} />
+            <ArrowRight size={14} />
           </Link>
         </div>
 
@@ -108,8 +109,8 @@ const BestDealsSection = () => {
               onClick={() => setActiveDept(tab.slug)}
               className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                 activeDept === tab.slug
-                  ? "bg-[#C32929] text-white shadow-sm"
-                  : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-100"
+                  ? "bg-[#17291f] text-white"
+                  : "bg-white border border-[#deded7] text-[#353a38] hover:border-[#17291f]"
               }`}
             >
               {tab.label}

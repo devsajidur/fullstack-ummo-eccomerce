@@ -11,6 +11,8 @@ import {
   MASTER_ADMIN_EMAIL,
   MASTER_ADMIN_UID,
   parseJsonBody,
+  requireAdminPermission,
+  requireSuperOwner,
   resolveCaller,
   sendJson,
 } from "../security.js";
@@ -54,10 +56,10 @@ export async function handleCustomerAndInboxRoutes({
     const isMasterAccount =
       uid === MASTER_ADMIN_UID &&
       asSafeEmail(body.email) === MASTER_ADMIN_EMAIL &&
-      caller.isAdmin;
+      caller.isSuperOwner;
 
     const authoritativeRole =
-      caller.isAdmin && (body.role === "ADMIN" || isMasterAccount)
+      caller.isSuperOwner && (body.role === "ADMIN" || isMasterAccount)
         ? "ADMIN"
         : existing?.role === "ADMIN"
           ? "ADMIN"
@@ -115,10 +117,7 @@ export async function handleCustomerAndInboxRoutes({
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!caller.isAdmin) {
-      sendJson(req, res, 403, {
-        error: "Forbidden: Admin privileges required to change user roles.",
-      });
+    if (!requireSuperOwner(req, res, caller)) {
       return true;
     }
 
@@ -368,10 +367,7 @@ export async function handleCustomerAndInboxRoutes({
     }
     if (method === "DELETE") {
       const caller = resolveCaller(req, state);
-      if (!caller.isAdmin) {
-        sendJson(req, res, 403, {
-          error: "Forbidden: Admin privileges required to delete messages.",
-        });
+      if (!requireAdminPermission(req, res, caller, "customers.delete")) {
         return true;
       }
       const id = asSafeId(urlObj.searchParams.get("id"), 64);
@@ -428,10 +424,7 @@ export async function handleCustomerAndInboxRoutes({
     }
     if (method === "DELETE") {
       const caller = resolveCaller(req, state);
-      if (!caller.isAdmin) {
-        sendJson(req, res, 403, {
-          error: "Forbidden: Admin privileges required to delete subscribers.",
-        });
+      if (!requireAdminPermission(req, res, caller, "marketing.delete")) {
         return true;
       }
       const id = asSafeId(urlObj.searchParams.get("id"), 64);

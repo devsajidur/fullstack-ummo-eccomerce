@@ -18,6 +18,7 @@ import {
 } from "../../firebase.config";
 import toast, { Toaster } from "react-hot-toast";
 import { setSessionUser } from "../services/authSession";
+import { useLocalization } from "../i18n/LocalizationContext";
 
 function buildCustomerSessionPayload(user) {
   const fallbackName =
@@ -34,6 +35,7 @@ function buildCustomerSessionPayload(user) {
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const { t } = useLocalization();
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
   const [password, setPassword] = useState("");
@@ -88,14 +90,14 @@ const LoginPage = () => {
     let hasError = false;
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail) {
-      setEmailError("Email is required");
+      setEmailError(t("auth.emailRequired", "Email address is required."));
       hasError = true;
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      setEmailError("Enter a valid email address");
+      setEmailError(t("auth.emailInvalid", "Please enter a valid email address."));
       hasError = true;
     }
     if (!password) {
-      setPasswordError("Password is required");
+      setPasswordError(t("auth.passwordRequired", "Password is required."));
       hasError = true;
     }
 
@@ -126,17 +128,17 @@ const LoginPage = () => {
         errorMessage.includes("auth/wrong-password") ||
         errorMessage.includes("auth/user-not-found")
       ) {
-        setPasswordError("Invalid email or password.");
+        setPasswordError(t("auth.invalidCredentials", "Invalid email or password."));
       } else if (code === "auth/too-many-requests") {
         setPasswordError(
-          "Too many failed attempts. Please wait a moment or reset your password."
+          t("auth.tooManyAttempts", "Too many failed attempts. Please wait before trying again.")
         );
       } else if (code === "auth/user-disabled") {
         setEmailError("This customer account has been disabled.");
       } else if (code === "auth/network-request-failed") {
-        toast.error("Network error. Please check your internet connection.");
+        toast.error(t("auth.networkError", "Network error. Please check your internet connection."));
       } else {
-        toast.error("Unable to sign in. Please verify your credentials.");
+        toast.error(t("auth.invalidCredentials", "Unable to sign in. Please verify your credentials."));
       }
     }
   };

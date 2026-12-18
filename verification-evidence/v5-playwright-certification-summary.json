@@ -1,0 +1,196 @@
+{
+  "executedAt": "2026-12-18T09:52:33.790Z",
+  "environment": "isolated-v5-preview-e2e",
+  "database": "ummo_ecommerce_preview (in-memory mirror, zero live writes)",
+  "viewportsTested": [
+    {
+      "viewport": "320x844",
+      "orientation": "portrait",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "brokenImages": [],
+      "adminLinks": 0,
+      "noOverflow": true
+    },
+    {
+      "viewport": "844x320",
+      "baseWidth": 320,
+      "orientation": "landscape",
+      "scrollWidth": 844,
+      "innerWidth": 844,
+      "noOverflow": true
+    },
+    {
+      "viewport": "360x844",
+      "orientation": "portrait",
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "brokenImages": [],
+      "adminLinks": 0,
+      "noOverflow": true
+    },
+    {
+      "viewport": "844x360",
+      "baseWidth": 360,
+      "orientation": "landscape",
+      "scrollWidth": 844,
+      "innerWidth": 844,
+      "noOverflow": true
+    },
+    {
+      "viewport": "375x844",
+      "orientation": "portrait",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "brokenImages": [],
+      "adminLinks": 0,
+      "noOverflow": true
+    },
+    {
+      "viewport": "844x375",
+      "baseWidth": 375,
+      "orientation": "landscape",
+      "scrollWidth": 844,
+      "innerWidth": 844,
+      "noOverflow": true
+    },
+    {
+      "viewport": "390x844",
+      "orientation": "portrait",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "brokenImages": [],
+      "adminLinks": 0,
+      "noOverflow": true
+    },
+    {
+      "viewport": "844x390",
+      "baseWidth": 390,
+      "orientation": "landscape",
+      "scrollWidth": 844,
+      "innerWidth": 844,
+      "noOverflow": true
+    },
+    {
+      "viewport": "428x844",
+      "orientation": "portrait",
+      "scrollWidth": 428,
+      "innerWidth": 428,
+      "brokenImages": [],
+      "adminLinks": 0,
+      "noOverflow": true
+    },
+    {
+      "viewport": "844x428",
+      "baseWidth": 428,
+      "orientation": "landscape",
+      "scrollWidth": 844,
+      "innerWidth": 844,
+      "noOverflow": true
+    },
+    {
+      "viewport": "768x1024",
+      "orientation": "portrait",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "brokenImages": [],
+      "adminLinks": 0,
+      "noOverflow": true
+    },
+    {
+      "viewport": "768x600",
+      "baseWidth": 768,
+      "orientation": "landscape",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "noOverflow": true
+    },
+    {
+      "viewport": "1024x1024",
+      "orientation": "portrait",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "brokenImages": [],
+      "adminLinks": 0,
+      "noOverflow": true
+    },
+    {
+      "viewport": "1024x600",
+      "baseWidth": 1024,
+      "orientation": "landscape",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "noOverflow": true
+    },
+    {
+      "viewport": "1280x900",
+      "orientation": "portrait",
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "brokenImages": [],
+      "adminLinks": 0,
+      "noOverflow": true
+    },
+    {
+      "viewport": "1280x720",
+      "baseWidth": 1280,
+      "orientation": "landscape",
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "noOverflow": true
+    },
+    {
+      "viewport": "1440x900",
+      "orientation": "portrait",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "brokenImages": [],
+      "adminLinks": 0,
+      "noOverflow": true
+    },
+    {
+      "viewport": "1440x810",
+      "baseWidth": 1440,
+      "orientation": "landscape",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "noOverflow": true
+    },
+    {
+      "viewport": "1920x900",
+      "orientation": "portrait",
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "brokenImages": [],
+      "adminLinks": 0,
+      "noOverflow": true
+    },
+    {
+      "viewport": "1920x1080",
+      "baseWidth": 1920,
+      "orientation": "landscape",
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "noOverflow": true
+    }
+  ],
+  "assertionsPassed": 59,
+  "assertionsFailed": 0,
+  "failures": [],
+  "screenshots": [
+    "verification-evidence/v5-screenshots/v5-home-desktop.png",
+    "verification-evidence/v5-screenshots/v5-home-mobile.png",
+    "verification-evidence/v5-screenshots/v5-shop-desktop.png",
+    "verification-evidence/v5-screenshots/v5-shop-mobile.png",
+    "verification-evidence/v5-screenshots/v5-pdp-desktop.png",
+    "verification-evidence/v5-screenshots/v5-pdp-mobile.png",
+    "verification-evidence/v5-screenshots/v5-customer-desktop.png",
+    "verification-evidence/v5-screenshots/v5-customer-mobile.png",
+    "verification-evidence/v5-screenshots/v5-admin-desktop.png",
+    "verification-evidence/v5-screenshots/v5-admin-mobile.png",
+    "verification-evidence/v5-screenshots/v5-admin-ai-providers-desktop.png",
+    "verification-evidence/v5-screenshots/v5-admin-ai-providers-bengali.png",
+    "verification-evidence/v5-screenshots/v5-admin-ai-providers-mobile-360.png",
+    "verification-evidence/v5-screenshots/v5-admin-ai-providers-mobile-390.png"
+  ]
+}

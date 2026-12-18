@@ -396,6 +396,12 @@ export function processStripeWebhookEvent({
     }
   }
 
+  if (!Array.isArray(paymentRecord.processedEventIds)) {
+    paymentRecord.processedEventIds = [];
+  }
+  if (!Array.isArray(paymentRecord.auditLog)) {
+    paymentRecord.auditLog = [];
+  }
   paymentRecord.processedEventIds.push(eventId);
   paymentRecord.updatedAt = nowIso;
   paymentRecord.auditLog.push({

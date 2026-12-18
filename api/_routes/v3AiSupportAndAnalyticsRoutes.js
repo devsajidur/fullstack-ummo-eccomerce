@@ -6,8 +6,9 @@ import {
 import {
   asSafeId,
   parseJsonBody,
+  requireAdminPermission,
+  requireSuperOwner,
   resolveCaller,
-  sendDemoReadOnlyForbidden,
   sendJson,
 } from "../security.js";
 import {
@@ -41,19 +42,8 @@ function checkAiChatRateLimit(key, nowMs = Date.now()) {
   return true;
 }
 
-function requireOwnerAdmin(req, res, caller) {
-  if (caller.isDemoAdmin) {
-    sendDemoReadOnlyForbidden(req, res);
-    return false;
-  }
-  if (!caller.isAdmin) {
-    sendJson(req, res, caller.isAuthenticated ? 403 : 401, {
-      error: "Owner Administrator authorization required.",
-      code: "OWNER_ADMIN_REQUIRED",
-    });
-    return false;
-  }
-  return true;
+function requireScopedAdmin(req, res, caller, permission) {
+  return requireAdminPermission(req, res, caller, permission);
 }
 
 export async function handleV3AiSupportAndAnalyticsRoutes({
@@ -139,6 +129,7 @@ export async function handleV3AiSupportAndAnalyticsRoutes({
       }
       const allTickets = state.v3?.supportTickets || [];
       if (caller.isAdmin && !caller.isDemoAdmin) {
+        if (!requireScopedAdmin(req, res, caller, "customers.view")) return true;
         sendJson(req, res, 200, { status: "ok", tickets: allTickets });
         return true;
       }
@@ -185,6 +176,9 @@ export async function handleV3AiSupportAndAnalyticsRoutes({
       if (hadOperator) {
         sendJson(req, res, 400, { error: "Invalid ticket update payload." });
         return true;
+      }
+      if (caller.isAdmin && !caller.isSuperOwner) {
+        if (!requireScopedAdmin(req, res, caller, "customers.update")) return true;
       }
       const ticketId = asSafeId(body.ticketId, 64);
       if (!ticketId) {
@@ -298,7 +292,7 @@ export async function handleV3AiSupportAndAnalyticsRoutes({
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "marketing.view")) return true;
 
     const docs = ensureKnowledgeBaseHydrated(state);
     sendJson(req, res, 200, {
@@ -324,7 +318,7 @@ export async function handleV3AiSupportAndAnalyticsRoutes({
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "marketing.update")) return true;
 
     let savedDoc;
     await commitDurableMongoWrite(async (db) => {
@@ -343,7 +337,7 @@ export async function handleV3AiSupportAndAnalyticsRoutes({
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "analytics.view")) return true;
 
     const report = await runAiEvaluationSuite(state);
     sendJson(req, res, 200, { status: "ok", evaluation: report });
@@ -358,7 +352,7 @@ export async function handleV3AiSupportAndAnalyticsRoutes({
     const { sanitized: body } = await parseJsonBody(req);
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "marketing.update")) return true;
 
     const draft = generateGroundedProductContentDraft(
       { productId: asSafeId(body.productId, 64) },
@@ -380,7 +374,7 @@ export async function handleV3AiSupportAndAnalyticsRoutes({
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireSuperOwner(req, res, caller)) return true;
 
     const prev = state.v3?.aiSettings || {};
     const nextSettings = {
@@ -438,7 +432,7 @@ export async function handleV3AiSupportAndAnalyticsRoutes({
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!requireOwnerAdmin(req, res, caller)) return true;
+    if (!requireScopedAdmin(req, res, caller, "analytics.view")) return true;
 
     const report = buildEnterpriseAnalyticsAndFinOpsReport(state);
     sendJson(req, res, 200, { status: "ok", ...report });

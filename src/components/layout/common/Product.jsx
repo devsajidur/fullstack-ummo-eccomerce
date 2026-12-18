@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import Image from "./Image";
-import Flex from "./Flex";
-import { FaHeart, FaRegHeart, FaStar, FaCheck } from "react-icons/fa6";
+import { FaCheck, FaHeart, FaRegHeart } from "react-icons/fa6";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart, requestOpenCartDrawer } from "../../../slices/cartSlice";
 import {
@@ -14,6 +13,11 @@ import { getProductDiscountState } from "../../../utils/discountTimer";
 import { classifyProductTaxonomy } from "../../../utils/categoryTaxonomy";
 import { resolveProductVariants } from "../../../utils/productVariants";
 import { useLocalization } from "../../../i18n/LocalizationContext";
+import {
+  getV5EditorialTag,
+  getV5ObjectBackdrop,
+  getV5StudioCutout,
+} from "../../../utils/v5VisualGrammar";
 
 const Product = ({
   item,
@@ -29,17 +33,23 @@ const Product = ({
 }) => {
   const isPriority = Boolean(priority || prioritizeFirstRow);
   const resolvedId = id ?? item?.id;
-  const resolvedImage =
+  const studioCutout = getV5StudioCutout(item, resolvedId);
+  const fallbackCatalogImage =
     productImage ||
     item?.thumbnail ||
     item?.image ||
     (Array.isArray(item?.images) ? item.images[0] : "");
-  const resolvedTitle = productTitle || item?.title || "Product";
-  const resolvedCategory = productCatagory || item?.category || "";
+  const displayImage = studioCutout || fallbackCatalogImage;
+
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { t } = useLocalization();
+  const { t, lang } = useLocalization();
   const [justAdded, setJustAdded] = useState(false);
+
+  const rawTitle = productTitle || item?.title || "Product";
+  const resolvedTitle =
+    lang === "bn" && item?.titleBn ? item.titleBn : rawTitle;
+  const resolvedCategory = productCatagory || item?.category || "";
 
   const wishProduct = useSelector((state) => state.wishList.wishProduct || []);
   const isWishlisted = wishProduct.some(
@@ -48,6 +58,7 @@ const Product = ({
   const stockCount = item?.stock !== undefined ? Number(item.stock) : 99;
   const isOutOfStock = stockCount <= 0;
 
+  // Authoritative USD pricing & campaign expiry check (no ticking countdowns on listing cards)
   const discountState = getProductDiscountState({
     ...item,
     price: item?.price ?? productPrice,
@@ -60,10 +71,13 @@ const Product = ({
   const taxonomy = classifyProductTaxonomy(
     item || {
       id: resolvedId,
-      title: resolvedTitle,
+      title: rawTitle,
       category: resolvedCategory,
     }
   );
+  const backdropColor = getV5ObjectBackdrop(item, resolvedId);
+  const microTag =
+    badgeText || getV5EditorialTag(item, discountState, isOutOfStock);
 
   const handleAddToCart = (e) => {
     e.preventDefault();
@@ -77,7 +91,7 @@ const Product = ({
     const variants = resolveProductVariants(
       item || {
         id: resolvedId,
-        title: resolvedTitle,
+        title: rawTitle,
         category: resolvedCategory,
       }
     );
@@ -88,14 +102,14 @@ const Product = ({
       addToCart({
         ...item,
         id: resolvedId,
-        title: resolvedTitle,
+        title: rawTitle,
         price: effectivePrice,
         originalPrice: regularPrice,
         discountPercent: activeDiscountPct,
         discountPercentage: activeDiscountPct,
         effectivePrice,
-        image: resolvedImage,
-        thumbnail: resolvedImage,
+        image: fallbackCatalogImage || displayImage,
+        thumbnail: fallbackCatalogImage || displayImage,
         category: resolvedCategory,
         quantity: 1,
         qun: 1,
@@ -106,7 +120,7 @@ const Product = ({
     );
     setJustAdded(true);
     requestOpenCartDrawer({
-      title: resolvedTitle,
+      title: rawTitle,
       quantity: 1,
       size: defaultSize,
       color: defaultColor,
@@ -115,28 +129,23 @@ const Product = ({
   };
 
   const handleWishlist = (e) => {
+    e.preventDefault();
     e.stopPropagation();
-    const payload = {
-      ...item,
-      id: resolvedId,
-      title: resolvedTitle,
-      price: regularPrice,
-      discountPercentage: activeDiscountPct,
-      effectivePrice,
-      thumbnail: resolvedImage,
-      category: resolvedCategory,
-      quantity: 1,
-      qun: 1,
-    };
     if (isWishlisted) {
-      dispatch(deleteWishEndevisual(payload));
-    } else {
-      dispatch(addWishList(payload));
+      dispatch(deleteWishEndevisual(resolvedId));
+      return;
     }
-    toast.success(
-      isWishlisted
-        ? `Removed "${resolvedTitle}" from Wishlist`
-        : `Saved "${resolvedTitle}" to Wishlist`
+    dispatch(
+      addWishList({
+        ...item,
+        id: resolvedId,
+        title: rawTitle,
+        price: effectivePrice,
+        originalPrice: regularPrice,
+        discountPercentage: activeDiscountPct,
+        thumbnail: fallbackCatalogImage || displayImage,
+        category: resolvedCategory,
+      })
     );
   };
 
@@ -145,141 +154,115 @@ const Product = ({
     navigate(`/shop/${resolvedId}`);
   };
 
-  const ratingValue = Math.max(
-    1,
-    Math.min(5, Math.round(Number(item?.rating || 4.5)))
-  );
-
   return (
-    <article className="relative group flex flex-col h-full bg-white rounded-lg overflow-hidden transition-shadow hover:shadow-md border border-transparent hover:border-gray-100">
+    <article
+      data-testid={`product-card-${resolvedId}`}
+      onClick={handleNavigateDetail}
+      className="relative group flex flex-col min-w-0 cursor-pointer"
+    >
+      {/* V5 Curated Pastel Object Stage */}
       <div
-        onClick={handleNavigateDetail}
-        className="cursor-pointer relative overflow-hidden bg-[#F7F7F7] rounded-t-lg aspect-[4/5] flex items-center justify-center"
+        style={{ backgroundColor: backdropColor }}
+        className="relative overflow-hidden rounded-[4px] aspect-[0.88] min-h-[175px] sm:min-h-[245px] flex items-center justify-center p-4 sm:p-5"
       >
-        <Image
-          item={item}
-          productId={resolvedId}
-          src={resolvedImage}
-          alt={resolvedTitle}
-          width={280}
-          height={340}
-          loading={isPriority ? "eager" : "lazy"}
-          fetchPriority={isPriority ? "high" : "auto"}
-          className="w-full h-full object-contain p-3 bg-[#F7F7F7] transition-transform duration-300 group-hover:scale-105"
-        />
+        <span
+          className={`absolute left-3 top-3 z-10 text-[8.5px] sm:text-[9px] font-black uppercase tracking-[0.16em] px-2 py-0.5 rounded-full ${
+            isOutOfStock
+              ? "bg-[#171a19] text-white"
+              : discountState.isDiscountActive && activeDiscountPct > 0
+                ? "bg-[#155c42] text-[#e4fa9c]"
+                : "text-[#171a19]/85 bg-white/45 backdrop-blur-[2px]"
+          }`}
+        >
+          {microTag}
+        </span>
 
-        {/* Wishlist Heart Quick Button */}
+        {/* Wishlist Save Button */}
         <button
           type="button"
           aria-label={
-            isWishlisted ? "Remove from wishlist" : "Add to wishlist"
+            isWishlisted
+              ? `Remove ${rawTitle} from saved pieces`
+              : `Save ${rawTitle}`
           }
           onClick={handleWishlist}
-          className="absolute top-2.5 right-2.5 z-10 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm shadow-sm flex items-center justify-center text-gray-700 hover:text-red-600 transition-colors cursor-pointer"
+          className="absolute right-2.5 top-2.5 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/75 hover:bg-white flex items-center justify-center text-[#171a19] transition-colors cursor-pointer"
         >
           {isWishlisted ? (
-            <FaHeart className="text-red-600 text-sm" />
+            <FaHeart className="text-[#ae4a58] text-xs sm:text-sm" />
           ) : (
-            <FaRegHeart className="text-sm" />
+            <FaRegHeart className="text-xs sm:text-sm" />
           )}
         </button>
 
-        {/* Add to Cart Bar */}
+        <Image
+          item={item}
+          productId={resolvedId}
+          src={displayImage}
+          alt={resolvedTitle}
+          width={280}
+          height={320}
+          loading={isPriority ? "eager" : "lazy"}
+          fetchPriority={isPriority ? "high" : "auto"}
+          className={`w-[86%] h-[84%] object-contain transition-transform duration-300 group-hover:scale-[1.07] group-hover:-rotate-3 ${
+            studioCutout
+              ? "drop-shadow-[0_20px_14px_rgba(0,0,0,0.16)]"
+              : "mix-blend-multiply"
+          }`}
+        />
+
+        {/* V5 Circular Tactile '+' Quick-Add Trigger */}
         <button
           type="button"
           onClick={handleAddToCart}
           disabled={isOutOfStock}
-          className={`w-[calc(100%-16px)] min-h-[38px] py-2 font-bold text-[11px] sm:text-xs uppercase tracking-wider cursor-pointer rounded-md absolute bottom-2 left-2 right-2 duration-200 flex items-center justify-center gap-1.5 shadow-sm ${
+          aria-label={
             isOutOfStock
-              ? "bg-gray-300 text-gray-600 cursor-not-allowed opacity-100"
+              ? `${rawTitle} is out of stock`
+              : `Add ${rawTitle} to bag`
+          }
+          className={`absolute right-2.5 bottom-2.5 sm:right-3 sm:bottom-3 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.14)] transition-transform active:scale-95 cursor-pointer ${
+            isOutOfStock
+              ? "bg-gray-400 text-white cursor-not-allowed opacity-70"
               : justAdded
-                ? "bg-emerald-600 text-white opacity-100"
-                : "bg-white/95 hover:bg-primary hover:text-white text-primary opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
+                ? "bg-[#155c42] text-[#e4fa9c]"
+                : "bg-[#17291f] hover:bg-[#155c42] text-white"
           }`}
         >
-          {isOutOfStock ? (
-            t("product.outOfStock", "OUT OF STOCK")
-          ) : justAdded ? (
-            <>
-              <FaCheck /> {t("product.addedToCart", "ADDED")}
-            </>
+          {justAdded ? (
+            <FaCheck className="text-xs" />
           ) : (
-            t("product.addToCart", "ADD TO CART")
+            <span className="text-[22px] leading-none font-normal -mt-0.5">
+              +
+            </span>
           )}
         </button>
-
-        {/* Top-Left Status / Discount Badges */}
-        <div className="flex flex-col gap-1 absolute top-2.5 left-2.5 z-10 pointer-events-none">
-          {isOutOfStock ? (
-            <span className="py-1 px-2 bg-gray-900 font-bold text-[10px] uppercase tracking-wider text-white rounded">
-              {t("product.outOfStock", "SOLD OUT")}
-            </span>
-          ) : (
-            <>
-              {badgeText && (
-                <span className="py-0.5 px-2 bg-gray-900 font-bold text-[10px] uppercase tracking-wider text-white rounded">
-                  {badgeText}
-                </span>
-              )}
-              {discountState.isDiscountActive && (
-                <span className="py-1 px-2 bg-[#C32929] font-extrabold text-[11px] text-white rounded shadow-sm">
-                  -{activeDiscountPct}% {t("product.off", "OFF")}
-                </span>
-              )}
-            </>
-          )}
-        </div>
       </div>
 
-      {/* Product Card Details */}
-      <div
-        onClick={handleNavigateDetail}
-        className="flex flex-col flex-1 justify-between pt-2.5 pb-2 px-2 cursor-pointer"
-      >
-        <div>
-          <Flex className="justify-between items-center gap-1">
-            <span className="text-[11px] text-[#666666] font-medium uppercase tracking-wider truncate">
-              {taxonomy?.departmentName || resolvedCategory}
-            </span>
-            <div
-              role="img"
-              className="flex items-center gap-0.5 text-[#E5A800] text-[10px] shrink-0"
-              aria-label={`Rated ${ratingValue} out of 5 stars`}
-            >
-              {Array.from({ length: ratingValue }).map((_, idx) => (
-                <FaStar key={idx} />
-              ))}
-            </div>
-          </Flex>
-
-          <h2 className="text-xs sm:text-sm font-semibold text-gray-900 line-clamp-1 mt-1 group-hover:text-[#C32929] transition-colors">
+      {/* V5 Editorial Metadata Row (Real Backend Title, Category & Authoritative USD Price) */}
+      <div className="flex items-start justify-between gap-2.5 pt-3 pb-1 px-0.5">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[12px] sm:text-[13px] font-bold text-[#171a19] leading-snug line-clamp-1 group-hover:text-[#155c42] transition-colors">
             {resolvedTitle}
-          </h2>
+          </h3>
+          <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.12em] text-[#4d5650] mt-0.5 truncate">
+            {taxonomy?.subcategoryLabel || resolvedCategory || "Curated Object"}
+          </p>
         </div>
 
-        <div className="mt-2 pt-1.5 border-t border-gray-100 flex items-baseline justify-between gap-1.5 flex-wrap">
-          {discountState.isDiscountActive ? (
-            <div className="flex items-baseline gap-2 flex-wrap">
-              <span
-                className="text-sm sm:text-[15px] font-extrabold text-[#C32929]"
-                data-testid="product-effective-price"
-              >
-                ${effectivePrice.toFixed(2)}
-              </span>
-              <span
-                className="text-xs font-medium text-gray-600 line-through"
-                data-testid="product-regular-price"
-              >
+        <div className="text-right shrink-0">
+          <div className="hybrid-mono text-[12px] sm:text-[13px] font-black text-[#171a19] whitespace-nowrap">
+            ${effectivePrice.toFixed(2)}
+          </div>
+          {discountState.isDiscountActive && regularPrice > effectivePrice && (
+            <div className="flex items-center justify-end gap-1 mt-0.5">
+              <span className="hybrid-mono text-[10px] text-[#525852] line-through">
                 ${regularPrice.toFixed(2)}
               </span>
+              <span className="text-[9px] font-extrabold text-[#155c42]">
+                Save {Math.round(activeDiscountPct)}%
+              </span>
             </div>
-          ) : (
-            <span
-              className="text-sm sm:text-[15px] font-bold text-gray-900"
-              data-testid="product-regular-price"
-            >
-              ${regularPrice.toFixed(2)}
-            </span>
           )}
         </div>
       </div>

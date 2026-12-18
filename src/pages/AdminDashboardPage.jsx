@@ -23,12 +23,15 @@ import {
 } from "../services/api";
 import {
   authenticateAdminLogin,
+  authenticateAdminWithGoogle,
   authenticateDemoAdmin,
   clearSessionUser,
   getLocalOrders,
   isUserAdmin,
   onUserChanged,
+  resumeAdminGoogleRedirectIfPresent,
   saveAdminSessionToken,
+  setSessionUser,
   updateLocalOrderStatus,
 } from "../services/authSession";
 import { Allitem } from "../slices/AllProductSlice";
@@ -48,6 +51,9 @@ import AdminBulkImportTab from "../components/admin/AdminBulkImportTab";
 import AdminWaitlistDemandTab from "../components/admin/AdminWaitlistDemandTab";
 import AdminAiControlCenterTab from "../components/admin/AdminAiControlCenterTab";
 import AdminAnalyticsFinOpsTab from "../components/admin/AdminAnalyticsFinOpsTab";
+import AdminStaffRbacTab from "../components/admin/AdminStaffRbacTab";
+import AdminReturnsAndShippingTab from "../components/admin/AdminReturnsAndShippingTab";
+import AdminAuditAndStoreSettingsTab from "../components/admin/AdminAuditAndStoreSettingsTab";
 import {
   AdminForbiddenGate,
   AdminLoginPortal,
@@ -70,6 +76,7 @@ export default function AdminDashboardPage() {
   const [adminPass, setAdminPass] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loginSubmitting, setLoginSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [loginError, setLoginError] = useState("");
 
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -94,6 +101,16 @@ export default function AdminDashboardPage() {
       setAuthUser(user || null);
       setAuthLoading(false);
     });
+    resumeAdminGoogleRedirectIfPresent()
+      .then((redirectAdmin) => {
+        if (redirectAdmin) {
+          setAuthUser(redirectAdmin);
+          toast.success(
+            `Authenticated via Google (${redirectAdmin.adminRole || "SUPER_OWNER"}).`
+          );
+        }
+      })
+      .catch(() => {});
     return () => unsub();
   }, []);
 
@@ -106,8 +123,26 @@ export default function AdminDashboardPage() {
         if (!res?.isAdmin) {
           saveAdminSessionToken("");
           setAuthUser((prev) => (prev ? { ...prev, role: "CUSTOMER" } : null));
-        } else if (res?.securityStatus) {
-          setSecurityStatus(res.securityStatus);
+        } else {
+          if (res?.securityStatus) {
+            setSecurityStatus(res.securityStatus);
+          }
+          if (res?.user) {
+            const mergedUser = {
+              ...authUser,
+              ...res.user,
+              displayName:
+                res.user.displayName || res.user.name || authUser.displayName,
+            };
+            if (
+              mergedUser.adminRole !== authUser.adminRole ||
+              JSON.stringify(mergedUser.permissions || {}) !==
+                JSON.stringify(authUser.permissions || {})
+            ) {
+              setSessionUser(mergedUser, { csrfToken: res.csrfToken || "" });
+              setAuthUser(mergedUser);
+            }
+          }
         }
       })
       .catch((err) => {
@@ -116,6 +151,7 @@ export default function AdminDashboardPage() {
         if (status === 401 || status === 403) {
           saveAdminSessionToken("");
           setAuthUser((prev) => (prev ? { ...prev, role: "CUSTOMER" } : null));
+          toast.error("Your administrator session expired or was revoked.");
         }
       });
     return () => {
@@ -149,6 +185,38 @@ export default function AdminDashboardPage() {
       });
     }
   }, [catalogProducts, dispatch, authUser?.isDemo]);
+
+  const reloadRemoteStoreState = () => {
+    fetchStoreDataFromMongo()
+      .then((data) => {
+        if (!data) return;
+        const mongoOrders = Array.isArray(data.orders) ? data.orders : [];
+        const localList = authUser?.isDemo ? [] : getLocalOrders();
+        const mongoIds = new Set(mongoOrders.map((o) => String(o.orderId)));
+        const mergedOrders = [
+          ...mongoOrders,
+          ...localList.filter((o) => !mongoIds.has(String(o.orderId))),
+        ];
+        mergedOrders.sort(
+          (a, b) =>
+            new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime()
+        );
+        setOrders(mergedOrders);
+        if (Array.isArray(data.users)) setCustomers(data.users);
+        if (Array.isArray(data.messages)) setMessages(data.messages);
+        if (Array.isArray(data.subscribers)) setSubscribers(data.subscribers);
+        if (data.storeConfig && !authUser?.isDemo) {
+          applyRemoteStoreConfig(data.storeConfig);
+          invalidateCatalogCache();
+          fetchCatalogProducts(200).then((list) => {
+            setProducts(list);
+            dispatch(Allitem(list));
+            dispatch(addProduct(list));
+          });
+        }
+      })
+      .catch(() => {});
+  };
 
   useEffect(() => {
     if (!authUser || !isAdminVerified) return;
@@ -200,7 +268,11 @@ export default function AdminDashboardPage() {
         })
         .catch(() => {
           setOrders(authUser.isDemo ? [] : getLocalOrders());
-          if (authUser.isDemo) setDemoDataError("Live business data is unavailable. Please try again shortly.");
+          if (authUser.isDemo) {
+            setDemoDataError(
+              "Live business data is unavailable. Please try again shortly."
+            );
+          }
         });
     };
 
@@ -309,7 +381,9 @@ export default function AdminDashboardPage() {
           : item
       )
     );
-    await updateOrderStatusInMongo(targetId, newStatus).catch(() => {});
+    await updateOrderStatusInMongo(targetId, newStatus).catch((err) => {
+      toast.error(err?.response?.data?.error || "Status update denied.");
+    });
     toast.success(`Order #${String(targetId).slice(-6)} → ${newStatus}`);
   }
 
@@ -318,20 +392,6 @@ export default function AdminDashboardPage() {
     targetPaymentStatus,
     reason = ""
   ) {
-    setOrders((prev) =>
-      prev.map((item) =>
-        String(item.orderId || item.id) === String(orderId)
-          ? {
-              ...item,
-              paymentStatus: targetPaymentStatus,
-              status:
-                targetPaymentStatus === "PAID" && item.status === "PENDING"
-                  ? "PROCESSING"
-                  : item.status,
-            }
-          : item
-      )
-    );
     try {
       const res = await reconcileOrderPaymentInMongo({
         orderId,
@@ -352,7 +412,7 @@ export default function AdminDashboardPage() {
       );
     } catch (err) {
       toast.error(
-        err?.response?.data?.error || "Payment reconciliation updated locally."
+        err?.response?.data?.error || "Payment reconciliation denied or failed."
       );
     }
   }
@@ -377,23 +437,6 @@ export default function AdminDashboardPage() {
               ? { ...item, ...res.order }
               : item
           )
-        );
-      } else {
-        setOrders((prev) =>
-          prev.map((item) => {
-            if (String(item.orderId || item.id) !== String(orderId)) return item;
-            const total = Number(item.total ?? item.totalAmount ?? 0);
-            const nextRefunded = Number(
-              (Number(item.refundedAmount || 0) + Number(refundAmount)).toFixed(2)
-            );
-            const isFull = nextRefunded >= total - 0.01;
-            return {
-              ...item,
-              paymentStatus: isFull ? "REFUNDED" : "PARTIALLY_REFUNDED",
-              refundedAmount: nextRefunded,
-              status: isFull && restockItems ? "CANCELLED" : item.status,
-            };
-          })
         );
       }
       toast.success(
@@ -456,37 +499,63 @@ export default function AdminDashboardPage() {
 
   async function handleToggleUserRole(customer) {
     const nextRole = customer.role === "ADMIN" ? "CUSTOMER" : "ADMIN";
-    setCustomers((prev) =>
-      prev.map((c) => (c.uid === customer.uid ? { ...c, role: nextRole } : c))
-    );
     try {
       await updateUserRoleInMongo(customer.uid, nextRole, {
         email: customer.email,
         username: customer.username || customer.name,
       });
+      setCustomers((prev) =>
+        prev.map((c) => (c.uid === customer.uid ? { ...c, role: nextRole } : c))
+      );
       toast.success(`${customer.email || customer.username} is now ${nextRole}`);
-    } catch {
-      toast.error("Could not update user role in MongoDB.");
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.error ||
+          "Forbidden: Only SUPER_OWNER can modify user roles."
+      );
     }
   }
 
   async function handleDeleteMessage(msgId) {
-    setMessages((prev) => prev.filter((m) => m.id !== msgId));
     try {
       await deleteContactMessageFromMongo(msgId);
+      setMessages((prev) => prev.filter((m) => m.id !== msgId));
       toast.success("Inquiry message deleted.");
-    } catch {
-      toast.error("Could not delete message.");
+    } catch (err) {
+      toast.error(err?.response?.data?.error || "Could not delete message.");
     }
   }
 
   async function handleDeleteSubscriber(subId) {
-    setSubscribers((prev) => prev.filter((s) => s.id !== subId));
     try {
       await deleteSubscriberFromMongo(subId);
+      setSubscribers((prev) => prev.filter((s) => s.id !== subId));
       toast.success("Subscriber removed.");
-    } catch {
-      toast.error("Could not remove subscriber.");
+    } catch (err) {
+      toast.error(err?.response?.data?.error || "Could not remove subscriber.");
+    }
+  }
+
+  async function handleGoogleAdminSignIn() {
+    setLoginError("");
+    setGoogleSubmitting(true);
+    try {
+      const verifiedAdmin = await authenticateAdminWithGoogle();
+      if (verifiedAdmin) {
+        setAuthUser(verifiedAdmin);
+        toast.success(
+          `Verified Google Identity (${verifiedAdmin.adminRole || "SUPER_OWNER"}).`
+        );
+      }
+    } catch (err) {
+      const msg =
+        err?.response?.data?.error ||
+        err?.message ||
+        "Google administrator verification failed.";
+      setLoginError(msg);
+      toast.error(msg);
+    } finally {
+      setGoogleSubmitting(false);
     }
   }
 
@@ -512,9 +581,13 @@ export default function AdminDashboardPage() {
   async function handleDemoLogin() {
     setLoginSubmitting(true);
     setLoginError("");
-    try { setAuthUser(await authenticateDemoAdmin()); }
-    catch (err) { setLoginError(err?.response?.data?.error || err.message); }
-    finally { setLoginSubmitting(false); }
+    try {
+      setAuthUser(await authenticateDemoAdmin());
+    } catch (err) {
+      setLoginError(err?.response?.data?.error || err.message);
+    } finally {
+      setLoginSubmitting(false);
+    }
   }
 
   async function handleAdminSignOut() {
@@ -532,7 +605,7 @@ export default function AdminDashboardPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 text-sm text-gray-500">
+      <div className="min-h-screen flex items-center justify-center bg-[#101e19] text-sm text-[#b9cac1]">
         Verifying administrator session...
       </div>
     );
@@ -558,7 +631,9 @@ export default function AdminDashboardPage() {
         showPassword={showPassword}
         setShowPassword={setShowPassword}
         loginSubmitting={loginSubmitting}
+        googleSubmitting={googleSubmitting}
         loginError={loginError}
+        onGoogleSignIn={handleGoogleAdminSignIn}
         onSubmit={handleAdminSignIn}
         onDemoLogin={handleDemoLogin}
         onReturnStore={() => navigate("/")}
@@ -577,155 +652,172 @@ export default function AdminDashboardPage() {
       onNavigateStorefront={() => navigate("/")}
       onSignOut={handleAdminSignOut}
     >
-      {authUser.isDemo && <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
-        <strong>Demo Mode — Read Only</strong><p className="text-sm">Live business data. Customer details are protected; changes are disabled.</p>
-      </div>}
-      {authUser.isDemo && !demoDataLoaded && !demoDataError && <p>Loading live business data…</p>}
+      {authUser.isDemo && (
+        <div className="mb-4 border border-amber-200 bg-amber-50 p-4 text-amber-900">
+          <strong>Demo Mode — Read Only</strong>
+          <p className="text-sm">
+            Live business data. Customer details are protected; changes are
+            disabled.
+          </p>
+        </div>
+      )}
+      {authUser.isDemo && !demoDataLoaded && !demoDataError && (
+        <p>Loading live business data…</p>
+      )}
       {authUser.isDemo && demoDataError && <p role="alert">{demoDataError}</p>}
-      <fieldset disabled={Boolean(authUser.isDemo)} className="min-w-0 space-y-6" hidden={Boolean(authUser.isDemo && (!demoDataLoaded || demoDataError))} aria-label={authUser.isDemo ? "Read-only business data" : "Business management"}>
-      {activeTab === "overview" && (
-        <AdminOverviewTab
-          metrics={metrics}
-          campaignsOverride={authUser.isDemo ? demoCampaigns : undefined}
-          orders={orders}
-          products={products}
-          coupons={coupons}
-          onNavigateTab={handleSelectModule}
-          onUpdateOrderStatus={handleUpdateOrderStatus}
-        />
-      )}
 
-      {activeTab === "products" && (
-        <AdminProductsTab
-          products={products}
-          onSaveProduct={handleSaveProduct}
-          onDeleteProduct={handleDeleteProduct}
-          onResetCatalog={handleResetCatalog}
-        />
-      )}
+      <fieldset
+        disabled={Boolean(authUser.isDemo)}
+        className="min-w-0 space-y-6"
+        hidden={Boolean(authUser.isDemo && (!demoDataLoaded || demoDataError))}
+        aria-label={
+          authUser.isDemo ? "Read-only business data" : "Business management"
+        }
+      >
+        {activeTab === "overview" && (
+          <AdminOverviewTab
+            authUser={authUser}
+            metrics={metrics}
+            campaignsOverride={authUser.isDemo ? demoCampaigns : undefined}
+            orders={orders}
+            products={products}
+            coupons={coupons}
+            onNavigateTab={handleSelectModule}
+            onUpdateOrderStatus={handleUpdateOrderStatus}
+            onUpdateProduct={handleUpdateProductDirect}
+          />
+        )}
 
-      {activeTab === "bulk-import" && !authUser.isDemo && (
-        <AdminBulkImportTab
-          onCatalogMutated={() => {
-            fetchStoreDataFromMongo().then((data) => {
-              if (data?.storeConfig) applyRemoteStoreConfig(data.storeConfig);
-              invalidateCatalogCache();
-              fetchCatalogProducts(200).then((list) => {
-                setProducts(list);
-                dispatch(Allitem(list));
-                dispatch(addProduct(list));
-              });
-            });
-          }}
-        />
-      )}
+        {activeTab === "products" && (
+          <AdminProductsTab
+            products={products}
+            onSaveProduct={handleSaveProduct}
+            onDeleteProduct={handleDeleteProduct}
+            onResetCatalog={handleResetCatalog}
+          />
+        )}
 
-      {activeTab === "waitlist" && !authUser.isDemo && (
-        <AdminWaitlistDemandTab
-          onCatalogMutated={() => {
-            fetchStoreDataFromMongo().then((data) => {
-              if (data?.storeConfig) applyRemoteStoreConfig(data.storeConfig);
-              invalidateCatalogCache();
-              fetchCatalogProducts(200).then((list) => {
-                setProducts(list);
-                dispatch(Allitem(list));
-                dispatch(addProduct(list));
-              });
-            });
-          }}
-        />
-      )}
+        {activeTab === "bulk-import" && !authUser.isDemo && (
+          <AdminBulkImportTab onCatalogMutated={reloadRemoteStoreState} />
+        )}
 
-      {activeTab === "ai-center" && !authUser.isDemo && (
-        <AdminAiControlCenterTab
-          products={products}
-          onApplyProductDraft={handleUpdateProductDirect}
-        />
-      )}
+        {activeTab === "waitlist" && !authUser.isDemo && (
+          <AdminWaitlistDemandTab onCatalogMutated={reloadRemoteStoreState} />
+        )}
 
-      {activeTab === "analytics-crm" && !authUser.isDemo && (
-        <AdminAnalyticsFinOpsTab />
-      )}
+        {activeTab === "ai-center" && !authUser.isDemo && (
+          <AdminAiControlCenterTab
+            authUser={authUser}
+            products={products}
+            onApplyProductDraft={handleUpdateProductDirect}
+          />
+        )}
 
-      {activeTab === "featured" && (
-        <AdminFeaturedCollectionTab products={products} />
-      )}
+        {activeTab === "analytics-crm" && !authUser.isDemo && (
+          <AdminAnalyticsFinOpsTab />
+        )}
 
-      {activeTab === "categories" && (
-        <AdminCategoriesTab
-          products={products}
-          onUpdateProduct={handleUpdateProductDirect}
-        />
-      )}
+        {activeTab === "featured" && (
+          <AdminFeaturedCollectionTab products={products} />
+        )}
 
-      {activeTab === "inventory" && (
-        <AdminInventoryTab
-          products={products}
-          onUpdateProduct={handleUpdateProductDirect}
-        />
-      )}
+        {activeTab === "categories" && (
+          <AdminCategoriesTab
+            products={products}
+            onUpdateProduct={handleUpdateProductDirect}
+          />
+        )}
 
-      {activeTab === "discounts" && <AdminDiscountsTab products={products} />}
+        {activeTab === "inventory" && (
+          <AdminInventoryTab
+            products={products}
+            onUpdateProduct={handleUpdateProductDirect}
+          />
+        )}
 
-      {activeTab === "orders" && (
-        <AdminOrdersTab
-          orders={orders}
-          onUpdateOrderStatus={handleUpdateOrderStatus}
-          onReconcilePayment={handleReconcilePayment}
-          onRefundPayment={handleRefundPayment}
-          initialPaymentFilter="ALL"
-        />
-      )}
+        {activeTab === "discounts" && (
+          <AdminDiscountsTab products={products} />
+        )}
 
-      {activeTab === "payments" && (
-        <AdminOrdersTab
-          orders={orders}
-          onUpdateOrderStatus={handleUpdateOrderStatus}
-          onReconcilePayment={handleReconcilePayment}
-          onRefundPayment={handleRefundPayment}
-          initialPaymentFilter="PAID"
-        />
-      )}
+        {activeTab === "orders" && (
+          <AdminOrdersTab
+            orders={orders}
+            onUpdateOrderStatus={handleUpdateOrderStatus}
+            onReconcilePayment={handleReconcilePayment}
+            onRefundPayment={handleRefundPayment}
+            initialPaymentFilter="ALL"
+          />
+        )}
 
-      {activeTab === "banners" && <AdminBannersTab />}
+        {activeTab === "returns-shipping" && (
+          <AdminReturnsAndShippingTab
+            orders={orders}
+            authUser={authUser}
+            onOrdersMutated={reloadRemoteStoreState}
+          />
+        )}
 
-      {activeTab === "coupons" && (
-        <AdminCouponsTab
-          coupons={coupons}
-          orders={orders}
-          onCreateCoupon={handleCreateCoupon}
-          onToggleCoupon={handleToggleCoupon}
-          onDeleteCoupon={handleDeleteCoupon}
-        />
-      )}
+        {activeTab === "payments" && (
+          <AdminOrdersTab
+            orders={orders}
+            onUpdateOrderStatus={handleUpdateOrderStatus}
+            onReconcilePayment={handleReconcilePayment}
+            onRefundPayment={handleRefundPayment}
+            initialPaymentFilter="PAID"
+          />
+        )}
 
-      {activeTab === "customers" && (
-        <AdminCustomersTab
-          customers={customers}
-          messages={messages}
-          subscribers={subscribers}
-          onToggleUserRole={handleToggleUserRole}
-          onDeleteMessage={handleDeleteMessage}
-          onDeleteSubscriber={handleDeleteSubscriber}
-        />
-      )}
+        {activeTab === "banners" && <AdminBannersTab />}
 
-      {activeTab === "security" && !authUser.isDemo && (
-        <AdminSecurityTab
-          authUser={authUser}
-          securityStatus={securityStatus}
-          onSecurityUpdated={(res) =>
-            setSecurityStatus((prev) => ({
-              ...(prev || {}),
-              passwordConfiguredInDb: true,
-              passwordConfigured: true,
-              passwordUpdatedAt: res?.passwordUpdatedAt || new Date().toISOString(),
-            }))
-          }
-          onSignOut={handleAdminSignOut}
-        />
-      )}
-      {activeTab === "security" && authUser.isDemo && <p>Security settings are available only to the store owner.</p>}
+        {activeTab === "coupons" && (
+          <AdminCouponsTab
+            coupons={coupons}
+            orders={orders}
+            onCreateCoupon={handleCreateCoupon}
+            onToggleCoupon={handleToggleCoupon}
+            onDeleteCoupon={handleDeleteCoupon}
+          />
+        )}
+
+        {activeTab === "customers" && (
+          <AdminCustomersTab
+            customers={customers}
+            messages={messages}
+            subscribers={subscribers}
+            onToggleUserRole={handleToggleUserRole}
+            onDeleteMessage={handleDeleteMessage}
+            onDeleteSubscriber={handleDeleteSubscriber}
+          />
+        )}
+
+        {activeTab === "audit-reports" && !authUser.isDemo && (
+          <AdminAuditAndStoreSettingsTab authUser={authUser} />
+        )}
+
+        {activeTab === "staff-rbac" &&
+          !authUser.isDemo &&
+          (authUser.isSuperOwner || authUser.adminRole === "SUPER_OWNER") && (
+            <AdminStaffRbacTab />
+          )}
+
+        {activeTab === "security" &&
+          !authUser.isDemo &&
+          (authUser.isSuperOwner || authUser.adminRole === "SUPER_OWNER") && (
+            <AdminSecurityTab
+              authUser={authUser}
+              securityStatus={securityStatus}
+              onSecurityUpdated={(res) =>
+                setSecurityStatus((prev) => ({
+                  ...(prev || {}),
+                  passwordConfiguredInDb: true,
+                  passwordConfigured: true,
+                  passwordUpdatedAt:
+                    res?.passwordUpdatedAt || new Date().toISOString(),
+                }))
+              }
+              onSignOut={handleAdminSignOut}
+            />
+          )}
       </fieldset>
     </AdminNavigationShell>
   );

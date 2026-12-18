@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { Flame, Menu, ShoppingBag } from "lucide-react";
+import { Menu, Search, User as UserIcon } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import Container from "./common/Container";
 import DesktopNavbar from "./header/DesktopNavbar";
@@ -22,13 +22,11 @@ import {
 import { resolveCartItemPricing } from "../../utils/cartPromotions";
 import { useLocalization } from "../../i18n/LocalizationContext";
 
-const Logo = "/images/logo.png";
-
 const Header = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const { t } = useLocalization();
+  const { t, lang, toggleLang } = useLocalization();
 
   const [user, setUser] = useState(null);
   const [open, setOpen] = useState(false);
@@ -314,7 +312,16 @@ const Header = () => {
 
   return (
     <>
-      <header className="py-3 lg:py-6 border-b border-[#eee] sticky top-0 z-40 bg-white/95 backdrop-blur-md">
+      <div className="bg-[#163d34] text-[#e8f6dc] min-h-[28px] px-3 py-1.5 flex items-center justify-center text-[9px] sm:text-[10px] font-extrabold uppercase tracking-[0.18em] text-center">
+        <span>
+          {t(
+            "header.v5DropBar",
+            "UOMO CURATED / DROP NO. 08  ◇  THE NEW OBJECT EDIT · FREE DELIVERY $100+ USD"
+          )}
+        </span>
+      </div>
+
+      <header className="border-b border-[#ecebe5] sticky top-0 z-40 bg-[#fffefa]/95 backdrop-blur-md">
         <div
           role="status"
           aria-live="polite"
@@ -324,76 +331,86 @@ const Header = () => {
           {cartAnnouncement}
         </div>
 
-      <Container>
-        <DesktopNavbar
-          t={t}
-          user={user}
-          wishCount={wishProduct.length}
-          totalCartItems={totalCartItems}
-          searchOpen={searchOpen}
-          setSearchOpen={setSearchOpen}
-          searchValue={searchValue}
-          setSearchValue={setSearchValue}
-          searchData={searchData}
-          setSearchData={setSearchData}
-          onSearchInput={handleSearchInput}
-          onSearchSubmit={handleSearchSubmit}
-          onOpenCart={openCartDrawerWithFocusSave}
-          navigate={navigate}
-        />
+        <Container>
+          <DesktopNavbar
+            t={t}
+            user={user}
+            wishCount={wishProduct.length}
+            totalCartItems={totalCartItems}
+            searchOpen={searchOpen}
+            setSearchOpen={setSearchOpen}
+            searchValue={searchValue}
+            setSearchValue={setSearchValue}
+            searchData={searchData}
+            setSearchData={setSearchData}
+            onSearchInput={handleSearchInput}
+            onSearchSubmit={handleSearchSubmit}
+            onOpenCart={openCartDrawerWithFocusSave}
+            navigate={navigate}
+          />
 
-        {/* Mobile & Tablet Header (< 1024px) */}
-        <div className="flex lg:hidden items-center justify-between px-3 min-h-[48px]">
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              aria-label="Open navigation menu"
-              aria-expanded={open}
-              onClick={() => setOpen(true)}
-              className="min-w-[44px] min-h-[44px] -ml-1 flex items-center justify-center rounded-lg text-gray-900 hover:bg-gray-100 active:bg-gray-200 transition-colors cursor-pointer"
-            >
-              <Menu size={24} />
-            </button>
-          </div>
-
-          <Link to="/" aria-label="UOMO Storefront Home" className="shrink-0">
-            <img
-              src={Logo}
-              alt="UOMO Logo"
-              width={96}
-              height={24}
-              loading="eager"
-              decoding="async"
-              className="w-24 h-6 object-contain"
-            />
-          </Link>
-
-          <div className="flex items-center gap-1">
-            <Link
-              to="/discounts"
-              aria-label="View Today's Discounts"
-              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-[#C32929] hover:bg-red-50 transition-colors"
-            >
-              <Flame size={20} />
-            </Link>
-            <button
-              type="button"
-              aria-label={`Open Shopping Bag (${totalCartItems})`}
-              onClick={openCartDrawerWithFocusSave}
-              className="relative min-w-[44px] min-h-[44px] -mr-1 flex items-center justify-center rounded-lg text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
-            >
-              <ShoppingBag size={21} />
-              <span
-                aria-hidden="true"
-                data-testid="mobile-header-cart-count"
-                className="absolute top-1.5 right-1.5 bg-[#C32929] h-4 min-w-[16px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center leading-none"
+          {/* Mobile & Tablet Header (< 1024px) */}
+          <div className="flex lg:hidden items-center justify-between px-3.5 h-[56px]">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded={open}
+                onClick={() => setOpen(true)}
+                className="min-w-[40px] min-h-[40px] -ml-1.5 flex items-center justify-center rounded-full text-[#171a19] hover:bg-[#e6e5e0] transition-colors cursor-pointer"
               >
-                {totalCartItems}
-              </span>
-            </button>
+                <Menu size={21} strokeWidth={1.75} />
+              </button>
+              <button
+                type="button"
+                onClick={toggleLang}
+                aria-label="Toggle language between English and Bangla"
+                data-testid="mobile-header-locale-toggle"
+                className="min-h-[30px] px-2 rounded-full border border-[#d9dbd4] bg-[#fffefa] text-[10px] font-extrabold text-[#113d30] cursor-pointer"
+              >
+                {lang === "bn" ? "EN" : "বাংলা"}
+              </button>
+            </div>
+
+            <Link
+              to="/"
+              aria-label="UOMO Storefront Home"
+              className="v5-wordmark text-[23px] text-[#171a19] shrink-0 select-none"
+            >
+              UOM<span className="text-[#d72e3d]">O</span>
+            </Link>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Search catalog"
+                onClick={() => setOpen(true)}
+                className="w-9 h-9 rounded-full flex items-center justify-center text-[#171a19] hover:bg-[#e6e5e0] cursor-pointer"
+              >
+                <Search size={18} strokeWidth={1.75} />
+              </button>
+              <button
+                type="button"
+                aria-label="Account"
+                onClick={() => navigate(user ? "/profile" : "/login")}
+                className="hidden xs:flex w-9 h-9 rounded-full items-center justify-center text-[#171a19] hover:bg-[#e6e5e0] cursor-pointer"
+              >
+                <UserIcon size={18} strokeWidth={1.75} />
+              </button>
+              <button
+                type="button"
+                aria-label={`Open Shopping Bag (${totalCartItems})`}
+                onClick={openCartDrawerWithFocusSave}
+                className="bg-[#113d30] hover:bg-[#082d25] text-white rounded-full px-3 py-2 text-[9.5px] font-extrabold uppercase tracking-[0.1em] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>BAG</span>
+                <span data-testid="mobile-header-cart-count">
+                  {String(totalCartItems).padStart(2, "0")}
+                </span>
+              </button>
+            </div>
           </div>
-        </div>
-      </Container>
+        </Container>
       </header>
 
       {open && (

@@ -212,7 +212,13 @@ export default function ProductDetails() {
 
     if (needsRemoteLookup) {
       let deferTimer = null;
-      fetchStoreDataFromMongo()
+      const inflightPrefetch =
+        typeof window !== "undefined" &&
+        window.__UMMO_PREFETCHED_STORE_DATA__ &&
+        typeof window.__UMMO_PREFETCHED_STORE_DATA__.then === "function"
+          ? window.__UMMO_PREFETCHED_STORE_DATA__
+          : null;
+      (inflightPrefetch || fetchStoreDataFromMongo())
         .then((remote) => {
           if (!active) return;
           if (remote?.storeConfig) {
@@ -229,7 +235,7 @@ export default function ProductDetails() {
             deferTimer = setTimeout(() => {
               if (!active) return;
               dispatch(Allitem(getInitialCatalogSnapshot()));
-            }, 2500);
+            }, 4800);
             return;
           }
           const freshList = getInitialCatalogSnapshot();
@@ -263,7 +269,7 @@ export default function ProductDetails() {
           dispatch(productDetail(matched));
         }
       });
-    }, 2500);
+    }, 4800);
     return () => {
       active = false;
       clearTimeout(timer);
@@ -279,7 +285,6 @@ export default function ProductDetails() {
   const hasTimer = Boolean(
     liveProduct?.discountEndTime && liveProduct.discountEndTime !== "none"
   );
-  const now = useNowTick(hasTimer);
   const pricedProductForVariant = useMemo(
     () =>
       selectedVariantState.priceOverride
@@ -287,7 +292,10 @@ export default function ProductDetails() {
         : liveProduct,
     [liveProduct, selectedVariantState.priceOverride]
   );
-  const discountState = getProductDiscountState(pricedProductForVariant, now);
+  const discountState = useMemo(
+    () => getProductDiscountState(pricedProductForVariant),
+    [pricedProductForVariant]
+  );
   const stockCount = selectedVariantState.stock;
   const taxonomy = useMemo(
     () => classifyProductTaxonomy(liveProduct),
@@ -456,11 +464,13 @@ export default function ProductDetails() {
   }
 
   return (
-    <div className="min-h-[1820px] lg:min-h-[1240px] bg-white font-jost text-primary px-3">
+    <div className="min-h-[1520px] lg:min-h-[1180px] bg-[#fffefa] font-jost text-[#171a19]">
       <Toaster position="top-center" />
-      <div className="mx-auto container px-4 py-8 sm:px-4 md:px-0 lg:py-12">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-20">
+      <div className="max-w-[1600px] mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-[58%_42%] border-b border-[#ecebe5]">
           <ProductImageGallery
+            product={liveProduct}
+            productId={liveProduct.id}
             galleryImages={galleryImages}
             activeImage={activeImage}
             activeImageIdx={activeImageIdx}
@@ -471,52 +481,35 @@ export default function ProductDetails() {
             discountState={discountState}
           />
 
-          <div>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium leading-6 text-primary">
+          <div className="px-5 sm:px-9 lg:px-12 xl:px-14 py-8 sm:py-11 lg:py-14 flex flex-col justify-center bg-[#fffefa]">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#6d7770]">
               <div className="flex flex-wrap items-center gap-1">
                 <span
-                  className="cursor-pointer hover:underline"
+                  className="cursor-pointer hover:text-[#171a19]"
                   onClick={() => navigate("/")}
                 >
                   HOME
                 </span>
-                <span className="mx-1">/</span>
+                <span className="mx-0.5">/</span>
                 <span
-                  className="cursor-pointer hover:underline"
+                  className="cursor-pointer hover:text-[#171a19]"
                   onClick={() => navigate("/shop")}
                 >
-                  SHOP
+                  THE EDIT
                 </span>
-                <span className="mx-1">/</span>
+                <span className="mx-0.5">/</span>
                 <span
-                  className="cursor-pointer uppercase font-bold hover:underline"
+                  className="cursor-pointer text-[#171a19] hover:underline"
                   onClick={() => navigate(`/category/${taxonomy.department}`)}
                 >
                   {taxonomy.departmentName}
                 </span>
-                {taxonomy.subcategory && (
-                  <>
-                    <span className="mx-1">/</span>
-                    <span
-                      className="cursor-pointer uppercase text-gray-600 hover:underline"
-                      onClick={() =>
-                        navigate(
-                          `/category/${taxonomy.department}?sub=${encodeURIComponent(
-                            taxonomy.subcategory
-                          )}`
-                        )
-                      }
-                    >
-                      {taxonomy.subcategory}
-                    </span>
-                  </>
-                )}
               </div>
               <span
-                className={`text-xs font-semibold px-2.5 py-1 rounded ${
+                className={`px-3 py-1 rounded-full text-[10px] font-extrabold ${
                   stockCount > 0
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-red-50 text-red-700"
+                    ? "bg-[#e0f1cd] text-[#113d30]"
+                    : "bg-red-50 text-red-800"
                 }`}
               >
                 {stockCount > 0
@@ -526,28 +519,28 @@ export default function ProductDetails() {
             </div>
 
             <div className="flex flex-col">
-              <h1 className="text-xl sm:text-[26px] font-semibold text-primary leading-snug">
+              <h1 className="v5-display text-[40px] sm:text-[54px] xl:text-[66px] text-[#171a19]">
                 {lang === "bn" && liveProduct.titleBn
                   ? liveProduct.titleBn
                   : liveProduct.title}
               </h1>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-3">
-                <span
-                  className={`text-xl sm:text-[26px] font-extrabold ${
-                    discountState.isDiscountActive
-                      ? "text-[#D6001C]"
-                      : "text-primary"
-                  }`}
-                >
+              <p className="mt-4 text-xs sm:text-[13.5px] leading-relaxed text-[#5c6560] max-w-[440px]">
+                {lang === "bn" && liveProduct.descriptionBn
+                  ? liveProduct.descriptionBn
+                  : liveProduct.description}
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-baseline gap-3">
+                <span className="hybrid-mono text-[26px] sm:text-[30px] font-black text-[#171a19]">
                   ${discountState.effectivePrice.toFixed(2)}
                 </span>
                 {discountState.isDiscountActive && (
                   <>
-                    <span className="text-base sm:text-lg text-gray-600 line-through font-medium">
+                    <span className="hybrid-mono text-base sm:text-lg text-[#525852] line-through font-medium">
                       ${discountState.regularPrice.toFixed(2)}
                     </span>
-                    <span className="text-xs font-bold uppercase tracking-wider bg-red-50 text-[#D6001C] border border-red-200 px-2.5 py-1 rounded-full">
+                    <span className="text-[10.5px] font-extrabold uppercase tracking-wider bg-[#e0f1cd] text-[#113d30] px-3 py-1 rounded-full">
                       Save ${discountState.savingsAmount.toFixed(2)} (-
                       {discountState.discountPercentage}% OFF)
                     </span>
@@ -555,36 +548,10 @@ export default function ProductDetails() {
                 )}
               </div>
 
-              {discountState.hasActiveTimer && (
-                <div
-                  className="mt-4 p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-[#fff5f5] to-[#fffbeb] border border-red-200"
-                  data-testid="single-product-countdown"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D6001C]">
-                      <Zap size={15} className="fill-[#D6001C] shrink-0" />
-                      <span>Limited-Time Offer</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 font-mono flex-wrap">
-                      <TimerBox value={pad2(discountState.days)} label="Days" />
-                      <span className="font-bold text-[#D6001C]">:</span>
-                      <TimerBox
-                        value={pad2(discountState.hours)}
-                        label="Hours"
-                      />
-                      <span className="font-bold text-[#D6001C]">:</span>
-                      <TimerBox
-                        value={pad2(discountState.minutes)}
-                        label="Minutes"
-                      />
-                      <span className="font-bold text-[#D6001C]">:</span>
-                      <TimerBox
-                        value={pad2(discountState.seconds)}
-                        label="Seconds"
-                      />
-                    </div>
-                  </div>
-                </div>
+              {hasTimer && discountState.hasActiveTimer && (
+                <SingleProductCountdownBanner
+                  pricedProduct={pricedProductForVariant}
+                />
               )}
 
               {stockCount > 0 && stockCount <= 15 && (
@@ -603,12 +570,6 @@ export default function ProductDetails() {
                   </div>
                 </div>
               )}
-
-              <p className="mt-4 text-sm leading-6 font-normal text-primary">
-                {lang === "bn" && liveProduct.descriptionBn
-                  ? liveProduct.descriptionBn
-                  : liveProduct.description}
-              </p>
 
               <ProductVariantPicker
                 variantInfo={variantInfo}
@@ -693,49 +654,64 @@ export default function ProductDetails() {
                   </button>
                 </div>
               ) : (
-                <div className="mt-6 flex flex-wrap items-center gap-4">
-                  <div className="flex items-center border-2 border-gray-300 h-12 px-3 gap-4">
+                <div className="mt-6 space-y-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex items-center border border-[#d7dbd6] rounded-full h-[52px] px-3.5 gap-3 bg-[#fffefa]">
+                      <button
+                        type="button"
+                        aria-label="Decrease quantity"
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        className="text-base font-bold cursor-pointer px-1"
+                      >
+                        −
+                      </button>
+                      <span className="text-xs font-extrabold w-5 text-center">
+                        {quantity}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Increase quantity"
+                        onClick={() =>
+                          setQuantity((q) =>
+                            Math.min(Math.max(1, stockCount), q + 1)
+                          )
+                        }
+                        className="text-base font-bold cursor-pointer px-1"
+                      >
+                        +
+                      </button>
+                    </div>
+
                     <button
                       type="button"
-                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="text-lg font-medium cursor-pointer px-1"
+                      data-testid="add-to-cart-btn"
+                      onClick={() => handleAddToCart(false)}
+                      className="flex-1 cursor-pointer bg-[#143c32] hover:bg-[#082d25] text-white rounded-full h-[52px] px-6 text-xs font-extrabold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 transition-colors"
                     >
-                      -
+                      <span>
+                        ADD TO BAG — $
+                        {(discountState.effectivePrice * quantity).toFixed(2)}
+                      </span>
+                      <span aria-hidden="true">↗</span>
                     </button>
-                    <span className="text-sm font-semibold w-6 text-center">
-                      {quantity}
-                    </span>
+
                     <button
                       type="button"
-                      onClick={() =>
-                        setQuantity((q) =>
-                          Math.min(Math.max(1, stockCount), q + 1)
-                        )
-                      }
-                      className="text-lg font-medium cursor-pointer px-1"
+                      onClick={handleWishList}
+                      aria-label="Save product to wishlist"
+                      className="w-[52px] h-[52px] rounded-full border border-[#bdc7c0] bg-white hover:border-[#17291f] flex items-center justify-center text-[#171a19] shrink-0 cursor-pointer transition-colors"
                     >
-                      +
+                      <Heart size={19} strokeWidth={1.75} />
                     </button>
                   </div>
 
                   <button
                     type="button"
-                    data-testid="add-to-cart-btn"
-                    onClick={() => handleAddToCart(false)}
-                    className="cursor-pointer bg-primary px-8 h-12 text-sm uppercase tracking-wider font-medium text-white transition-opacity hover:opacity-90"
-                  >
-                    {quantity > 1
-                      ? `Add ${quantity} to Cart ($${(discountState.effectivePrice * quantity).toFixed(2)})`
-                      : "Add to Cart"}
-                  </button>
-
-                  <button
-                    type="button"
                     data-testid="buy-now-btn"
                     onClick={() => handleAddToCart(true)}
-                    className="cursor-pointer border-2 border-primary px-6 h-12 text-sm uppercase tracking-wider font-medium text-primary hover:bg-primary hover:text-white transition-colors"
+                    className="w-full cursor-pointer border border-[#17291f] rounded-full h-[46px] px-6 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#17291f] hover:bg-[#17291f] hover:text-white transition-colors"
                   >
-                    Buy Now
+                    Buy Now · Instant Checkout
                   </button>
                 </div>
               )}
@@ -815,18 +791,18 @@ export default function ProductDetails() {
                 </button>
               </div>
 
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-5 border-t border-gray-200 text-xs text-gray-700">
-                <div className="flex items-center gap-2 bg-gray-50 p-2.5 rounded">
-                  <Truck size={16} className="text-primary shrink-0" />
-                  <span>Fast 2–4 Day Delivery</span>
+              <div className="mt-6 grid grid-cols-3 gap-2 pt-5 border-t border-[#e8e7df] text-[10.5px] font-semibold text-[#5c6560]">
+                <div className="flex items-center gap-1.5">
+                  <Truck size={14} className="text-[#143c32] shrink-0" />
+                  <span>Free $100+ Delivery</span>
                 </div>
-                <div className="flex items-center gap-2 bg-gray-50 p-2.5 rounded">
-                  <RotateCcw size={16} className="text-primary shrink-0" />
+                <div className="flex items-center gap-1.5">
+                  <RotateCcw size={14} className="text-[#143c32] shrink-0" />
                   <span>30-Day Easy Returns</span>
                 </div>
-                <div className="flex items-center gap-2 bg-gray-50 p-2.5 rounded">
-                  <ShieldCheck size={16} className="text-primary shrink-0" />
-                  <span>100% Authentic Guaranteed</span>
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck size={14} className="text-[#143c32] shrink-0" />
+                  <span>Verified USD Checkout</span>
                 </div>
               </div>
 
@@ -847,7 +823,7 @@ export default function ProductDetails() {
                   WARRANTY &amp; RETURNS:{" "}
                   <span className="text-primary">
                     {liveProduct.warrantyInfo ||
-                      "100% Authentic UOMO Quality Guarantee"} •{" "}
+                      "30-Day Returns & Manufacturer Warranty"} •{" "}
                     {liveProduct.returnEligible === false
                       ? "Final Sale"
                       : "30-Day Easy Returns"}
@@ -911,17 +887,17 @@ export default function ProductDetails() {
                 Shipping Zones &amp; Estimated Delivery Window
               </h3>
               <p>
-                Standard Flat-Rate Delivery ($8.00 USD) arrives in 2–4 business days. Express Delivery ($15.00 USD) arrives in 1–2 business days. Eligible orders of $150.00 USD or more qualify for Free Standard Shipping.
+                Standard Flat-Rate Delivery ($8.00 USD) arrives in 2–4 business days. Express Delivery ($15.00 USD) arrives in 1–2 business days. Eligible orders of $100.00 USD or more qualify for Free Standard Shipping.
               </p>
             </div>
             <div className="p-4 rounded-xl border border-gray-200 bg-gray-50">
               <h3 className="font-bold text-gray-900 mb-1">
-                Care Instructions &amp; Authenticity Warranty
+                Care Instructions &amp; Warranty Policy
               </h3>
               <p>
                 {liveProduct.careInstructions ||
                   "Follow garment/product care label instructions; store away from direct moisture and heat."}{" "}
-                Covered by {liveProduct.warrantyInfo || "100% Authentic UOMO Quality Guarantee"} and 30-day unworn return eligibility.
+                Covered by {liveProduct.warrantyInfo || "30-Day Returns & Manufacturer Warranty"} and 30-day unworn return eligibility.
               </p>
             </div>
           </div>
@@ -966,6 +942,35 @@ export default function ProductDetails() {
           />
         </Suspense>
       )}
+    </div>
+  );
+}
+
+function SingleProductCountdownBanner({ pricedProduct }) {
+  const now = useNowTick(true);
+  const liveTick = getProductDiscountState(pricedProduct, now);
+  if (!liveTick.hasActiveTimer) return null;
+
+  return (
+    <div
+      className="mt-4 p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-[#fff5f5] to-[#fffbeb] border border-red-200"
+      data-testid="single-product-countdown"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B00017]">
+          <Zap size={15} className="fill-[#B00017] shrink-0" />
+          <span>Limited-Time Offer</span>
+        </div>
+        <div className="flex items-center gap-1.5 font-mono flex-wrap">
+          <TimerBox value={pad2(liveTick.days)} label="Days" />
+          <span className="font-bold text-[#B00017]">:</span>
+          <TimerBox value={pad2(liveTick.hours)} label="Hours" />
+          <span className="font-bold text-[#B00017]">:</span>
+          <TimerBox value={pad2(liveTick.minutes)} label="Minutes" />
+          <span className="font-bold text-[#B00017]">:</span>
+          <TimerBox value={pad2(liveTick.seconds)} label="Seconds" />
+        </div>
+      </div>
     </div>
   );
 }

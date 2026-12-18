@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import Breadcrumb from "../layout/common/Breadcrumb";
 import Product from "../layout/common/Product";
@@ -194,24 +194,50 @@ const ShopAllProducts = ({ currentPage, setCurrentPage }) => {
       ) : (
         <>
           <div
-            style={
+            className={
               view === 2
-                ? { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }
+                ? "grid grid-cols-2 gap-4"
                 : view === 4
-                ? {
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr 1fr 1fr",
-                    columnGap: "20px",
-                  }
-                : {
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr 1fr",
-                    columnGap: "12px",
-                  }
+                  ? "grid grid-cols-4 gap-5"
+                  : "grid grid-cols-3 gap-4"
             }
           >
             {displayProducts.slice(fasttidx, lastidx).map((item, idx) => (
-              <Product item={item} key={item.id} priority={idx < 3} />
+              <Fragment key={item.id}>
+                {idx === 4 &&
+                  currentPage === 1 &&
+                  !options.category &&
+                  !options.searchQuery && (
+                    <div
+                      data-testid="v5-shop-editorial-interjection"
+                      onClick={() => dispatch(setShopOptions({ category: "womens-dresses" }))}
+                      className="col-span-2 relative min-h-[320px] rounded-[4px] bg-[#e6b7b8] p-7 overflow-hidden cursor-pointer flex flex-col justify-between group"
+                    >
+                      <div className="relative z-10">
+                        <span className="v5-micro text-[#171a19]">
+                          THE SILHOUETTE ISSUE
+                        </span>
+                        <h3 className="v5-display text-[52px] xl:text-[68px] text-[#171a19] mt-3">
+                          Wear
+                          <br />
+                          <em className="italic">your way.</em>
+                        </h3>
+                      </div>
+                      <span className="relative z-10 inline-flex items-center gap-2 self-start px-4 py-2 rounded-full border border-[#171a19] text-[10px] font-extrabold uppercase tracking-[0.12em] group-hover:bg-[#171a19] group-hover:text-white transition-colors">
+                        Explore Silhouette Edit ↗
+                      </span>
+                      <img
+                        src="/images/v5/cat1.webp"
+                        alt="UMMO Silhouette Issue fashion feature"
+                        width={260}
+                        height={320}
+                        loading="lazy"
+                        className="absolute right-0 bottom-0 h-[94%] w-[52%] object-contain mix-blend-multiply pointer-events-none"
+                      />
+                    </div>
+                  )}
+                <Product item={item} priority={idx < 3} />
+              </Fragment>
             ))}
           </div>
 

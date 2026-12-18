@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  IMAGE_LOADING_PLACEHOLDER,
   PRODUCT_IMAGE_PLACEHOLDER,
   resolveProductImage,
 } from "../../../utils/productImage";
@@ -25,7 +26,7 @@ function getSharedIntersectionObserver() {
         }
       }
     },
-    { rootMargin: "80px 0px" }
+    { rootMargin: "240px 0px" }
   );
   return sharedObserver;
 }
@@ -86,10 +87,13 @@ const Image = ({
 
   const effectiveSrc = src || imgSrc;
   const effectiveAlt = alt || imgAlt || "UOMO Product";
-  const sourceEntity =
-    item ||
-    product ||
-    (productId ? { id: productId, image: effectiveSrc } : effectiveSrc);
+  const isExplicitLocalStudioAsset =
+    typeof effectiveSrc === "string" && effectiveSrc.startsWith("/images/");
+  const sourceEntity = isExplicitLocalStudioAsset
+    ? effectiveSrc
+    : item ||
+      product ||
+      (productId ? { id: productId, image: effectiveSrc } : effectiveSrc);
   const resolvedPrimary = resolveProductImage(
     sourceEntity,
     fallbackProduct || [],
@@ -131,7 +135,9 @@ const Image = ({
   }
 
   const activeSrc =
-    isEager || inView ? finalSrc || PRODUCT_IMAGE_PLACEHOLDER : PRODUCT_IMAGE_PLACEHOLDER;
+    isEager || inView
+      ? finalSrc || PRODUCT_IMAGE_PLACEHOLDER
+      : IMAGE_LOADING_PLACEHOLDER;
 
   return (
     <img

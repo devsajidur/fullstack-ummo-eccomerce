@@ -20,11 +20,13 @@ import { FcGoogle } from "react-icons/fc";
 import { Eye, EyeOff } from "lucide-react";
 import Container from "../components/layout/common/Container";
 import { setSessionUser } from "../services/authSession";
+import { useLocalization } from "../i18n/LocalizationContext";
 
 const DEFAULT_AVATAR =
   "https://static.vecteezy.com/system/resources/thumbnails/009/292/244/small/default-avatar-icon-of-social-media-user-vector.jpg";
 
 export default function Register() {
+  const { t } = useLocalization();
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [googleAuthNotice, setGoogleAuthNotice] = useState("");
@@ -81,18 +83,18 @@ export default function Register() {
     let hasError = false;
 
     if (trimmedName.length < 2) {
-      setNameError("Please enter your full name (at least 2 characters).");
+      setNameError(t("auth.nameRequired", "Please enter your full name (at least 2 characters)."));
       hasError = true;
     }
     if (
       !normalizedEmail ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)
     ) {
-      setEmailError("Please enter a valid email address.");
+      setEmailError(t("auth.emailInvalid", "Please enter a valid email address."));
       hasError = true;
     }
     if (password.length < 8) {
-      setPasswordError("Password must be at least 8 characters long.");
+      setPasswordError(t("auth.passwordMinLength", "Password must be at least 8 characters long."));
       hasError = true;
     }
     if (hasError) return;

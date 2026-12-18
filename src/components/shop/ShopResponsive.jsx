@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { LuSlidersHorizontal } from "react-icons/lu";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router";
@@ -150,12 +150,39 @@ const ShopResponsive = () => {
       ) : (
         <>
           <div className="grid gap-x-2.5 gap-y-5 grid-cols-2 sm:grid-cols-3 mt-5">
-            {AllProduct.slice(0, visibleCount).map((item) => (
-              <Product
-                item={item}
-                key={item.id}
-                prioritizeFirstRow={false}
-              />
+            {AllProduct.slice(0, visibleCount).map((item, idx) => (
+              <Fragment key={item.id}>
+                {idx === 4 && !options?.category && !options?.searchQuery && (
+                  <div
+                    data-testid="v5-shop-editorial-interjection"
+                    onClick={() => dispatch(setShopOptions({ category: "womens-dresses" }))}
+                    className="col-span-2 relative min-h-[245px] rounded-[4px] bg-[#e6b7b8] p-6 overflow-hidden cursor-pointer flex flex-col justify-between"
+                  >
+                    <div className="relative z-10">
+                      <span className="v5-micro text-[#171a19]">
+                        THE SILHOUETTE ISSUE
+                      </span>
+                      <h3 className="v5-display text-[48px] text-[#171a19] mt-2">
+                        Wear
+                        <br />
+                        <em className="italic">your way.</em>
+                      </h3>
+                    </div>
+                    <span className="relative z-10 inline-flex items-center gap-2 self-start px-3.5 py-2 rounded-full border border-[#171a19] text-[9.5px] font-extrabold uppercase tracking-[0.12em]">
+                      Silhouette Edit ↗
+                    </span>
+                    <img
+                      src="/images/v5/cat1.webp"
+                      alt="UMMO Silhouette Issue fashion feature"
+                      width={210}
+                      height={250}
+                      loading="lazy"
+                      className="absolute -right-2 bottom-0 h-[92%] w-[55%] object-contain mix-blend-multiply pointer-events-none"
+                    />
+                  </div>
+                )}
+                <Product item={item} priority={false} />
+              </Fragment>
             ))}
           </div>
 

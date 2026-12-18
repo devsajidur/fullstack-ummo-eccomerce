@@ -13,6 +13,7 @@ import {
   resolveAuthoritativeVariantInventory,
   V3_COLLECTIONS,
 } from "./v3DomainModel.js";
+import { attemptDynamicProviderGroundedInference } from "./integrationCredentialsService.js";
 
 export const KNOWLEDGE_ACCESS_LEVELS = Object.freeze({
   PUBLIC: "PUBLIC",
@@ -919,6 +920,9 @@ export async function handleAiShoppingChat({
   let uiAction = null;
   let reply = "";
   let guardrailTriggered = null;
+  let verifiedCallerOrderForLlm = null;
+  let externalCostUsd = 0;
+  let providerTelemetry = null;
   let mode = aiSettings.simulateAiOutage ? "FALLBACK_FAQ_MODE" : "GROUNDED_TOOL_ASSISTANT";
 
   // 1. Check Cost Cap / Simulated Outage Fallback Mode
@@ -966,12 +970,27 @@ export async function handleAiShoppingChat({
       reply = ordResult.message;
     } else if (ordResult.order) {
       const o = ordResult.order;
+      verifiedCallerOrderForLlm = {
+        orderId: o.orderId,
+        status: o.status,
+        paymentStatus: o.paymentStatus,
+        totalUsd: o.total,
+        currency: o.currency,
+        itemCount: o.itemCount,
+      };
       reply =
         detectedLang === "bn"
           ? `আপনার অর্ডার #${o.orderId}-এর বর্তমান স্ট্যাটাস: ${o.status} (পেমেন্ট: ${o.paymentStatus}), মোট পরিমাণ: $${o.total.toFixed(2)} ${o.currency}।`
           : `Live status for your Order #${o.orderId}: **${o.status}** (Payment: ${o.paymentStatus}) — Total: $${o.total.toFixed(2)} ${o.currency} (${o.itemCount} item(s)).`;
     } else if (ordResult.orders?.length > 0) {
       const latest = ordResult.orders[0];
+      verifiedCallerOrderForLlm = {
+        orderId: latest.orderId,
+        status: latest.status,
+        paymentStatus: latest.paymentStatus,
+        totalUsd: latest.total,
+        currency: latest.currency,
+      };
       reply = `Your most recent order is #${latest.orderId} — Status: ${latest.status}, Total: $${latest.total.toFixed(2)} ${latest.currency}.`;
     } else {
       reply = "You do not have any orders recorded under your signed-in UOMO account yet.";
@@ -1135,8 +1154,55 @@ export async function handleAiShoppingChat({
       "I am unsure based on current published store records. Would you like me to connect your question to human customer support via a ticket?";
   }
 
-  // Update AI usage telemetry (zero external paid API calls)
-  const tokenEstimate = Math.ceil((cleanMsg.length + reply.length) / 4);
+  // 6. Optional Dynamic Database-Backed External Provider Synthesis (Default DISABLED; Zero Redeploy)
+  //    Executes ONLY when paidAiEnabled + provider.enabled + active AES-256-GCM key + budget admission succeed,
+  //    and NEVER runs on prompt injection, unauthorized order IDOR, or simulated outage fallback.
+  if (
+    !guardrailTriggered &&
+    mode !== "FALLBACK_FAQ_MODE" &&
+    (!uiAction || uiAction.action !== "OFFER_HUMAN_SUPPORT_TICKET") &&
+    db
+  ) {
+    const llmOut = await attemptDynamicProviderGroundedInference({
+      db,
+      userMessage: cleanMsg,
+      detectedLocale: detectedLang,
+      groundedFacts: {
+        products: productCards,
+        citations,
+        verifiedCallerOrder: verifiedCallerOrderForLlm,
+        baselineSummary: reply,
+      },
+    });
+    if (llmOut.executed) {
+      reply = llmOut.reply;
+      mode = "LIVE_OPENAI_GROUNDED";
+      externalCostUsd = llmOut.externalCostUsd;
+      providerTelemetry = {
+        providerId: llmOut.providerId,
+        model: llmOut.model,
+        credentialVersion: llmOut.credentialVersion,
+        promptTokens: llmOut.promptTokens,
+        completionTokens: llmOut.completionTokens,
+        totalTokens: llmOut.totalTokens,
+        latencyMs: llmOut.latencyMs,
+      };
+    } else if (
+      llmOut.fallbackMode === "STRICT_TICKET_ESCALATION" &&
+      (llmOut.reason === "PROVIDER_INFERENCE_ERROR_FALLBACK" ||
+        llmOut.reason === "BUDGET_SAFETY_CAP_REACHED")
+    ) {
+      uiAction = uiAction || {
+        action: "OFFER_HUMAN_SUPPORT_TICKET",
+        prefillSummary: cleanMsg,
+      };
+    }
+  }
+
+  // Update AI usage telemetry
+  const tokenEstimate =
+    providerTelemetry?.totalTokens ||
+    Math.ceil((cleanMsg.length + reply.length) / 4);
   if (!state.v3) state.v3 = {};
   state.v3.aiSettings = {
     ...(state.v3.aiSettings || {}),
@@ -1154,6 +1220,7 @@ export async function handleAiShoppingChat({
     citations,
     guardrailTriggered,
     mode,
+    ...(providerTelemetry ? { providerTelemetry } : {}),
     timestamp: nowIso,
   };
 
@@ -1197,7 +1264,8 @@ export async function handleAiShoppingChat({
     toolCalls,
     uiAction,
     guardrailTriggered,
-    externalCostUsd: 0,
+    externalCostUsd,
+    ...(providerTelemetry ? { providerTelemetry } : {}),
   };
 }
 

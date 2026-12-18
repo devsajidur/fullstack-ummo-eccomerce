@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useSelector } from "react-redux";
-import { Home, ShoppingBag, Heart, User, Grid } from "lucide-react";
+import { Grid, Heart, Home, ShoppingBag, User } from "lucide-react";
 import { onUserChanged } from "../../services/authSession";
+import { requestOpenCartDrawer } from "../../slices/cartSlice";
 import { useLocalization } from "../../i18n/LocalizationContext";
 
 const MobileBottomNav = () => {
@@ -35,7 +36,6 @@ const MobileBottomNav = () => {
   }, []);
 
   const pathname = location.pathname || "/";
-  // Do not show customer bottom navigation on /admin or when a mobile drawer is open
   if (pathname.startsWith("/admin") || drawerOpen) {
     return null;
   }
@@ -51,11 +51,11 @@ const MobileBottomNav = () => {
     pathname.startsWith("/shop") ||
     pathname.startsWith("/category") ||
     pathname.startsWith("/discounts") ||
-    pathname.startsWith("/collection");
-  const isCart =
-    pathname.startsWith("/cart") || pathname.startsWith("/billing");
+    pathname.startsWith("/featured");
   const isWishlist =
     pathname.startsWith("/wishlist") || pathname.startsWith("/wish");
+  const isCart =
+    pathname.startsWith("/cart") || pathname.startsWith("/billing");
   const isAccount =
     pathname.startsWith("/profile") ||
     pathname.startsWith("/dashboard") ||
@@ -75,8 +75,8 @@ const MobileBottomNav = () => {
       },
     },
     {
-      id: "shop",
-      label: t("nav.bottom.shop", "Shop"),
+      id: "explore",
+      label: t("nav.bottom.explore", "Explore"),
       icon: Grid,
       active: isShop,
       badge: 0,
@@ -86,19 +86,8 @@ const MobileBottomNav = () => {
       },
     },
     {
-      id: "cart",
-      label: t("nav.bottom.cart", "Cart"),
-      icon: ShoppingBag,
-      active: isCart,
-      badge: totalCartQty,
-      onClick: () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        navigate("/cart");
-      },
-    },
-    {
-      id: "wishlist",
-      label: t("nav.bottom.wishlist", "Wishlist"),
+      id: "saved",
+      label: t("nav.bottom.wishlist", "Saved"),
       icon: Heart,
       active: isWishlist,
       badge: totalWishQty,
@@ -108,8 +97,18 @@ const MobileBottomNav = () => {
       },
     },
     {
-      id: "account",
-      label: t("nav.bottom.account", "Account"),
+      id: "bag",
+      label: t("nav.bottom.bag", "Bag"),
+      icon: ShoppingBag,
+      active: isCart,
+      badge: totalCartQty,
+      onClick: () => {
+        requestOpenCartDrawer({ title: "", quantity: 0 });
+      },
+    },
+    {
+      id: "you",
+      label: t("nav.bottom.you", "You"),
       icon: User,
       active: isAccount,
       badge: 0,
@@ -122,45 +121,46 @@ const MobileBottomNav = () => {
 
   return (
     <nav
-      aria-label="Mobile customer navigation"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] safe-area-bottom"
+      aria-label="Mobile store navigation"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-35 bg-[#fbfbf8]/95 backdrop-blur-md border-t border-[#dfdfd8] shadow-[0_-6px_18px_rgba(21,42,36,0.06)] safe-area-bottom"
     >
-      <div className="grid grid-cols-5 items-center max-w-lg mx-auto">
+      <ul className="grid grid-cols-5 items-center h-[62px]">
         {tabs.map((tab) => {
           const IconComponent = tab.icon;
           return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={tab.onClick}
-              aria-current={tab.active ? "page" : undefined}
-              className={`relative flex flex-col items-center justify-center min-h-[56px] py-1.5 px-1 transition-colors cursor-pointer ${
-                tab.active
-                  ? "text-gray-900 font-bold"
-                  : "text-gray-500 hover:text-gray-800 font-medium"
-              }`}
-            >
-              {tab.active && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-7 h-0.5 bg-gray-900 rounded-full" />
-              )}
-              <div className="relative">
-                <IconComponent
-                  size={19}
-                  strokeWidth={tab.active ? 2.4 : 1.9}
-                />
-                {tab.badge > 0 && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#C32929] text-white text-[10px] font-bold flex items-center justify-center leading-none">
-                    {tab.badge > 99 ? "99+" : tab.badge}
-                  </span>
-                )}
-              </div>
-              <span className="text-[11px] mt-1 tracking-tight truncate max-w-full">
-                {tab.label}
-              </span>
-            </button>
+            <li key={tab.id} className="h-full">
+              <button
+                type="button"
+                onClick={tab.onClick}
+                aria-current={tab.active ? "page" : undefined}
+                className={`w-full h-full min-h-[44px] flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer relative ${
+                  tab.active
+                    ? "text-[#0e4834] font-extrabold"
+                    : "text-[#637069] hover:text-[#171a19] font-semibold"
+                }`}
+              >
+                <span className="relative">
+                  <IconComponent
+                    size={19}
+                    strokeWidth={tab.active ? 2.2 : 1.7}
+                  />
+                  {tab.badge > 0 && (
+                    <span
+                      aria-label={`${tab.badge} items`}
+                      className="absolute -top-1.5 -right-2.5 bg-[#113d30] text-white text-[9px] font-extrabold min-w-[15px] h-[15px] px-1 rounded-full flex items-center justify-center leading-none"
+                    >
+                      {tab.badge > 99 ? "99+" : tab.badge}
+                    </span>
+                  )}
+                </span>
+                <span className="text-[9.5px] leading-none tracking-tight truncate max-w-[64px]">
+                  {tab.label}
+                </span>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </nav>
   );
 };

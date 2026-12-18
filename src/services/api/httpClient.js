@@ -1,10 +1,60 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api/v1";
-const DEFAULT_TIMEOUT_MS = 8000;
+const DEFAULT_TIMEOUT_MS = 12000;
+const AUTH_TIMEOUT_MS = 20000;
+const ADMIN_CSRF_STORAGE_KEY = "ummo_admin_csrf_token";
 
 let accessToken = null;
 export const setAccessToken = (token) => {
   accessToken = token;
 };
+
+function readCookieValue(name) {
+  try {
+    if (typeof document === "undefined" || !document.cookie) return "";
+    for (const part of document.cookie.split(";")) {
+      const idx = part.indexOf("=");
+      if (idx <= 0) continue;
+      const k = part.slice(0, idx).trim();
+      if (k === name) {
+        return decodeURIComponent(part.slice(idx + 1).trim());
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return "";
+}
+
+export function saveAdminCsrfToken(token) {
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      if (token) sessionStorage.setItem(ADMIN_CSRF_STORAGE_KEY, String(token));
+      else sessionStorage.removeItem(ADMIN_CSRF_STORAGE_KEY);
+    }
+    if (typeof localStorage !== "undefined") {
+      if (token) localStorage.setItem(ADMIN_CSRF_STORAGE_KEY, String(token));
+      else localStorage.removeItem(ADMIN_CSRF_STORAGE_KEY);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export function getAdminCsrfToken() {
+  const fromCookie = readCookieValue("ummo_csrf_token");
+  if (fromCookie) return fromCookie;
+  try {
+    return (
+      (typeof sessionStorage !== "undefined" &&
+        sessionStorage.getItem(ADMIN_CSRF_STORAGE_KEY)) ||
+      (typeof localStorage !== "undefined" &&
+        localStorage.getItem(ADMIN_CSRF_STORAGE_KEY)) ||
+      ""
+    );
+  } catch {
+    return "";
+  }
+}
 
 function buildAuthAndSessionHeaders(extraHeaders = {}) {
   const headers = {
@@ -35,6 +85,10 @@ function buildAuthAndSessionHeaders(extraHeaders = {}) {
         String(activeUser.role || "").toUpperCase() !== "ADMIN";
       if (adminToken && !isCustomerSession) {
         headers["X-Admin-Token"] = adminToken;
+      }
+      const csrfToken = getAdminCsrfToken();
+      if (csrfToken && !isCustomerSession) {
+        headers["X-CSRF-Token"] = csrfToken;
       }
     }
   } catch {
@@ -76,6 +130,7 @@ async function request(method, path, body, options = {}) {
     const res = await fetch(url, {
       method,
       headers,
+      credentials: "include",
       ...(hasBody ? { body: JSON.stringify(body) } : {}),
       ...(controller ? { signal: controller.signal } : {}),
     });
@@ -114,17 +169,49 @@ export const apiClient = {
 };
 
 export async function loginAdminWithServer(email, password) {
-  const response = await apiClient.post("/admin/login", { email, password });
+  const response = await apiClient.post(
+    "/admin/login",
+    { email, password },
+    { timeout: AUTH_TIMEOUT_MS }
+  );
+  if (response.data?.csrfToken) {
+    saveAdminCsrfToken(response.data.csrfToken);
+  }
+  return response.data;
+}
+
+export async function loginAdminWithGoogleIdToken(idToken) {
+  const response = await apiClient.post(
+    "/admin/auth/google",
+    { idToken },
+    { timeout: AUTH_TIMEOUT_MS }
+  );
+  if (response.data?.csrfToken) {
+    saveAdminCsrfToken(response.data.csrfToken);
+  }
+  return response.data;
+}
+
+export async function fetchAdminAuthConfig() {
+  const response = await apiClient.get("/admin/auth/config", {
+    timeout: AUTH_TIMEOUT_MS,
+  });
   return response.data;
 }
 
 export async function logoutAdminWithServer() {
   const response = await apiClient.post("/admin/logout");
+  saveAdminCsrfToken("");
   return response.data;
 }
 
 export async function verifyAdminSessionWithServer() {
-  const response = await apiClient.get("/admin/session");
+  const response = await apiClient.get("/admin/session", {
+    timeout: AUTH_TIMEOUT_MS,
+  });
+  if (response.data?.csrfToken) {
+    saveAdminCsrfToken(response.data.csrfToken);
+  }
   return response.data;
 }
 
@@ -135,6 +222,87 @@ export async function changeAdminPasswordWithServer(
   const response = await apiClient.post("/admin/password", {
     currentPassword,
     newPassword,
+  });
+  return response.data;
+}
+
+export async function fetchAdminRbacSchema() {
+  const response = await apiClient.get("/admin/rbac/schema");
+  return response.data;
+}
+
+export async function fetchAdminRbacStaff() {
+  const response = await apiClient.get("/admin/rbac/staff");
+  return response.data;
+}
+
+export async function inviteAdminStaffMember(payload) {
+  const response = await apiClient.post("/admin/rbac/staff", payload);
+  return response.data;
+}
+
+export async function mutateAdminStaffMember(payload) {
+  const response = await apiClient.patch("/admin/rbac/staff", payload);
+  return response.data;
+}
+
+export async function adjustInventoryStepperWithServer(
+  payload,
+  idempotencyKey = ""
+) {
+  const response = await apiClient.post("/admin/inventory/adjust", payload, {
+    headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {},
+  });
+  return response.data;
+}
+
+export async function fetchInventoryMovementsWithServer(productId = "") {
+  const response = await apiClient.get("/admin/inventory/movements", {
+    params: productId ? { productId } : undefined,
+  });
+  return response.data;
+}
+
+export async function updateOrderShippingWithServer(payload) {
+  const response = await apiClient.post("/admin/orders/shipping", payload);
+  return response.data;
+}
+
+export async function fetchReturnsWithServer() {
+  const response = await apiClient.get("/returns");
+  return response.data;
+}
+
+export async function submitReturnRequestWithServer(payload) {
+  const response = await apiClient.post("/returns", payload);
+  return response.data;
+}
+
+export async function processAdminReturnWithServer(payload) {
+  const response = await apiClient.patch("/admin/returns", payload);
+  return response.data;
+}
+
+export async function fetchCustomerPreferencesWithServer(userUid = "") {
+  const response = await apiClient.get("/customer/preferences", {
+    params: userUid ? { userUid } : undefined,
+  });
+  return response.data;
+}
+
+export async function saveCustomerPreferencesWithServer(payload) {
+  const response = await apiClient.put("/customer/preferences", payload);
+  return response.data;
+}
+
+export async function fetchAdminAuditLogsWithServer() {
+  const response = await apiClient.get("/admin/audit-logs");
+  return response.data;
+}
+
+export async function fetchAdminReportsSummaryWithServer(format = "json") {
+  const response = await apiClient.get("/admin/reports/summary", {
+    params: { format },
   });
   return response.data;
 }

@@ -4,7 +4,17 @@ import {
 } from "../services/cloudinary.js";
 
 /**
- * Premium neutral SVG placeholder displayed only when a product genuinely has no valid image.
+ * Silent, text-free warm-stone loading surface used strictly while a lazy image
+ * has not yet entered the viewport (never shows an error icon during normal scroll).
+ */
+export const IMAGE_LOADING_PLACEHOLDER =
+  "data:image/svg+xml;charset=UTF-8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"/>`
+  );
+
+/**
+ * Neutral error SVG placeholder displayed ONLY when an image URL genuinely fails or is missing.
  */
 export const PRODUCT_IMAGE_PLACEHOLDER =
   "data:image/svg+xml;charset=UTF-8," +
@@ -29,6 +39,7 @@ function isValidImageUrl(url) {
     trimmed.startsWith("http://") ||
     trimmed.startsWith("/") ||
     trimmed.startsWith("./") ||
+    trimmed.startsWith("../") ||
     trimmed.startsWith("data:image/") ||
     trimmed.startsWith("blob:")
   );
@@ -39,7 +50,7 @@ function isValidImageUrl(url) {
  */
 export function optimizeImageUrl(rawUrl, width = 400) {
   if (!isValidImageUrl(rawUrl)) return "";
-  const trimmed = rawUrl.trim().replace(/^\.\//, "/");
+  const trimmed = rawUrl.trim().replace(/^(\.\.?\/)+/, "/");
   const safeWidth = Math.max(64, Math.min(1920, Number(width) || 400));
 
   if (trimmed.includes(`res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/`)) {

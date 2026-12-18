@@ -4,11 +4,13 @@ import {
   getFullState,
   requireDurableMongoDb,
   saveCloudMirrorState,
+  stripMongoImmutableId,
 } from "../db.js";
 import {
   asSafeId,
   isSandboxPaymentSimulationEnabled,
   parseJsonBody,
+  requireAdminPermission,
   resolveCaller,
   sendJson,
 } from "../security.js";
@@ -30,7 +32,7 @@ async function persistPaymentAndOrderMutation(state, result) {
         .collection("payments")
         .updateOne(
           { paymentId: result.payment.paymentId },
-          { $set: result.payment },
+          { $set: stripMongoImmutableId(result.payment) },
           { upsert: true }
         ),
       result.order
@@ -43,14 +45,14 @@ async function persistPaymentAndOrderMutation(state, result) {
                   { id: result.order.orderId },
                 ],
               },
-              { $set: result.order }
+              { $set: stripMongoImmutableId(result.order) }
             )
         : Promise.resolve(),
       db
         .collection("store_config")
         .updateOne(
           { _id: "global" },
-          { $set: state.storeConfig },
+          { $set: stripMongoImmutableId(state.storeConfig) },
           { upsert: true }
         ),
     ]);
@@ -413,15 +415,24 @@ export async function handlePaymentRoutes({ req, res, method, path }) {
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!caller.isAdmin) {
-      sendJson(req, res, 403, {
-        error: "Forbidden: Administrator privileges required to reconcile payments.",
-      });
+    if (!requireAdminPermission(req, res, caller, "payments.approve")) {
       return true;
     }
-    await requireDurableMongoDb();
+    const db = await requireDurableMongoDb();
+    const reconcileOrderId = asSafeId(body.orderId, 64);
+    if (
+      !state.orders.some(
+        (o) => String(o.orderId || o.id) === reconcileOrderId
+      ) &&
+      typeof db?.collection === "function"
+    ) {
+      const fromDb = await db
+        .collection("orders")
+        .findOne({ $or: [{ orderId: reconcileOrderId }, { id: reconcileOrderId }] });
+      if (fromDb) state.orders = [fromDb, ...state.orders];
+    }
     const result = reconcilePaymentByAdmin({
-      orderId: asSafeId(body.orderId, 64),
+      orderId: reconcileOrderId,
       targetPaymentStatus: asSafeId(
         body.targetPaymentStatus || body.paymentStatus,
         32
@@ -448,15 +459,22 @@ export async function handlePaymentRoutes({ req, res, method, path }) {
     }
     const { state } = await getFullState();
     const caller = resolveCaller(req, state);
-    if (!caller.isAdmin) {
-      sendJson(req, res, 403, {
-        error: "Forbidden: Administrator privileges required to issue refunds.",
-      });
+    if (!requireAdminPermission(req, res, caller, "refunds.approve")) {
       return true;
     }
-    await requireDurableMongoDb();
+    const db = await requireDurableMongoDb();
+    const refundOrderId = asSafeId(body.orderId, 64);
+    if (
+      !state.orders.some((o) => String(o.orderId || o.id) === refundOrderId) &&
+      typeof db?.collection === "function"
+    ) {
+      const fromDb = await db
+        .collection("orders")
+        .findOne({ $or: [{ orderId: refundOrderId }, { id: refundOrderId }] });
+      if (fromDb) state.orders = [fromDb, ...state.orders];
+    }
     const result = refundPaymentByAdmin({
-      orderId: asSafeId(body.orderId, 64),
+      orderId: refundOrderId,
       refundAmount: body.refundAmount,
       reason: asSafeId(body.reason || "", 300),
       restockItems: body.restockItems,

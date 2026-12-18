@@ -32,7 +32,7 @@ const Starting = () => {
     ctaText: "SHOP NOW",
     categoryFilter: "womens-dresses",
     bgColor: "#D6001C",
-    image: "../images/startingImage1.png",
+    image: "/images/startingImage1.png",
   };
 
   const rightCard = cards[1] || {
@@ -41,7 +41,7 @@ const Starting = () => {
     ctaText: "SHOP NOW",
     categoryFilter: "mens-shoes",
     bgColor: "#f5f5f5",
-    image: "./images/startingImage2.png",
+    image: "/images/startingImage2.png",
   };
 
   function handlePromoClick(categoryName) {
@@ -79,7 +79,7 @@ const Starting = () => {
             <div className="h-full flex items-end justify-end">
               <Image
                 className="xl:h-full w-auto max-h-44 sm:max-h-64 md:max-h-72 lg:max-h-88 object-contain"
-                src={leftCard.image || "../images/startingImage1.png"}
+                src={leftCard.image || "/images/startingImage1.png"}
                 alt={leftCard.title}
               />
             </div>
@@ -91,7 +91,7 @@ const Starting = () => {
           >
             <Image
               className="w-full h-full object-cover"
-              src={rightCard.image || "./images/startingImage2.png"}
+              src={rightCard.image || "/images/startingImage2.png"}
               alt={rightCard.title}
             />
             <div className="absolute bottom-8 sm:bottom-12.75 lg:left-10 left-4 z-10">

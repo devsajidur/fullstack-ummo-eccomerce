@@ -3,7 +3,10 @@ import Container from "../components/layout/common/Container";
 import Image from "../components/layout/common/Image";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { updateProfile } from "firebase/auth";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { addToCart, requestOpenCartDrawer } from "../slices/cartSlice";
+import { getProductDiscountState } from "../utils/discountTimer";
+import { getV5StudioCutout } from "../utils/v5VisualGrammar";
 import {
   clearSessionUser,
   getLocalOrders,
@@ -20,19 +23,20 @@ import {
 } from "../services/api";
 import toast, { Toaster } from "react-hot-toast";
 import {
-  Heart,
-  LayoutDashboard, LifeBuoy,
+  LayoutDashboard,
+  LifeBuoy,
   LogOut,
   MapPin,
   Package,
   RefreshCw,
+  RotateCcw,
   Settings,
-  ShoppingBag,
-  Truck,
 } from "lucide-react";
 import ProfileOrdersTab from "../components/profile/ProfileOrdersTab";
 import ProfileAddressesTab from "../components/profile/ProfileAddressesTab";
-import ProfileSettingsTab from "../components/profile/ProfileSettingsTab"; import ProfileSupportAndPrivacyTab from "../components/profile/ProfileSupportAndPrivacyTab";
+import ProfileSettingsTab from "../components/profile/ProfileSettingsTab";
+import ProfileSupportAndPrivacyTab from "../components/profile/ProfileSupportAndPrivacyTab";
+import ProfileReturnsAndLockerTab from "../components/profile/ProfileReturnsAndLockerTab";
 import { useLocalization } from "../i18n/LocalizationContext";
 
 const currency = new Intl.NumberFormat("en-US", {
@@ -40,7 +44,17 @@ const currency = new Intl.NumberFormat("en-US", {
   currency: "USD",
 });
 
+const ALLOWED_TABS = [
+  "overview",
+  "orders",
+  "returns",
+  "addresses",
+  "support",
+  "settings",
+];
+
 const ProfilePage = () => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useLocalization();
@@ -53,6 +67,7 @@ const ProfilePage = () => {
   );
   const [orders, setOrders] = useState([]);
   const [syncing, setSyncing] = useState(false);
+  const [rmaOrderId, setRmaOrderId] = useState("");
 
   // Account Settings State
   const [displayName, setDisplayName] = useState("");
@@ -73,10 +88,7 @@ const ProfilePage = () => {
 
   useEffect(() => {
     const tabParam = searchParams.get("tab");
-    if (
-      tabParam &&
-      ["overview", "orders", "addresses", "support", "settings"].includes(tabParam)
-    ) {
+    if (tabParam && ALLOWED_TABS.includes(tabParam)) {
       setActiveTab(tabParam);
     }
   }, [searchParams]);
@@ -84,6 +96,12 @@ const ProfilePage = () => {
   const handleTabChange = (nextTab) => {
     setActiveTab(nextTab);
     setSearchParams({ tab: nextTab });
+  };
+
+  const handleOpenReturnForOrder = (orderId) => {
+    setRmaOrderId(String(orderId || ""));
+    setActiveTab("returns");
+    setSearchParams({ tab: "returns" });
   };
 
   useEffect(() => {
@@ -275,23 +293,23 @@ const ProfilePage = () => {
     return (
       <Container>
         <div className="py-16 px-4 text-center max-w-md mx-auto">
-          <h2 className="text-xl sm:text-2xl font-bold text-primary mb-2 uppercase">
-            Sign In Required
+          <h2 className="hybrid-serif text-xl sm:text-2xl font-bold text-[#121316] mb-2">
+            {t("auth.signInTitle", "Sign In Required")}
           </h2>
-          <p className="text-xs sm:text-sm text-gray-600 mb-6">
-            Please sign in to view your orders, track deliveries, and manage
-            your account settings.
+          <p className="text-xs sm:text-sm text-[#64635E] mb-6">
+            Please sign in to view your orders, track deliveries, request returns,
+            and manage your Personal Shopping Locker.
           </p>
           <div className="flex justify-center gap-3">
             <Link
               to="/login"
-              className="bg-primary text-white px-6 min-h-[44px] flex items-center text-xs font-bold uppercase tracking-wider rounded-lg"
+              className="bg-[#142A22] text-white px-6 min-h-[44px] flex items-center text-xs font-bold uppercase tracking-wider"
             >
               Sign In
             </Link>
             <Link
               to="/register"
-              className="border border-primary text-primary px-6 min-h-[44px] flex items-center text-xs font-bold uppercase tracking-wider rounded-lg"
+              className="border border-[#121316] text-[#121316] px-6 min-h-[44px] flex items-center text-xs font-bold uppercase tracking-wider bg-white"
             >
               Register
             </Link>
@@ -306,10 +324,40 @@ const ProfilePage = () => {
     .reduce((sum, o) => sum + Number(o.total ?? o.totalAmount ?? 0), 0);
 
   const activeDeliveries = orders.filter(
-    (o) =>
-      o.status !== "CANCELLED" &&
-      o.status !== "DELIVERED"
+    (o) => o.status !== "CANCELLED" && o.status !== "DELIVERED"
   );
+
+  const featuredOrder = activeDeliveries[0] || orders[0] || null;
+  const featuredItem = Array.isArray(featuredOrder?.OrderItems)
+    ? featuredOrder.OrderItems[0]
+    : null;
+  const featuredItemImg = featuredItem
+    ? getV5StudioCutout(featuredItem, featuredItem.id || featuredItem.productId) ||
+      featuredItem.thumbnail ||
+      featuredItem.productImageSnapshot ||
+      featuredItem.image
+    : "/images/v5/p173.webp";
+
+  const handleMoveSavedToBag = (item) => {
+    const ds = getProductDiscountState(item);
+    dispatch(
+      addToCart({
+        ...item,
+        id: item.id,
+        title: item.title,
+        price: ds.effectivePrice,
+        originalPrice: ds.regularPrice,
+        discountPercent: ds.discountPercentage,
+        discountPercentage: ds.discountPercentage,
+        effectivePrice: ds.effectivePrice,
+        image: item.thumbnail || item.image,
+        thumbnail: item.thumbnail || item.image,
+        quantity: 1,
+        qun: 1,
+      })
+    );
+    requestOpenCartDrawer({ title: item.title, quantity: 1 });
+  };
 
   const navTabs = [
     {
@@ -319,225 +367,329 @@ const ProfilePage = () => {
     },
     {
       id: "orders",
-      label: `${t("profile.orders", "My Orders")} (${orders.length})`,
+      label: `${t("profile.orders", "Orders & Tracking")} (${orders.length})`,
       icon: Package,
     },
     {
+      id: "returns",
+      label: `${t("profile.returns", "Returns & Refunds")} (${wishProduct.length})`,
+      icon: RotateCcw,
+    },
+    {
       id: "addresses",
-      label: `${t("profile.addresses", "Addresses")} (${addresses.length})`,
-      icon: MapPin, }, { id: "support", label: "Support, Waitlist & Privacy", icon: LifeBuoy,
+      label: `${t("profile.addresses", "Delivery Addresses")} (${addresses.length})`,
+      icon: MapPin,
+    },
+    {
+      id: "support",
+      label: t("profile.support", "Support & Privacy"),
+      icon: LifeBuoy,
     },
     {
       id: "settings",
-      label: t("profile.settings", "Account Settings"),
+      label: t("profile.settings", "Security & Alerts"),
       icon: Settings,
     },
   ];
 
+  const orderHeadline =
+    featuredOrder?.status === "DELIVERED"
+      ? "Delivered with care."
+      : featuredOrder?.status === "SHIPPED"
+        ? "On its way to you."
+        : featuredOrder?.status === "PROCESSING"
+          ? "Preparing your edit."
+          : "Order confirmed.";
+
   return (
-    <section className="py-6 sm:py-10 px-3 sm:px-4 bg-gray-50/60 min-h-[80vh]">
+    <section className="bg-[#fafaf8] min-h-[82vh] pb-16">
       <Toaster />
-      <Container>
-        <div className="max-w-5xl mx-auto">
-          {/* Customer Profile Header Card (No Public Admin Panel Link per Gate 1 & Gate 9) */}
-          <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-gray-900 bg-gray-100 shrink-0">
-                <Image
-                  className="w-full h-full object-cover"
-                  src={
-                    photoURL ||
-                    user.photoURL ||
-                    "https://static.vecteezy.com/system/resources/thumbnails/009/292/244/small/default-avatar-icon-of-social-media-user-vector.jpg"
-                  }
-                  alt={displayName || "Profile"}
-                />
-              </div>
-              <div className="min-w-0">
-                <span className="inline-block text-[10px] font-bold uppercase tracking-widest bg-gray-900 text-white px-2.5 py-0.5 rounded-full">
-                  Verified Customer
-                </span>
-                <h1 className="text-lg sm:text-2xl font-bold text-gray-900 mt-1 truncate">
-                  {displayName || user.displayName || "Uomo Customer"}
-                </h1>
-                <p className="text-xs sm:text-sm text-gray-500 truncate">
-                  {user.email}
-                </p>
-              </div>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+      {/* V5 Rose Editorial Personal Header */}
+      <div
+        data-testid="v5-profile-rose-header"
+        className="relative overflow-hidden bg-[#f4e5e2] px-5 sm:px-9 lg:px-14 pt-10 pb-8 sm:pt-14 sm:pb-10 border-b border-[#e8d5d1]"
+      >
+        <div
+          aria-hidden="true"
+          className="v5-serif italic text-[68px] sm:text-[120px] lg:text-[156px] leading-none text-[#d3b6b1]/35 absolute -right-3 top-3 select-none pointer-events-none"
+        >
+          YOUR EDIT
+        </div>
+
+        <div className="max-w-[1440px] mx-auto relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div>
+            <span className="v5-micro text-[#93544d]">
+              YOUR PRIVATE UOMO SPACE &nbsp;/&nbsp;{" "}
+              {(displayName || user.displayName || user.email || "CLIENT").toUpperCase()}
+            </span>
+            <h1 className="v5-display text-[52px] sm:text-[74px] lg:text-[94px] text-[#171a19] mt-4">
+              Your world,
+              <br />
+              <em className="italic text-[#ae4a58]">considered.</em>
+            </h1>
+            <p className="text-xs sm:text-[13px] text-[#7e5b59] max-w-[430px] mt-3 leading-relaxed">
+              A personal place for pieces you love, verified orders in motion,
+              delivery tracking, and seamless returns.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="px-4 py-2 rounded-full bg-white/75 border border-[#dfc8c3] text-[11px] font-bold text-[#171a19]">
+              {orders.length} Orders · {currency.format(totalSpent)} USD
+            </div>
+            <button
+              type="button"
+              onClick={() => loadCustomerOrdersAndProfile(user)}
+              className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider rounded-full border border-[#93544d]/40 bg-white/80 hover:bg-white text-[#171a19] px-4 min-h-[40px] cursor-pointer transition-colors"
+            >
+              <RefreshCw size={13} className={syncing ? "animate-spin" : ""} />
+              Sync
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider rounded-full bg-[#171a19] hover:bg-[#ae4a58] text-white px-4 min-h-[40px] cursor-pointer transition-colors"
+            >
+              <LogOut size={13} />
+              {t("profile.logout", "Sign Out")}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* V5 Account Body: 240px Sidebar on Desktop / Pill Rail on Mobile */}
+      <div className="max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-14 pt-7 sm:pt-10 grid grid-cols-1 lg:grid-cols-[235px_1fr] gap-6 lg:gap-10">
+        <nav
+          aria-label="Customer account sections"
+          className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-2 lg:pb-0 lg:border-r lg:border-[#e5e3de] lg:pr-5"
+        >
+          {navTabs.map((tab) => {
+            const IconComponent = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
               <button
+                key={tab.id}
                 type="button"
-                onClick={() => loadCustomerOrdersAndProfile(user)}
-                className="inline-flex items-center gap-1.5 text-xs font-bold border border-gray-200 bg-white px-3.5 min-h-[40px] rounded-lg hover:bg-gray-50 cursor-pointer"
+                onClick={() => handleTabChange(tab.id)}
+                className={`shrink-0 inline-flex items-center gap-2.5 px-4 py-3 rounded-full lg:rounded-[6px] text-left text-[11px] sm:text-xs font-extrabold transition-colors cursor-pointer ${
+                  isActive
+                    ? "bg-[#173b30] text-white"
+                    : "bg-[#eeefe9] lg:bg-transparent text-[#5e6660] hover:text-[#171a19] hover:bg-[#eeefe9]"
+                }`}
               >
-                <RefreshCw
-                  size={14}
-                  className={syncing ? "animate-spin" : ""}
-                />
-                Sync
+                <IconComponent size={15} />
+                <span>{tab.label}</span>
               </button>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 text-xs font-bold bg-red-600 text-white px-4 min-h-[40px] rounded-lg hover:bg-red-700 cursor-pointer"
-              >
-                <LogOut size={14} />
-                {t("profile.logout", "Sign Out")}
-              </button>
-            </div>
-          </div>
+            );
+          })}
+        </nav>
 
-          {/* 4-Card Responsive Customer KPI Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mt-4 sm:mt-6">
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                {t("profile.totalOrders", "Total Orders")}
-              </span>
-              <p className="text-xl sm:text-2xl font-extrabold text-gray-900 mt-1">
-                {orders.length}
-              </p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                {t("profile.activeOrdersCount", "Active Deliveries")}
-              </span>
-              <p className="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">
-                {activeDeliveries.length}
-              </p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                {t("profile.savedWishlist", "Saved in Wishlist")}
-              </span>
-              <p className="text-xl sm:text-2xl font-extrabold text-[#C32929] mt-1">
-                {wishProduct.length}
-              </p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                {t("profile.totalSpent", "Total Spent")}
-              </span>
-              <p className="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">
-                {currency.format(totalSpent)}
-              </p>
-            </div>
-          </div>
-
-          {/* Mobile-Friendly Scrollable Navigation Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 mt-6 mb-5 border-b border-gray-200 no-scrollbar">
-            {navTabs.map((tab) => {
-              const IconComponent = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => handleTabChange(tab.id)}
-                  className={`inline-flex items-center gap-2 px-4 min-h-[42px] rounded-t-lg text-xs font-bold uppercase tracking-wider whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
-                    isActive
-                      ? "border-gray-900 text-gray-900 bg-white"
-                      : "border-transparent text-gray-500 hover:text-gray-800"
-                  }`}
-                >
-                  <IconComponent size={15} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Tab Content */}
+        <div className="min-w-0">
           {activeTab === "overview" && (
-            <div className="space-y-6">
-              {/* Active Deliveries Card */}
-              <div className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-gray-900 flex items-center gap-2">
-                    <Truck size={17} className="text-amber-600" />
-                    {t("profile.activeDeliveries", "Active Deliveries")} (
-                    {activeDeliveries.length})
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange("orders")}
-                    className="text-xs font-bold text-gray-900 underline cursor-pointer"
-                  >
-                    View All Orders
-                  </button>
+            <div className="space-y-9">
+              {/* Featured Real Order Journey Card */}
+              <div>
+                <div className="v5-micro text-[#6f756f] mb-3">
+                  FEATURED ORDER JOURNEY · AUTHORITATIVE ACCOUNT DATA
                 </div>
-                {activeDeliveries.length > 0 ? (
-                  <ProfileOrdersTab
-                    orders={activeDeliveries.slice(0, 2)}
-                    onCancelOrder={handleCancelCustomerOrder}
-                  />
+
+                {featuredOrder ? (
+                  <div
+                    data-testid="v5-featured-order-story"
+                    className="bg-[#142c27] text-white grid grid-cols-1 sm:grid-cols-[1fr_210px] min-h-[270px] rounded-[4px] overflow-hidden"
+                  >
+                    <div className="p-6 sm:p-9 flex flex-col justify-between">
+                      <div>
+                        <span className="v5-micro text-[#b3d6bc]">
+                          ORDER / {featuredOrder.orderId || featuredOrder.id} ·{" "}
+                          {currency.format(
+                            Number(
+                              featuredOrder.totalAmount ??
+                                featuredOrder.total ??
+                                0
+                            )
+                          )}{" "}
+                          USD
+                        </span>
+                        <h2 className="v5-display text-[38px] sm:text-[52px] text-white mt-3">
+                          {orderHeadline}
+                        </h2>
+                        <p className="text-xs text-[#b2cfc1] mt-2 max-w-md leading-relaxed">
+                          {featuredOrder.shippingTracking?.trackingNumber
+                            ? `${featuredOrder.shippingTracking.carrierName || "Carrier"} · Tracking #${featuredOrder.shippingTracking.trackingNumber}${
+                                featuredOrder.shippingTracking.dispatchHub
+                                  ? ` (${featuredOrder.shippingTracking.dispatchHub})`
+                                  : ""
+                              }`
+                            : `Status: ${featuredOrder.status} · Payment: ${featuredOrder.paymentStatus || "PENDING"}`}
+                        </p>
+                      </div>
+
+                      <div>
+                        {/* Real Order Stepper */}
+                        <div className="flex flex-wrap items-center gap-2 text-[10px] text-[#e1f0e5] mt-5">
+                          <strong className="text-white">Placed</strong>
+                          <span className="w-6 sm:w-10 h-[2px] bg-[#9bc7bd]" />
+                          <strong
+                            className={
+                              ["PROCESSING", "SHIPPED", "DELIVERED"].includes(
+                                featuredOrder.status
+                              )
+                                ? "text-white"
+                                : "opacity-50"
+                            }
+                          >
+                            Packed
+                          </strong>
+                          <span className="w-6 sm:w-10 h-[2px] bg-[#9bc7bd]" />
+                          <strong
+                            className={
+                              ["SHIPPED", "DELIVERED"].includes(
+                                featuredOrder.status
+                              )
+                                ? "text-[#d8fb77]"
+                                : "opacity-50"
+                            }
+                          >
+                            Transit
+                          </strong>
+                          <span className="w-6 sm:w-10 h-[2px] bg-[#9bc7bd]" />
+                          <strong
+                            className={
+                              featuredOrder.status === "DELIVERED"
+                                ? "text-[#d8fb77]"
+                                : "opacity-50"
+                            }
+                          >
+                            Delivered
+                          </strong>
+                        </div>
+
+                        <div className="mt-5 flex flex-wrap gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => handleTabChange("orders")}
+                            className="px-4 py-2 rounded-full bg-[#d8fb77] text-[#0b3326] text-[10px] font-extrabold uppercase tracking-[0.12em] cursor-pointer"
+                          >
+                            Inspect Full Order ↗
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleTabChange("returns")}
+                            className="px-4 py-2 rounded-full border border-white/25 text-white text-[10px] font-extrabold uppercase tracking-[0.12em] hover:bg-white/10 cursor-pointer"
+                          >
+                            Request Return / Refund
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-[#a8ccc5] min-h-[180px] flex items-center justify-center p-5">
+                      <Image
+                        src={featuredItemImg}
+                        alt={featuredItem?.title || "Ordered object"}
+                        width={180}
+                        height={180}
+                        className="w-[85%] h-[85%] object-contain drop-shadow-[0_14px_16px_rgba(12,41,48,0.28)]"
+                      />
+                    </div>
+                  </div>
                 ) : (
-                  <p className="text-xs text-gray-500 py-3">
-                    No active deliveries in transit right now.
-                  </p>
+                  <div className="bg-[#142c27] text-white p-7 sm:p-10 rounded-[4px] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                    <div>
+                      <span className="v5-micro text-[#b3d6bc]">
+                        NO ACTIVE ORDERS YET
+                      </span>
+                      <h2 className="v5-display text-[36px] sm:text-[46px] text-white mt-2">
+                        Begin your edit.
+                      </h2>
+                      <p className="text-xs text-[#b2cfc1] mt-2 max-w-md">
+                        Once you place an order, real fulfillment stages and
+                        verified carrier tracking appear here automatically.
+                      </p>
+                    </div>
+                    <Link
+                      to="/shop"
+                      className="shrink-0 px-6 py-3.5 rounded-full bg-[#d8fb77] text-[#0b3326] text-[11px] font-extrabold uppercase tracking-[0.12em]"
+                    >
+                      Explore Collection ↗
+                    </Link>
+                  </div>
                 )}
               </div>
 
-              {/* Quick Shortcuts */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                <Link
-                  to="/wishlist"
-                  className="bg-white border border-gray-200 rounded-xl p-4 flex items-center justify-between hover:border-gray-900 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-red-50 text-[#C32929] flex items-center justify-center">
-                      <Heart size={18} />
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-bold uppercase text-gray-900">
-                        My Wishlist
-                      </h3>
-                      <p className="text-[11px] text-gray-500">
-                        {wishProduct.length} saved items
-                      </p>
-                    </div>
-                  </div>
-                </Link>
+              {/* "The pieces you kept." — Real Saved Edit */}
+              <div>
+                <div className="flex items-end justify-between gap-3 mb-4">
+                  <h3 className="v5-serif text-[30px] sm:text-[36px] text-[#171a19] leading-none">
+                    The pieces you kept.
+                  </h3>
+                  <span className="v5-micro text-[#6f756f]">
+                    YOUR SAVED EDIT ({wishProduct.length})
+                  </span>
+                </div>
 
-                <Link
-                  to="/discounts"
-                  className="bg-white border border-gray-200 rounded-xl p-4 flex items-center justify-between hover:border-gray-900 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
-                      <ShoppingBag size={18} />
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-bold uppercase text-gray-900">
-                        Today&apos;s Deals
-                      </h3>
-                      <p className="text-[11px] text-gray-500">
-                        Explore verified discounts
-                      </p>
-                    </div>
+                {wishProduct.length === 0 ? (
+                  <div className="border border-dashed border-[#b8c9bc] bg-[#fffefa] p-8 text-center">
+                    <p className="text-xs text-[#56685e] mb-4">
+                      You have not saved any objects yet. Tap the heart icon on
+                      any product card to keep it in your private edit.
+                    </p>
+                    <Link
+                      to="/shop"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#171a19] text-white text-[11px] font-extrabold uppercase tracking-[0.1em]"
+                    >
+                      Discover Objects ↗
+                    </Link>
                   </div>
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => handleTabChange("addresses")}
-                  className="bg-white border border-gray-200 rounded-xl p-4 flex items-center justify-between hover:border-gray-900 transition-colors text-left cursor-pointer"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                      <MapPin size={18} />
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-bold uppercase text-gray-900">
-                        Saved Addresses
-                      </h3>
-                      <p className="text-[11px] text-gray-500">
-                        {addresses.length} delivery locations
-                      </p>
-                    </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                    {wishProduct.slice(0, 6).map((item) => {
+                      const ds = getProductDiscountState(item);
+                      const cutout = getV5StudioCutout(item, item.id);
+                      return (
+                        <div
+                          key={item.id}
+                          className="border border-[#e0e2da] bg-white p-2.5 flex flex-col justify-between"
+                        >
+                          <Link
+                            to={`/shop/${item.id}`}
+                            className="bg-[#e5f0ef] h-36 sm:h-44 flex items-center justify-center p-3"
+                          >
+                            <Image
+                              src={cutout || item.thumbnail || item.image}
+                              alt={item.title}
+                              width={150}
+                              height={150}
+                              className={`max-h-[86%] object-contain ${
+                                cutout ? "drop-shadow-md" : "mix-blend-multiply"
+                              }`}
+                            />
+                          </Link>
+                          <div className="pt-2.5 px-1">
+                            <Link
+                              to={`/shop/${item.id}`}
+                              className="text-xs font-bold text-[#171a19] hover:text-[#155c42] block truncate"
+                            >
+                              {item.title}
+                            </Link>
+                            <span className="hybrid-mono text-xs font-extrabold text-[#171a19] block mt-0.5">
+                              ${ds.effectivePrice.toFixed(2)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleMoveSavedToBag(item)}
+                              className="w-full mt-2.5 py-2 border border-[#d1dbd6] bg-[#e9eee8] hover:bg-[#173b30] hover:text-white text-[10px] font-extrabold uppercase tracking-[0.1em] transition-colors cursor-pointer"
+                            >
+                              + ADD TO BAG
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                </button>
+                )}
               </div>
             </div>
           )}
@@ -546,6 +698,15 @@ const ProfilePage = () => {
             <ProfileOrdersTab
               orders={orders}
               onCancelOrder={handleCancelCustomerOrder}
+              onRequestReturn={handleOpenReturnForOrder}
+            />
+          )}
+
+          {activeTab === "returns" && (
+            <ProfileReturnsAndLockerTab
+              orders={orders}
+              wishItems={wishProduct}
+              initialOrderId={rmaOrderId}
             />
           )}
 
@@ -559,8 +720,13 @@ const ProfilePage = () => {
             />
           )}
 
-          {activeTab === "support" && <ProfileSupportAndPrivacyTab user={user} />} {activeTab === "settings" && (
+          {activeTab === "support" && (
+            <ProfileSupportAndPrivacyTab user={user} />
+          )}
+
+          {activeTab === "settings" && (
             <ProfileSettingsTab
+              userUid={user.uid}
               userEmail={user.email}
               displayName={displayName}
               setDisplayName={setDisplayName}
@@ -575,7 +741,7 @@ const ProfilePage = () => {
             />
           )}
         </div>
-      </Container>
+      </div>
     </section>
   );
 };

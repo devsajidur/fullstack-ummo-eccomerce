@@ -12,30 +12,15 @@ import {
 import { getCloudinaryBannerUrl } from "../services/cloudinary";
 import { Allitem } from "../slices/AllProductSlice";
 import { addProduct } from "../slices/productSlice";
-import {
-  getProductDiscountState,
-  pad2,
-  useNowTick,
-} from "../utils/discountTimer";
+import { getProductDiscountState } from "../utils/discountTimer";
+import { useLocalization } from "../i18n/LocalizationContext";
 import { usePageSeo } from "../utils/seo";
 
 const DEFAULT_SPRING_IMAGE = getCloudinaryBannerUrl("springImage", 700);
 
-function getRemainingCountdown(isoDate, nowMs) {
-  if (!isoDate) return null;
-  const endMs = Date.parse(isoDate);
-  if (!Number.isFinite(endMs) || endMs <= nowMs) return null;
-  const totalSec = Math.floor((endMs - nowMs) / 1000);
-  return {
-    days: Math.floor(totalSec / 86400),
-    hours: Math.floor((totalSec % 86400) / 3600),
-    minutes: Math.floor((totalSec % 3600) / 60),
-    seconds: totalSec % 60,
-  };
-}
-
 export default function FeaturedCollectionPage() {
   const dispatch = useDispatch();
+  const { t, formatDate } = useLocalization();
   const catalogProducts = useSelector((state) => state.AllProduct.Products);
 
   const [featured, setFeatured] = useState(() => getStoredFeaturedCollection());
@@ -70,12 +55,10 @@ export default function FeaturedCollectionPage() {
     };
   }, []);
 
-  const hasTimerConfig =
-    featured?.timerEnabled !== false && Boolean(featured?.countdownDate);
-  const nowMs = useNowTick(hasTimerConfig);
-  const countdown = hasTimerConfig
-    ? getRemainingCountdown(featured.countdownDate, nowMs)
-    : null;
+  const validThroughDate =
+    featured?.countdownDate && Number.isFinite(Date.parse(featured.countdownDate))
+      ? formatDate(featured.countdownDate)
+      : "";
 
   const fullTitle = `${featured?.titleBold || "Spring"} ${
     featured?.titleRegular || "Collection"
@@ -161,60 +144,40 @@ export default function FeaturedCollectionPage() {
           <span className="text-primary font-bold">{fullTitle}</span>
         </nav>
 
-        {/* Featured Campaign Hero */}
-        <section
-          style={{ backgroundColor: featured?.bgColor || "#ebebeb" }}
-          className="rounded-2xl p-5 sm:p-8 md:p-10 mb-8 border border-black/5 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
-        >
+        {/* Featured Campaign Hero (Countdown timers restricted strictly to Single Product PDP) */}
+        <section className="bg-[#142A22] text-[#FAF9F7] p-6 sm:p-8 md:p-10 mb-8 border border-[#224236] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#c32929]">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="hybrid-mono inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#E8C496]">
                 <Sparkles size={14} />
-                {featured?.tag || "DEAL OF THE WEEK"}
+                {featured?.tag || "SPECIAL EDITORIAL CAPSULE"}
               </span>
               {discountPct > 0 && (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[#c32929] text-white">
-                  Up to {discountPct}% Off Selected Products
+                <span className="inline-flex items-center px-2.5 py-0.5 text-[11px] font-extrabold uppercase bg-[#C8231E] text-white">
+                  Up to {discountPct}% {t("product.off", "OFF")}
                 </span>
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-4xl md:text-5xl uppercase text-primary mt-2 leading-tight">
+            <h1 className="hybrid-serif text-2xl sm:text-4xl md:text-5xl text-[#FAF9F7] mt-2.5 leading-tight">
               <span className="font-bold">
                 {featured?.titleBold || "Spring"}
               </span>{" "}
-              {featured?.titleRegular || "Collection"}
+              <span className="italic font-normal">
+                {featured?.titleRegular || "Collection"}
+              </span>
             </h1>
 
-            <p className="text-xs sm:text-sm text-gray-700 mt-2.5 max-w-xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#C7D7D0] mt-2.5 max-w-xl leading-relaxed">
               {featured?.description ||
                 "Explore curated seasonal essentials with verified markdowns across Women, Men, and Lifestyle collections."}
             </p>
 
-            {countdown && (
-              <div
-                data-testid="featured-collection-countdown"
-                className="flex flex-wrap items-center gap-2.5 mt-5"
-              >
-                {[
-                  { label: "Days", val: pad2(countdown.days) },
-                  { label: "Hours", val: pad2(countdown.hours) },
-                  { label: "Mins", val: pad2(countdown.minutes) },
-                  { label: "Secs", val: pad2(countdown.seconds) },
-                ].map((unit) => (
-                  <div
-                    key={unit.label}
-                    className="bg-white/95 border border-black/10 rounded-xl px-3.5 py-2 text-center min-w-[60px] shadow-2xs"
-                  >
-                    <div className="text-base sm:text-xl font-bold text-gray-900 tabular-nums">
-                      {unit.val}
-                    </div>
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                      {unit.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
+            {validThroughDate && (
+              <p className="hybrid-mono text-xs text-[#E8C496] mt-4">
+                {t("home.campaignValidUntil", "Offer Valid Through")}:{" "}
+                <strong>{validThroughDate}</strong>
+              </p>
             )}
           </div>
 
@@ -222,7 +185,7 @@ export default function FeaturedCollectionPage() {
             <Image
               src={featured?.image || DEFAULT_SPRING_IMAGE}
               alt={fullTitle}
-              className="w-44 sm:w-60 md:w-64 object-cover rounded-xl"
+              className="w-44 sm:w-60 md:w-64 object-cover border border-white/15"
               width={260}
               height={260}
             />

@@ -1,26 +1,13 @@
 import React, { useEffect, useState } from "react";
-import Image from "../common/Image";
 import { Link } from "react-router";
+import Image from "../common/Image";
 import { getStoredFeaturedCollection } from "../../../services/api";
-import { getCloudinaryBannerUrl } from "../../../services/cloudinary";
-import { pad2, useNowTick } from "../../../utils/discountTimer";
+import { useLocalization } from "../../../i18n/LocalizationContext";
 
-const SpringImage = getCloudinaryBannerUrl("springImage", 700);
-
-function getRemainingCountdown(isoDate, nowMs) {
-  if (!isoDate) return null;
-  const endMs = Date.parse(isoDate);
-  if (!Number.isFinite(endMs) || endMs <= nowMs) return null;
-  const totalSec = Math.floor((endMs - nowMs) / 1000);
-  return {
-    days: Math.floor(totalSec / 86400),
-    hours: Math.floor((totalSec % 86400) / 3600),
-    minutes: Math.floor((totalSec % 3600) / 60),
-    seconds: totalSec % 60,
-  };
-}
+const DEFAULT_EDITORIAL_TEXTILE = "/images/v5/crimsonWeave.webp";
 
 const SpringCollection = () => {
+  const { t, lang, formatDate } = useLocalization();
   const [featured, setFeatured] = useState(() => getStoredFeaturedCollection());
 
   useEffect(() => {
@@ -38,111 +25,109 @@ const SpringCollection = () => {
     };
   }, []);
 
-  const hasTimerConfig =
-    featured?.timerEnabled !== false && Boolean(featured?.countdownDate);
-  const nowMs = useNowTick(hasTimerConfig);
-
   if (featured?.enabled === false) {
     return null;
   }
 
-  const countdown = hasTimerConfig
-    ? getRemainingCountdown(featured.countdownDate, nowMs)
-    : null;
   const discountPct = Math.max(0, Number(featured?.discountPercentage || 0));
-  const rawCta = String(featured?.ctaText || "").trim();
-  const ctaLabel =
-    !rawCta || rawCta.toUpperCase() === "NOW" ? "SHOP NOW" : rawCta;
   const selectedCount = Array.isArray(featured?.productIds)
     ? featured.productIds.length
     : 0;
 
+  // Countdown timers are strictly restricted to eligible single-product pages (PDP).
+  const validThroughDate =
+    featured?.countdownDate && Number.isFinite(Date.parse(featured.countdownDate))
+      ? formatDate(featured.countdownDate)
+      : "";
+
+  const storyImage =
+    featured?.image && !String(featured.image).includes("SpringCollection.png")
+      ? DEFAULT_EDITORIAL_TEXTILE
+      : DEFAULT_EDITORIAL_TEXTILE;
+
   return (
     <section
       data-testid="featured-collection-section"
-      style={{ backgroundColor: featured.bgColor || "#ebebeb" }}
-      className="pt-6 md:pt-14 mt-10 md:mt-0 px-3 sm:px-4 overflow-x-hidden"
+      className="bg-[#161d1c] text-white overflow-hidden"
     >
-      <div className="container mx-auto">
-        <div className="flex flex-col sm:flex-row pl-2 sm:pl-6 md:pl-10 py-6 md:py-10 justify-between items-start sm:items-center gap-6">
-          <div className="max-w-xl">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h3 className="md:text-sm text-xs font-semibold leading-6 text-[#c32929] flex items-center gap-2.5 uppercase">
-                <span className="w-6 sm:w-10 h-0.5 bg-[#c32929] inline-block" />
-                {featured.tag || "DEAL OF THE WEEK"}
-              </h3>
-              {discountPct > 0 && (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#c32929] text-white">
-                  Up to {discountPct}% Off
-                </span>
-              )}
-            </div>
+      <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-[52%_48%] min-h-[480px] lg:min-h-[560px]">
+        {/* Left Full-Bleed Photographic Textile Story */}
+        <div className="relative h-[300px] sm:h-[380px] lg:h-auto bg-[#c9d0c6] overflow-hidden">
+          <Image
+            src={storyImage}
+            alt="UMMO editorial textile and silhouette photograph"
+            width={760}
+            height={560}
+            loading="lazy"
+            className="w-full h-full object-cover object-[center_24%] contrast-[1.06] saturate-[0.86]"
+          />
+          <div
+            aria-hidden="true"
+            style={{ writingMode: "vertical-rl" }}
+            className="v5-micro absolute left-5 top-6 text-white/90 tracking-[0.28em] drop-shadow"
+          >
+            THE MATERIAL ISSUE — 2026
+          </div>
+        </div>
 
-            <h2 className="uppercase text-2xl sm:text-3xl md:text-5xl xl:text-[64px] leading-tight font-normal text-primary mt-1.5">
-              <span className="font-bold">
-                {featured.titleBold || "Spring"}
-              </span>{" "}
-              {featured.titleRegular || "Collection"}
-            </h2>
-
-            <p className="text-xs sm:text-sm text-gray-700 mt-2 max-w-md leading-relaxed">
-              {featured.description ||
-                "Explore curated seasonal essentials with verified markdowns across Women, Men, and Lifestyle collections."}
-            </p>
-
-            {countdown && (
-              <div
-                data-testid="featured-collection-countdown"
-                className="flex flex-wrap items-center gap-2 sm:gap-3 mt-4"
-              >
-                {[
-                  { label: "Days", val: pad2(countdown.days) },
-                  { label: "Hours", val: pad2(countdown.hours) },
-                  { label: "Mins", val: pad2(countdown.minutes) },
-                  { label: "Secs", val: pad2(countdown.seconds) },
-                ].map((unit) => (
-                  <div
-                    key={unit.label}
-                    className="bg-white/90 border border-black/10 rounded-xl px-2.5 sm:px-3.5 py-1.5 text-center min-w-[54px] shadow-2xs"
-                  >
-                    <div className="text-sm sm:text-lg font-bold text-gray-900 tabular-nums leading-tight">
-                      {unit.val}
-                    </div>
-                    <div className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                      {unit.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
+        {/* Right Editorial Collection Copy */}
+        <div className="p-7 sm:p-11 lg:px-16 lg:py-16 flex flex-col justify-between gap-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="v5-micro text-[#cfe5be]">
+              {featured.tag || "02 — AN EDITORIAL COLLECTION"}
+            </span>
+            {discountPct > 0 && (
+              <span className="px-3 py-0.5 rounded-full bg-[#d8fb77] text-[#0b3326] text-[10px] font-extrabold uppercase tracking-wider">
+                -{discountPct}% {t("product.off", "OFF")}
+              </span>
             )}
-
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <Link
-                to="/featured"
-                data-testid="featured-shop-now-btn"
-                className="inline-flex items-center justify-center bg-primary text-white hover:bg-gray-800 transition-colors uppercase font-semibold text-xs sm:text-sm tracking-wider px-6 py-3 rounded-lg"
-              >
-                {ctaLabel}
-              </Link>
-              {selectedCount > 0 && (
-                <span className="text-xs font-medium text-gray-600">
-                  {selectedCount} Curated Styles
-                </span>
-              )}
-            </div>
           </div>
 
-          <div className="self-center sm:self-end shrink-0">
-            <Image
-              className="w-44 xs:w-52 sm:w-72 md:w-80 object-cover rounded-xl"
-              src={featured.image || SpringImage}
-              alt={`${featured.titleBold || "Spring"} ${
-                featured.titleRegular || "Collection"
-              }`}
-              width={320}
-              height={320}
-              loading="lazy"
-            />
+          <div>
+            {lang === "bn" ? (
+              <h2 className="v5-display text-[44px] sm:text-[64px] lg:text-[82px] text-white">
+                পোশাকের চেয়েও <em className="italic text-[#c9ef9d]">বেশি কিছু।</em>
+              </h2>
+            ) : (
+              <h2 className="v5-display text-[56px] sm:text-[74px] lg:text-[98px] text-white leading-[0.88]">
+                More
+                <br />
+                than <em className="italic text-[#c9ef9d]">a look.</em>
+              </h2>
+            )}
+
+            <p className="text-xs sm:text-sm text-[#c1c9c2] max-w-[370px] mt-5 leading-relaxed">
+              {featured.description ||
+                "Feel the textures. Find the silhouette. Curated seasonal editions crafted to move beyond the expected."}
+            </p>
+
+            {(validThroughDate || selectedCount > 0) && (
+              <p className="hybrid-mono text-[11px] text-[#cfe5be] mt-4">
+                {selectedCount > 0 && (
+                  <span>
+                    {selectedCount} {t("home.curatedStyles", "Curated Pieces")}
+                  </span>
+                )}
+                {selectedCount > 0 && validThroughDate && " · "}
+                {validThroughDate && (
+                  <span>
+                    {t("home.campaignValidUntil", "Valid Through")}:{" "}
+                    <strong>{validThroughDate}</strong>
+                  </span>
+                )}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <Link
+              to="/featured"
+              data-testid="featured-shop-now-btn"
+              className="inline-flex items-center justify-between gap-4 px-6 py-3.5 rounded-full border border-[#a5bbb1] hover:border-[#d8fb77] hover:bg-[#d8fb77] hover:text-[#0b3326] text-white text-[11px] font-extrabold uppercase tracking-[0.11em] transition-colors"
+            >
+              <span>{t("home.v5ExploreEdit", "Explore the edit")}</span>
+              <span aria-hidden="true">↗</span>
+            </Link>
           </div>
         </div>
       </div>

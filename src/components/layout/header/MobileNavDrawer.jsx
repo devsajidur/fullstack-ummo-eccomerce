@@ -20,8 +20,6 @@ import Image from "../common/Image";
 import { getProductDiscountState } from "../../../utils/discountTimer";
 import { useLocalization } from "../../../i18n/LocalizationContext";
 
-const Logo = "/images/logo.png";
-
 export default function MobileNavDrawer({
   t,
   user,
@@ -54,16 +52,14 @@ export default function MobileNavDrawer({
         className="fixed inset-0 bg-black/55 backdrop-blur-[1px] transition-opacity"
       />
 
-      <aside className="fixed top-0 left-0 bottom-0 z-50 w-[86vw] max-w-[320px] h-[100dvh] bg-white shadow-2xl flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white shrink-0">
-          <Link to="/" onClick={onClose} className="flex items-center gap-2">
-            <Image
-              src={Logo}
-              alt="UOMO Logo"
-              width={96}
-              height={24}
-              className="h-6 w-auto"
-            />
+      <aside className="fixed top-0 left-0 bottom-0 z-50 w-[86vw] max-w-[320px] h-[100dvh] bg-[#fffefa] shadow-2xl flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-[#e8e7e1] bg-[#fffefa] shrink-0">
+          <Link
+            to="/"
+            onClick={onClose}
+            className="font-black text-[21px] tracking-[-0.04em] text-[#111514]"
+          >
+            U<span className="text-[#ef3f51]">O</span>MO
           </Link>
           <div className="flex items-center gap-1.5">
             <button
@@ -148,8 +144,8 @@ export default function MobileNavDrawer({
               className={({ isActive }) =>
                 `flex items-center justify-between px-3 min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
                   isActive
-                    ? "bg-gray-900 text-white"
-                    : "text-gray-900 hover:bg-gray-100"
+                    ? "bg-[#113d30] text-white"
+                    : "text-[#121615] hover:bg-[#f2f4f0]"
                 }`
               }
             >
@@ -166,8 +162,8 @@ export default function MobileNavDrawer({
               className={({ isActive }) =>
                 `flex items-center justify-between px-3 min-h-[44px] rounded-lg text-sm font-semibold mt-0.5 transition-colors ${
                   isActive
-                    ? "bg-gray-900 text-white"
-                    : "text-gray-900 hover:bg-gray-100"
+                    ? "bg-[#113d30] text-white"
+                    : "text-[#121615] hover:bg-[#f2f4f0]"
                 }`
               }
             >
@@ -384,7 +380,7 @@ export default function MobileNavDrawer({
             <Link
               to="/login"
               onClick={onClose}
-              className="w-full min-h-[44px] rounded-lg bg-gray-900 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-gray-800 transition-colors"
+              className="w-full min-h-[44px] rounded-full bg-[#113d30] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#101e19] transition-colors"
             >
               <UserIcon size={15} />
               <span>{t("nav.signIn", "Sign In / Register")}</span>

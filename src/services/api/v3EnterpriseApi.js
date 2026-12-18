@@ -143,3 +143,128 @@ export async function fetchAdminAnalyticsAndFinOps() {
   const { data } = await apiClient.get("/admin/analytics-finops");
   return data;
 }
+
+// ============================================================================
+// V5 — ADMIN-MANAGED AI API & ENCRYPTED INTEGRATION CONTROL CENTER
+// ============================================================================
+const FRESH_REAUTH_STORAGE_KEY = "ummo_admin_fresh_reauth_token";
+
+export function getStoredFreshReauthToken() {
+  try {
+    return typeof sessionStorage !== "undefined"
+      ? sessionStorage.getItem(FRESH_REAUTH_STORAGE_KEY) || ""
+      : "";
+  } catch {
+    return "";
+  }
+}
+
+export function saveStoredFreshReauthToken(token = "") {
+  try {
+    if (typeof sessionStorage === "undefined") return;
+    if (token) sessionStorage.setItem(FRESH_REAUTH_STORAGE_KEY, token);
+    else sessionStorage.removeItem(FRESH_REAUTH_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+function withFreshAuthHeader() {
+  const tok = getStoredFreshReauthToken();
+  return tok ? { headers: { "X-Fresh-Auth-Token": tok } } : {};
+}
+
+export async function fetchAdminIntegrationsSnapshot() {
+  const { data } = await apiClient.get(
+    "/admin/integrations",
+    withFreshAuthHeader()
+  );
+  return data;
+}
+
+export async function reverifyAdminFreshIdentity(payload) {
+  const { data } = await apiClient.post(
+    "/admin/integrations/reverify-auth",
+    payload
+  );
+  if (data?.freshAuthToken) {
+    saveStoredFreshReauthToken(data.freshAuthToken);
+  }
+  return data;
+}
+
+export async function saveAdminProviderCredential(providerId, payload) {
+  const { data } = await apiClient.post(
+    `/admin/integrations/providers/${encodeURIComponent(providerId)}/credentials`,
+    payload,
+    withFreshAuthHeader()
+  );
+  return data;
+}
+
+export async function testAdminProviderConnection(providerId, payload = {}) {
+  const { data } = await apiClient.post(
+    `/admin/integrations/providers/${encodeURIComponent(providerId)}/test`,
+    payload,
+    withFreshAuthHeader()
+  );
+  return data;
+}
+
+export async function activateAdminProviderCredentialVersion(
+  providerId,
+  payload
+) {
+  const { data } = await apiClient.post(
+    `/admin/integrations/providers/${encodeURIComponent(providerId)}/activate`,
+    payload,
+    withFreshAuthHeader()
+  );
+  return data;
+}
+
+export async function revokeAdminProviderCredentialVersion(providerId, payload) {
+  const { data } = await apiClient.post(
+    `/admin/integrations/providers/${encodeURIComponent(providerId)}/revoke`,
+    payload,
+    withFreshAuthHeader()
+  );
+  return data;
+}
+
+export async function updateAdminProviderSettingsAndBudgets(
+  providerId,
+  payload
+) {
+  const { data } = await apiClient.patch(
+    `/admin/integrations/providers/${encodeURIComponent(providerId)}/settings`,
+    payload,
+    withFreshAuthHeader()
+  );
+  return data;
+}
+
+export async function updateAdminGlobalAiRouting(payload) {
+  const { data } = await apiClient.patch(
+    "/admin/integrations/routing",
+    payload,
+    withFreshAuthHeader()
+  );
+  return data;
+}
+
+export async function triggerAdminEmergencyAiDisable(reason = "") {
+  const { data } = await apiClient.post(
+    "/admin/integrations/emergency-disable",
+    { reason }
+  );
+  return data;
+}
+
+export async function exportAdminEncryptedVaultBackup() {
+  const { data } = await apiClient.get(
+    "/admin/integrations/backup",
+    withFreshAuthHeader()
+  );
+  return data;
+}
