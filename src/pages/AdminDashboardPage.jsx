@@ -707,6 +707,7 @@ export default function AdminDashboardPage() {
 
         {activeTab === "ai-center" && !authUser.isDemo && (
           <AdminAiControlCenterTab
+            authUser={authUser}
             products={products}
             onApplyProductDraft={handleUpdateProductDirect}
           />

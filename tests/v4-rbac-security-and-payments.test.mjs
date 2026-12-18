@@ -308,8 +308,14 @@ test("V4 Stage 3: Complete 16-Group RBAC Permission Matrix, Authorized vs Unauth
   setFirebaseCertProviderForTest(async () => ({ [TEST_KID]: RSA_PUB_KEY }));
 
   try {
-    // Verify 16 mandatory permission groups and financial/sensitive defaults OFF in CUSTOM_ROLE
-    assert.equal(PERMISSION_GROUPS.length, 16, "Must expose all 16 enterprise permission groups");
+    // Verify 17 mandatory permission groups (16 commerce + 1 integrations vault) and financial/sensitive defaults OFF in CUSTOM_ROLE
+    assert.equal(PERMISSION_GROUPS.length, 17, "Must expose all 17 enterprise permission groups");
+    for (const presetName of ["CATALOG_MANAGER", "ORDER_OPS", "SUPPORT_AGENT", "ANALYST_READONLY"]) {
+      const presetPerms = computeEffectivePermissions(presetName, {});
+      assert.equal(presetPerms["integrations.credentials"], false, `${presetName} must not inherit integrations.credentials`);
+      assert.equal(presetPerms["integrations.activate_paid"], false, `${presetName} must not inherit integrations.activate_paid`);
+      assert.equal(presetPerms["integrations.budgets"], false, `${presetName} must not inherit integrations.budgets`);
+    }
     const customDefaults = computeEffectivePermissions("CUSTOM_ROLE", {});
     for (const key of ALL_PERMISSION_KEYS) {
       assert.equal(customDefaults[key], false, `CUSTOM_ROLE must default ${key} to false`);

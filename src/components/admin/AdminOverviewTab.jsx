@@ -189,7 +189,7 @@ export default function AdminOverviewTab({
       queue.push({
         key: "rbac-governance",
         title: "Staff & Google RBAC governance",
-        sub: "16 groups · 86 server-enforced permissions",
+        sub: "17 groups · 91 server-enforced permissions",
         targetTab: "staff-rbac",
       });
     }
@@ -308,8 +308,8 @@ export default function AdminOverviewTab({
         />
         <KpiCard
           title="Permission controls"
-          value="86"
-          sub="16 RBAC groups · Fail-closed"
+          value="91"
+          sub="17 RBAC groups · Fail-closed"
           onClick={() =>
             onNavigateTab(
               authUser?.isSuperOwner || authUser?.adminRole === "SUPER_OWNER"

@@ -38,6 +38,9 @@ export const V3_COLLECTIONS = Object.freeze({
   SUPPORT_TICKETS: "support_tickets",
   COMMERCE_EVENTS: "commerce_events",
   AUDIT_LOGS: "audit_logs",
+  INTEGRATION_CREDENTIALS: "integration_credentials",
+  INTEGRATION_AUDIT_LOGS: "integration_audit_logs",
+  INTEGRATION_USAGE_LEDGER: "integration_usage_ledger",
 });
 
 export const COMMERCE_EVENT_TYPES = Object.freeze({
@@ -132,6 +135,18 @@ export const V3_COLLECTION_INDEX_SPECS = Object.freeze({
   return_requests: [
     { name: "idx_returns_id_unique", key: { returnId: 1 }, unique: true },
     { name: "idx_returns_order_user", key: { orderId: 1, userUid: 1, createdAt: -1 } },
+  ],
+  integration_credentials: [
+    { name: "idx_int_creds_provider_unique", key: { providerId: 1 }, unique: true },
+    { name: "idx_int_creds_category", key: { category: 1, enabled: 1 } },
+  ],
+  integration_audit_logs: [
+    { name: "idx_int_audit_id_unique", key: { auditId: 1 }, unique: true },
+    { name: "idx_int_audit_provider_time", key: { providerId: 1, occurredAt: -1 } },
+  ],
+  integration_usage_ledger: [
+    { name: "idx_int_usage_period_unique", key: { ledgerKey: 1 }, unique: true },
+    { name: "idx_int_usage_provider_day", key: { providerId: 1, dayKey: -1 } },
   ],
 });
 

@@ -27,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { hasAdminPermissionClient } from "../../../services/authSession";
+import { useLocalization } from "../../../i18n/LocalizationContext";
 
 export const ADMIN_MODULES = [
   { id: "overview", label: "Overview", group: "workspace", icon: LayoutDashboard },
@@ -101,10 +102,10 @@ export const ADMIN_MODULES = [
   },
   {
     id: "ai-center",
-    label: "AI Knowledge & Eval",
+    label: "AI & Automation",
     group: "management",
     icon: Bot,
-    perm: "marketing.view",
+    anyPerm: ["marketing.view", "integrations.view"],
     noDemo: true,
   },
   {
@@ -142,6 +143,7 @@ export default function AdminNavigationShell({
   onSignOut,
   children,
 }) {
+  const { lang, toggleLang } = useLocalization();
   const visibleModules = ADMIN_MODULES.filter((m) =>
     isModulePermittedForUser(m, authUser)
   );
@@ -412,6 +414,15 @@ export default function AdminNavigationShell({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleLang}
+              data-testid="admin-locale-toggle"
+              aria-label="Toggle admin workspace language between English and Bangla"
+              className="min-h-[34px] px-2.5 rounded-full border border-[#d1dbd2] bg-white hover:bg-[#e8efe8] text-[10.5px] font-extrabold text-[#17211c] cursor-pointer"
+            >
+              {lang === "bn" ? "EN" : "বাংলা"}
+            </button>
             <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#e2ece3] text-[#173a2c] text-[10px] font-bold uppercase tracking-[0.1em]">
               <ShieldCheck size={12} /> {roleBadgeText}
             </span>

@@ -205,6 +205,19 @@ export const PERMISSION_GROUPS = Object.freeze([
       { key: "content.approve", action: "approve", label: "Publish homepage hero changes", sensitive: false },
     ],
   },
+  {
+    group: "integrations",
+    label: "Integrations, AI Providers & API Keys",
+    description:
+      "Encrypted third-party API credentials, OpenAI model routing, connection testing, and spend caps. Restricted to SUPER_OWNER by default.",
+    actions: [
+      { key: "integrations.view", action: "view", label: "View masked provider status, usage & integration audit logs", sensitive: true },
+      { key: "integrations.test", action: "approve", label: "Execute live provider connection checks", sensitive: true },
+      { key: "integrations.credentials", action: "update", label: "Add, replace, rotate, or revoke encrypted API keys", sensitive: true },
+      { key: "integrations.budgets", action: "update", label: "Modify daily/monthly AI spend caps & safety margins", sensitive: true },
+      { key: "integrations.activate_paid", action: "approve", label: "Enable or disable paid external AI provider inference", sensitive: true },
+    ],
+  },
 ]);
 
 export const ALL_PERMISSION_KEYS = Object.freeze(

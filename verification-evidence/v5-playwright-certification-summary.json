@@ -1,5 +1,5 @@
 {
-  "executedAt": "2026-12-18T07:05:39.500Z",
+  "executedAt": "2026-12-18T09:52:33.790Z",
   "environment": "isolated-v5-preview-e2e",
   "database": "ummo_ecommerce_preview (in-memory mirror, zero live writes)",
   "viewportsTested": [
@@ -174,7 +174,7 @@
       "noOverflow": true
     }
   ],
-  "assertionsPassed": 53,
+  "assertionsPassed": 59,
   "assertionsFailed": 0,
   "failures": [],
   "screenshots": [
@@ -187,6 +187,10 @@
     "verification-evidence/v5-screenshots/v5-customer-desktop.png",
     "verification-evidence/v5-screenshots/v5-customer-mobile.png",
     "verification-evidence/v5-screenshots/v5-admin-desktop.png",
-    "verification-evidence/v5-screenshots/v5-admin-mobile.png"
+    "verification-evidence/v5-screenshots/v5-admin-mobile.png",
+    "verification-evidence/v5-screenshots/v5-admin-ai-providers-desktop.png",
+    "verification-evidence/v5-screenshots/v5-admin-ai-providers-bengali.png",
+    "verification-evidence/v5-screenshots/v5-admin-ai-providers-mobile-360.png",
+    "verification-evidence/v5-screenshots/v5-admin-ai-providers-mobile-390.png"
   ]
 }

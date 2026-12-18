@@ -6,6 +6,7 @@ import {
   Bot,
   CheckCircle2,
   FlaskConical,
+  KeyRound,
   MessageSquare,
   ShieldAlert,
   Sparkles,
@@ -18,9 +19,25 @@ import {
   saveAdminKnowledgeDocument,
   updateAdminAiAutomationSettings,
 } from "../../services/api";
+import { hasAdminPermissionClient } from "../../services/authSession";
+import AdminAiProvidersTab from "./AdminAiProvidersTab";
 
-export default function AdminAiControlCenterTab({ products = [], onApplyProductDraft }) {
-  const [subTab, setSubTab] = useState("knowledge");
+export default function AdminAiControlCenterTab({
+  authUser,
+  products = [],
+  onApplyProductDraft,
+}) {
+  const canViewProvidersVault = hasAdminPermissionClient(
+    "integrations.view",
+    authUser
+  );
+  const canViewMarketingAi = hasAdminPermissionClient(
+    "marketing.view",
+    authUser
+  );
+  const [subTab, setSubTab] = useState(() =>
+    canViewProvidersVault ? "providers" : "knowledge"
+  );
   const [snapshot, setSnapshot] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -56,8 +73,10 @@ export default function AdminAiControlCenterTab({ products = [], onApplyProductD
   };
 
   useEffect(() => {
-    loadSnapshot();
-  }, []);
+    if (canViewMarketingAi) {
+      loadSnapshot();
+    }
+  }, [canViewMarketingAi]);
 
   const handleSaveKnowledge = async (e) => {
     e.preventDefault();
@@ -130,24 +149,37 @@ export default function AdminAiControlCenterTab({ products = [], onApplyProductD
 
   return (
     <div className="space-y-5" data-testid="admin-ai-control-center">
-      <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-xs">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-purple-50 text-purple-800 px-2.5 py-0.5 rounded-full">
-          <Bot size={12} /> Enterprise AI &amp; Automation Control Center
+      <div className="bg-white border border-[#dee5db] p-4 sm:p-6">
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] bg-[#e2ece3] text-[#153a2c] px-2.5 py-0.5 rounded-full">
+          <Bot size={12} /> AI &amp; Automation Control Center
         </span>
-        <h2 className="text-lg sm:text-xl font-bold text-gray-900 mt-1">
-          RAG Knowledge, AI Eval Lab, Content Copilot &amp; Governance
+        <h2 className="v5-serif text-xl sm:text-2xl text-[#131d18] mt-1.5">
+          AI Providers, API Keys, Grounded RAG &amp; Evaluation
         </h2>
-        <p className="text-xs text-gray-500 mt-0.5">
-          Dual-plane RAG architecture: public policy knowledge is strictly isolated from live commerce pricing/stock tools and Owner-only records.
+        <p className="text-xs text-[#5e6a63] mt-0.5">
+          Database-encrypted provider credentials (AES-256-GCM, zero redeploy), conservative USD spend caps, and dual-plane RAG isolation.
         </p>
 
         <div className="mt-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
           {[
-            { id: "knowledge", label: "Knowledge Center", icon: BookOpen },
-            { id: "eval", label: "AI Evaluation Lab", icon: FlaskConical },
-            { id: "studio", label: "AI Content Studio", icon: Wand2 },
-            { id: "inbox", label: "Conversations & Events", icon: MessageSquare },
-            { id: "governance", label: "FinOps, Rules & Audit", icon: Activity },
+            ...(canViewProvidersVault
+              ? [
+                  {
+                    id: "providers",
+                    label: "AI Providers & API Keys",
+                    icon: KeyRound,
+                  },
+                ]
+              : []),
+            ...(canViewMarketingAi
+              ? [
+                  { id: "knowledge", label: "Knowledge Center", icon: BookOpen },
+                  { id: "eval", label: "AI Evaluation Lab", icon: FlaskConical },
+                  { id: "studio", label: "AI Content Studio", icon: Wand2 },
+                  { id: "inbox", label: "Conversations & Events", icon: MessageSquare },
+                  { id: "governance", label: "RAG Rules & Audit", icon: Activity },
+                ]
+              : []),
           ].map((tab) => {
             const Icon = tab.icon;
             const active = subTab === tab.id;
@@ -157,10 +189,10 @@ export default function AdminAiControlCenterTab({ products = [], onApplyProductD
                 type="button"
                 onClick={() => setSubTab(tab.id)}
                 data-testid={`ai-admin-subtab-${tab.id}`}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold shrink-0 cursor-pointer transition-colors ${
                   active
-                    ? "bg-gray-900 text-white"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    ? "bg-[#153a2c] text-[#d8fb77]"
+                    : "bg-[#f3f6f2] text-[#17211c] border border-[#d6dfd6] hover:border-[#153a2c]"
                 }`}
               >
                 <Icon size={13} />
@@ -170,6 +202,10 @@ export default function AdminAiControlCenterTab({ products = [], onApplyProductD
           })}
         </div>
       </div>
+
+      {subTab === "providers" && canViewProvidersVault && (
+        <AdminAiProvidersTab authUser={authUser} />
+      )}
 
       {subTab === "knowledge" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

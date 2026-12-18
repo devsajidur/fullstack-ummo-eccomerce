@@ -37,6 +37,7 @@ import { createInMemoryMongoMock } from "../api/_services/inMemoryMongoMock.js";
 import { setMockMongoDbForTest } from "../api/db.js";
 import { setFirebaseCertProviderForTest } from "../api/_services/firebaseIdTokenVerifier.js";
 import { evictLocalSecurityCacheForTest } from "../api/security.js";
+import { setOpenAiFetchForTest } from "../api/_services/openaiProviderAdapter.js";
 import handler from "../api/index.js";
 
 const require = createRequire(import.meta.url);
@@ -162,8 +163,33 @@ async function runV5FullCertification() {
     "mongodb+srv://ummo_preview_e2e:SyntheticPreviewPass9@preview.example.mongodb.net/ummo_ecommerce_preview?retryWrites=true&w=majority";
   process.env.AUTH_SECRET = crypto.randomBytes(32).toString("hex");
   process.env.PII_ENCRYPTION_KEY = crypto.randomBytes(32).toString("hex");
+  process.env.INTEGRATIONS_MASTER_KEY = crypto.randomBytes(32).toString("hex");
+  process.env.INTEGRATIONS_MASTER_KEY_VERSION = "mk-v1";
   process.env.DEMO_ADMIN_ENABLED = "false";
   process.env.SUPER_OWNER_EMAIL = "sajidur.dev@gmail.com";
+
+  setOpenAiFetchForTest(async (url) => {
+    if (String(url).endsWith("/models")) {
+      return {
+        ok: true,
+        status: 200,
+        async json() {
+          return { data: [{ id: "gpt-4o-mini" }, { id: "gpt-4.1-mini" }, { id: "gpt-4o" }] };
+        },
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return {
+          model: "gpt-4o-mini",
+          choices: [{ message: { content: "Grounded OpenAI E2E test synthesis ($ USD)." } }],
+          usage: { prompt_tokens: 180, completion_tokens: 35, total_tokens: 215 },
+        };
+      },
+    };
+  });
 
   const futurePromoIso = new Date(Date.now() + 72 * 3600 * 1000).toISOString();
   const mockDb = createInMemoryMongoMock(
@@ -724,7 +750,7 @@ async function runV5FullCertification() {
         hasMakeEveryMoveCount: /Make every\s*move count\./i.test(text),
         hasInventoryGlance: text.includes("Inventory at a glance"),
         hasNeedsAttention: text.includes("Needs attention."),
-        has86PermControls: text.includes("86") && text.includes("16 RBAC groups"),
+        has91PermControls: text.includes("91") && text.includes("17 RBAC groups"),
         hasPrototypeFakeData: /Example figures|UO-1041|Visual prototype/i.test(text),
       };
     });
@@ -733,9 +759,9 @@ async function runV5FullCertification() {
         adminOverviewAudit.hasMakeEveryMoveCount &&
         adminOverviewAudit.hasInventoryGlance &&
         adminOverviewAudit.hasNeedsAttention &&
-        adminOverviewAudit.has86PermControls &&
+        adminOverviewAudit.has91PermControls &&
         !adminOverviewAudit.hasPrototypeFakeData,
-      "V5 Admin Overview renders 'A clearer view.', #153a2c objective banner, live KPI cards, Inventory at a glance, Needs attention queue, and zero fake prototype figures",
+      "V5 Admin Overview renders 'A clearer view.', #153a2c objective banner, live KPI cards (91 RBAC controls), Inventory at a glance, Needs attention queue, and zero fake prototype figures",
       adminOverviewAudit
     );
     await saveShot(adminPage, "v5-admin-desktop.png", true);
@@ -802,19 +828,118 @@ async function runV5FullCertification() {
         credentials: "include",
         body: JSON.stringify({ orderId: "ORD-V5-REAL-901", refundAmount: 25 }),
       });
+      const integrationsAttempt = await fetch("/api/v1/admin/integrations", {
+        method: "GET",
+        credentials: "include",
+      });
       return {
         loginStatus: resp.status,
         role: data?.user?.adminRole,
         refundStatus: refundAttempt.status,
+        integrationsStatus: integrationsAttempt.status,
       };
     }, staffToken);
     check(
       staffRes.loginStatus === 200 &&
         staffRes.role === "ORDER_OPS" &&
-        staffRes.refundStatus === 403,
-      "Invited ORDER_OPS staff authenticates via Google while unauthorized refund mutation returns HTTP 403"
+        staffRes.refundStatus === 403 &&
+        staffRes.integrationsStatus === 403,
+      "Invited ORDER_OPS staff authenticates via Google while unauthorized refund & AI credential vault endpoints return HTTP 403"
     );
     await staffCtx.close();
+
+    // =========================================================================
+    // 7. ADMIN AI & AUTOMATION -> AI PROVIDERS & API KEYS (DESKTOP, ANDROID & EN/BN)
+    // =========================================================================
+    console.log("\n=== STAGE 7: ADMIN AI PROVIDERS & ENCRYPTED API KEYS VAULT E2E ===");
+    await adminPage.setViewportSize({ width: 1440, height: 900 });
+    await adminPage.getByTestId("admin-nav-ai-center").click();
+    await adminPage.getByTestId("admin-ai-providers-tab").waitFor({ timeout: 5000 });
+    await adminPage.waitForTimeout(250);
+
+    const initialProvidersText = await adminPage
+      .getByTestId("admin-ai-providers-tab")
+      .innerText();
+    check(
+      initialProvidersText.includes("PAID AI DISABLED BY DEFAULT") &&
+        initialProvidersText.includes("Provider balance unavailable — view provider billing."),
+      "Admin AI Providers UI defaults Paid AI to DISABLED and displays truthful provider balance unavailability notice"
+    );
+
+    // Save an encrypted OpenAI API key via UI form (zero redeploy)
+    const testUiKey = ["sk", "proj", "PlaywrightE2eEncryptedVaultSecretKey884422"].join("-");
+    await adminPage.getByTestId("openai-api-key-input").fill(testUiKey);
+    await adminPage.getByTestId("save-openai-key-btn").click();
+    await adminPage.waitForTimeout(450);
+
+    const afterSaveAudit = await adminPage.evaluate((rawSecret) => {
+      const text = document.body.innerText || "";
+      const inputVal =
+        document.querySelector('[data-testid="openai-api-key-input"]')?.value || "";
+      return {
+        hasMaskedHint: text.includes("sk-proj-••••••••4422"),
+        leaksPlaintextInDom: text.includes(rawSecret),
+        inputCleared: inputVal === "",
+      };
+    }, testUiKey);
+    check(
+      afterSaveAudit.hasMaskedHint &&
+        !afterSaveAudit.leaksPlaintextInDom &&
+        afterSaveAudit.inputCleared,
+      "Saving OpenAI key encrypts to MongoDB, clears input, shows masked hint only, and leaks zero plaintext in DOM",
+      afterSaveAudit
+    );
+
+    // Explicit Test Connection button
+    await adminPage.getByTestId("test-openai-connection-btn").click();
+    await adminPage.getByTestId("connection-test-result").waitFor({ timeout: 5000 });
+    const connTestText = await adminPage
+      .getByTestId("connection-test-result")
+      .innerText();
+    check(
+      connTestText.includes("Connection Verified") && connTestText.includes("gpt-4o-mini"),
+      "Explicit 'Test Connection' verifies encrypted OpenAI credential and model availability"
+    );
+    await saveShot(adminPage, "v5-admin-ai-providers-desktop.png", true);
+
+    // Switch Admin Workspace to Bengali (বাংলা) & verify localized AI Providers UI
+    await adminPage.getByTestId("admin-locale-toggle").click();
+    await adminPage.waitForTimeout(200);
+    const bnProvidersText = await adminPage
+      .getByTestId("admin-ai-providers-tab")
+      .innerText();
+    check(
+      bnProvidersText.includes("এআই প্রোভাইডার") && bnProvidersText.includes("কানেকশন টেস্ট করুন"),
+      "Admin AI Providers UI supports Bengali (বাংলা) localization cleanly"
+    );
+    await saveShot(adminPage, "v5-admin-ai-providers-bengali.png", true);
+    await adminPage.getByTestId("admin-locale-toggle").click();
+    await adminPage.waitForTimeout(150);
+
+    // Mobile Android (360x800 & 390x844) ergonomic check + Emergency Kill-Switch test
+    await adminPage.setViewportSize({ width: 360, height: 800 });
+    await adminPage.waitForTimeout(250);
+    const aiMob360Overflow = await adminPage.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth + 2
+    );
+    check(
+      aiMob360Overflow,
+      "Admin AI Providers & API Keys UI has zero horizontal overflow on 360x800 Android mobile"
+    );
+    await saveShot(adminPage, "v5-admin-ai-providers-mobile-360.png", true);
+
+    await adminPage.setViewportSize({ width: 390, height: 844 });
+    await adminPage.waitForTimeout(200);
+    await adminPage.getByTestId("emergency-disable-ai-btn").click();
+    await adminPage.waitForTimeout(350);
+    const badgeAfterKill = await adminPage
+      .getByTestId("paid-ai-status-badge")
+      .innerText();
+    check(
+      badgeAfterKill.includes("EMERGENCY DISABLED"),
+      "Mobile 1-click Emergency Kill-Switch engages immediately without redeploy"
+    );
+    await saveShot(adminPage, "v5-admin-ai-providers-mobile-390.png", true);
 
     check(
       consoleErrors.length === 0,
@@ -825,6 +950,7 @@ async function runV5FullCertification() {
     await adminCtx.close();
   } finally {
     if (browser) await browser.close();
+    setOpenAiFetchForTest(null);
     server.close();
   }
 

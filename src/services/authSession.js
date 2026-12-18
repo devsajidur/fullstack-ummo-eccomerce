@@ -317,6 +317,23 @@ export async function authenticateAdminLogin(email, password) {
  * Authenticates an Administrator (SUPER_OWNER `sajidur.dev@gmail.com` or invited Staff)
  * using verified Firebase Google OAuth + server-side RS256 ID token verification.
  */
+export async function obtainFreshGoogleIdTokenForReauth() {
+  const fb = await loadFirebaseAuth();
+  if (typeof fb.warmGoogleAuthPopup === "function") {
+    fb.warmGoogleAuthPopup();
+  }
+  const result = await fb.signInWithPopup(
+    fb.auth,
+    fb.googleProvider,
+    fb.browserPopupRedirectResolver
+  );
+  const firebaseUser = result?.user || null;
+  if (!firebaseUser) {
+    throw new Error("Google re-verification was cancelled.");
+  }
+  return await firebaseUser.getIdToken(true);
+}
+
 export async function authenticateAdminWithGoogle() {
   const fb = await loadFirebaseAuth();
   if (typeof fb.warmGoogleAuthPopup === "function") {
