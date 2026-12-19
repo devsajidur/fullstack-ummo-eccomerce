@@ -12,6 +12,7 @@
     "test:v3": "node --test tests/v3-enterprise-intelligence.test.mjs",
     "test:v4": "node --test tests/v4-rbac-security-and-payments.test.mjs",
     "test:v5": "node --test tests/v5-admin-integrations-vault.test.mjs",
+    "test:v6": "node --test tests/v6-ai-agent.test.mjs",
     "test:preview-e2e": "node tests/playwright-preview-crud-e2e.mjs",
     "migration:dry-run": "node scripts/v3-migration-dry-run.mjs",
     "preview:verify-db": "node scripts/provision-and-verify-preview-db.mjs",

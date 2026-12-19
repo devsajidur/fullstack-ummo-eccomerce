@@ -15,7 +15,6 @@ import {
   aiToolCreateSupportTicket,
   ensureKnowledgeBaseHydrated,
   generateGroundedProductContentDraft,
-  handleAiShoppingChat,
   runAiEvaluationSuite,
   upsertAdminKnowledgeDocument,
 } from "../_services/ragAndAiToolsService.js";
@@ -52,68 +51,7 @@ export async function handleV3AiSupportAndAnalyticsRoutes({
   method,
   path,
 }) {
-  // --------------------------------------------------------------------------
-  // GATE 28 & 29 — BILINGUAL AI SHOPPING ASSISTANT
-  // --------------------------------------------------------------------------
-  if (path === "/ai/chat") {
-    if (method !== "POST") {
-      sendJson(req, res, 405, { error: "Method not allowed" });
-      return true;
-    }
-    const { sanitized: body, hadOperator } = await parseJsonBody(req);
-    if (hadOperator) {
-      sendJson(req, res, 400, { error: "Disallowed query operators in payload." });
-      return true;
-    }
-
-    const clientIp =
-      String(req.headers?.["x-forwarded-for"] || req.headers?.["x-real-ip"] || "local")
-        .split(",")[0]
-        .trim() || "local";
-    if (!checkAiChatRateLimit(clientIp)) {
-      sendJson(req, res, 429, {
-        error: "Rate limit exceeded for AI assistant. Please wait a moment and try again.",
-      });
-      return true;
-    }
-
-    const { state } = await getFullState();
-    const caller = resolveCaller(req, state);
-
-    // Chat reads live state and persists audit/conversation transcript if DB is reachable
-    let responsePayload;
-    try {
-      await commitDurableMongoWrite(async (db) => {
-        responsePayload = await handleAiShoppingChat({
-          message: body.message || "",
-          conversationId: body.conversationId || "",
-          localeHint: body.locale || "",
-          contextProductId: body.contextProductId || "",
-          state,
-          db,
-          caller,
-        });
-      });
-      await saveCloudMirrorState(state);
-    } catch (err) {
-      if (err?.code === "DB_UNAVAILABLE") {
-        responsePayload = await handleAiShoppingChat({
-          message: body.message || "",
-          conversationId: body.conversationId || "",
-          localeHint: body.locale || "",
-          contextProductId: body.contextProductId || "",
-          state,
-          db: null,
-          caller,
-        });
-      } else {
-        throw err;
-      }
-    }
-
-    sendJson(req, res, 200, { status: "ok", ...responsePayload });
-    return true;
-  }
+  // NOTE: POST /ai/chat is now served by the V6 tool-calling agent (see v6AiAgentRoutes.js).
 
   // --------------------------------------------------------------------------
   // GATE 31 — UNIFIED SUPPORT TICKETS, RMA & CUSTOMER PRIVACY CONTROLS

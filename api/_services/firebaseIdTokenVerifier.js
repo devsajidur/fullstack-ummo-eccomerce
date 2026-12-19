@@ -94,6 +94,7 @@ export async function verifyFirebaseGoogleIdToken(
     env = process.env,
     nowMs = Date.now(),
     requireGoogleProvider = true,
+    requireVerifiedEmail = true,
   } = {}
 ) {
   if (!idToken || typeof idToken !== "string") {
@@ -218,14 +219,14 @@ export async function verifyFirebaseGoogleIdToken(
   const email =
     typeof payload?.email === "string" ? payload.email.trim().toLowerCase() : "";
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!email || !emailRegex.test(email)) {
+  if (requireVerifiedEmail && (!email || !emailRegex.test(email))) {
     const err = new Error("Google account email claim is missing or invalid.");
     err.statusCode = 401;
     err.code = "ID_TOKEN_EMAIL_INVALID";
     throw err;
   }
 
-  if (payload?.email_verified !== true) {
+  if (requireVerifiedEmail && payload?.email_verified !== true) {
     const err = new Error("Google account email must be verified.");
     err.statusCode = 403;
     err.code = "GOOGLE_EMAIL_UNVERIFIED";
@@ -244,8 +245,8 @@ export async function verifyFirebaseGoogleIdToken(
 
   return {
     uid,
-    email,
-    emailVerified: true,
+    email: emailRegex.test(email) ? email : "",
+    emailVerified: payload?.email_verified === true,
     signInProvider: signInProvider || "unknown",
     displayName:
       typeof payload?.name === "string" && payload.name.trim()

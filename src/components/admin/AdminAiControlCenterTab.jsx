@@ -21,6 +21,7 @@ import {
 } from "../../services/api";
 import { hasAdminPermissionClient } from "../../services/authSession";
 import AdminAiProvidersTab from "./AdminAiProvidersTab";
+import AdminAiAgentCommandCenter from "./AdminAiAgentCommandCenter";
 
 export default function AdminAiControlCenterTab({
   authUser,
@@ -173,6 +174,7 @@ export default function AdminAiControlCenterTab({
               : []),
             ...(canViewMarketingAi
               ? [
+                  { id: "agent", label: "AI Sales & Care Agent", icon: Sparkles },
                   { id: "knowledge", label: "Knowledge Center", icon: BookOpen },
                   { id: "eval", label: "AI Evaluation Lab", icon: FlaskConical },
                   { id: "studio", label: "AI Content Studio", icon: Wand2 },
@@ -205,6 +207,10 @@ export default function AdminAiControlCenterTab({
 
       {subTab === "providers" && canViewProvidersVault && (
         <AdminAiProvidersTab authUser={authUser} />
+      )}
+
+      {subTab === "agent" && canViewMarketingAi && (
+        <AdminAiAgentCommandCenter authUser={authUser} />
       )}
 
       {subTab === "knowledge" && (

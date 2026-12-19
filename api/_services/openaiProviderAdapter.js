@@ -93,6 +93,8 @@ function getEffectiveFetch(overrideFetch) {
   return overrideFetch || customOpenAiFetchForTest || globalThis.fetch;
 }
 
+export { getEffectiveFetch };
+
 export function validateOpenAiKeySyntax(rawKey) {
   const trimmed = String(rawKey || "").trim();
   if (!trimmed) {

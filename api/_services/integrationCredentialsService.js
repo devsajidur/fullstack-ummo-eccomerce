@@ -1671,3 +1671,147 @@ export async function attemptDynamicProviderGroundedInference({
     decryptedKey = "";
   }
 }
+
+// ============================================================================
+// V6 AGENT RUNTIME — provider session acquisition for the tool-calling agent.
+// Same vault, same routing doc, same budget admission as the legacy bridge,
+// but returns the decrypted key for the duration of ONE agent turn instead of
+// running a single grounded completion.
+// ============================================================================
+
+export async function recordProviderUsageDelta(db, providerId, delta, now) {
+  return recordUsageDelta(db, providerId, delta || {}, now || new Date());
+}
+
+export async function recordProviderRuntimeError(db, providerId, err, redactList = []) {
+  if (!db) return;
+  const col = db.collection(V3_COLLECTIONS.INTEGRATION_CREDENTIALS);
+  const providerDoc = await col.findOne({ _id: providerDocId(providerId) });
+  const nowIso = new Date().toISOString();
+  const message = redactSecretsFromText(
+    err?.message || "Provider inference failed.",
+    redactList
+  ).slice(0, 240);
+  await col
+    .updateOne(
+      { _id: providerDocId(providerId) },
+      {
+        $set: {
+          recentErrors: [
+            {
+              occurredAt: nowIso,
+              code: err?.code || "AGENT_RUNTIME_ERROR",
+              httpStatus: err?.statusCode || 502,
+              message,
+              fallbackUsed: true,
+            },
+            ...((providerDoc && providerDoc.recentErrors) || []),
+          ].slice(0, 20),
+          updatedAt: nowIso,
+        },
+      }
+    )
+    .catch(() => {});
+}
+
+/**
+ * Resolves the active provider session for an agent turn.
+ * Returns { ok:false, reason, fallbackMode } when ANY gate is closed:
+ *   no db, emergency disabled, paid AI disabled (default), provider disabled,
+ *   no master key, no active credential, or budget caps already exhausted.
+ * Returns { ok:true, ... , apiKey } otherwise. Caller MUST discard apiKey after the turn.
+ */
+export async function acquireProviderRuntime({ db, env = process.env } = {}) {
+  if (!db) {
+    return {
+      ok: false,
+      reason: "DB_UNAVAILABLE_FOR_VAULT",
+      fallbackMode: FALLBACK_MODES.GROUNDED_CATALOG_AND_FAQ,
+    };
+  }
+  const col = db.collection(V3_COLLECTIONS.INTEGRATION_CREDENTIALS);
+  const routing =
+    (await col.findOne({ _id: GLOBAL_ROUTING_DOC_ID })) ||
+    createDefaultGlobalRoutingDoc();
+  const fallbackMode =
+    routing.fallbackMode || FALLBACK_MODES.GROUNDED_CATALOG_AND_FAQ;
+
+  if (routing.emergencyDisabled) {
+    return { ok: false, reason: "EMERGENCY_DISABLED", fallbackMode };
+  }
+  if (!routing.paidAiEnabled) {
+    return { ok: false, reason: "PAID_AI_DISABLED_BY_DEFAULT", fallbackMode };
+  }
+  const providerId = routing.defaultProviderId || "openai";
+  const providerDoc = await col.findOne({ _id: providerDocId(providerId) });
+  if (!providerDoc || !providerDoc.enabled || !providerDoc.activeVersion) {
+    return {
+      ok: false,
+      reason: "PROVIDER_NOT_ENABLED_OR_NO_ACTIVE_KEY",
+      fallbackMode,
+    };
+  }
+  if (!isIntegrationsMasterKeyConfigured(env)) {
+    return { ok: false, reason: "MASTER_KEY_NOT_CONFIGURED", fallbackMode };
+  }
+  const activeVerObj = (providerDoc.versions || []).find(
+    (v) =>
+      Number(v.version) === Number(providerDoc.activeVersion) &&
+      v.status === "ACTIVE" &&
+      v.encryptedEnvelope
+  );
+  if (!activeVerObj) {
+    return {
+      ok: false,
+      reason: "ACTIVE_CREDENTIAL_MISSING_OR_REVOKED",
+      fallbackMode,
+    };
+  }
+
+  const caps = computeEffectiveBudgetCaps(providerDoc.budgets);
+  const usage = await loadProviderUsageSummary(db, providerId);
+  if (
+    caps.effectiveDailyAdmissionCapUsd <= 0 ||
+    caps.effectiveMonthlyAdmissionCapUsd <= 0 ||
+    usage.today.estimatedCostUsd >= caps.effectiveDailyAdmissionCapUsd ||
+    usage.month.estimatedCostUsd >= caps.effectiveMonthlyAdmissionCapUsd
+  ) {
+    await recordUsageDelta(db, providerId, { fallbackRequests: 1 });
+    return { ok: false, reason: "BUDGET_SAFETY_CAP_REACHED", fallbackMode };
+  }
+
+  let apiKey = "";
+  try {
+    apiKey = decryptIntegrationSecret(
+      activeVerObj.encryptedEnvelope,
+      {
+        providerId,
+        category: providerDoc.category || "AI_PROVIDERS",
+        credentialId: activeVerObj.credentialId,
+        version: activeVerObj.version,
+      },
+      env
+    );
+  } catch (err) {
+    return {
+      ok: false,
+      reason: "CREDENTIAL_DECRYPT_FAILED",
+      errorCode: err?.code || "CREDENTIAL_AUTH_DECRYPT_FAILED",
+      fallbackMode,
+    };
+  }
+
+  return {
+    ok: true,
+    providerId,
+    providerDoc,
+    routing,
+    apiKey,
+    credentialVersion: activeVerObj.version,
+    defaultModel: providerDoc.selectedModel || DEFAULT_OPENAI_MODEL,
+    maxOutputTokens: providerDoc.maxOutputTokens || 360,
+    caps,
+    usage,
+    fallbackMode,
+  };
+}

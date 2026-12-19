@@ -188,6 +188,20 @@ test("V5 Vault 2: SUPER_OWNER RBAC isolation, fresh-auth step-up verification, z
     }
     const reqBody = JSON.parse(opts.body || "{}");
     const keyTag = authHdr.includes("2222BBBB") ? "KEY_V2" : "KEY_V1";
+    if (String(url).endsWith("/responses")) {
+      return {
+        ok: true,
+        status: 200,
+        async json() {
+          return {
+            model: reqBody.model,
+            status: "completed",
+            output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text: `[${keyTag}:${reqBody.model}] Grounded concierge reply based strictly on live UMMO tools.` }] }],
+            usage: { input_tokens: 210, output_tokens: 45, total_tokens: 255 },
+          };
+        },
+      };
+    }
     return {
       ok: true,
       status: 200,
@@ -361,7 +375,7 @@ test("V5 Vault 2: SUPER_OWNER RBAC isolation, fresh-auth step-up verification, z
       body: { message: "Do you have sneakers in stock?" },
     });
     assert.equal(chatV1.statusCode, 200);
-    assert.equal(chatV1.json.mode, "LIVE_OPENAI_GROUNDED");
+    assert.equal(chatV1.json.mode, "LIVE_LLM_AGENT");
     assert.match(chatV1.json.reply, /\[KEY_V1:gpt-4o-mini\]/);
     assert.ok(chatV1.json.externalCostUsd > 0);
 
@@ -387,7 +401,7 @@ test("V5 Vault 2: SUPER_OWNER RBAC isolation, fresh-auth step-up verification, z
       url: "/api/v1/ai/chat",
       body: { message: "Check your return policy" },
     });
-    assert.equal(chatStillV1.json.mode, "LIVE_OPENAI_GROUNDED");
+    assert.equal(chatStillV1.json.mode, "LIVE_LLM_AGENT");
     assert.match(
       chatStillV1.json.reply,
       /\[KEY_V1:gpt-4o-mini\]/,
@@ -446,7 +460,7 @@ test("V5 Vault 2: SUPER_OWNER RBAC isolation, fresh-auth step-up verification, z
       body: { message: "juta ache?" }, // Banglish query!
     });
     assert.equal(chatV2.statusCode, 200);
-    assert.equal(chatV2.json.mode, "LIVE_OPENAI_GROUNDED");
+    assert.equal(chatV2.json.mode, "LIVE_LLM_AGENT");
     assert.match(chatV2.json.reply, /\[KEY_V2:gpt-4\.1-mini\]/);
 
     // 8. Fresh Authentication Step-Up Check: forged/aged session (>15m old) requires reverify-auth!
@@ -547,7 +561,7 @@ test("V5 Vault 2: SUPER_OWNER RBAC isolation, fresh-auth step-up verification, z
       body: { message: "What is your shipping policy?" },
     });
     assert.equal(cappedChat.statusCode, 200);
-    assert.equal(cappedChat.json.mode, "GROUNDED_TOOL_ASSISTANT");
+    assert.equal(cappedChat.json.mode, "FALLBACK_KEYWORD_LOOKUP");
     assert.equal(cappedChat.json.externalCostUsd, 0);
     assert.equal(
       observedAuthHeaders.length,
@@ -579,7 +593,7 @@ test("V5 Vault 2: SUPER_OWNER RBAC isolation, fresh-auth step-up verification, z
       body: { message: "Show me watches" },
     });
     assert.equal(afterKillChat.statusCode, 200);
-    assert.equal(afterKillChat.json.mode, "GROUNDED_TOOL_ASSISTANT");
+    assert.equal(afterKillChat.json.mode, "FALLBACK_KEYWORD_LOOKUP");
     assert.equal(observedAuthHeaders.length, callsBeforeKillCheck);
 
     // 11. Revoking version v1 cryptographically erases its ciphertext envelope in MongoDB

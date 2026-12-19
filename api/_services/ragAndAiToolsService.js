@@ -759,6 +759,10 @@ export async function aiToolCreateSupportTicket(
     channelRef = "AI_CHAT_ESCALATION",
     orderId = "",
     consentGranted = false,
+    category = "",
+    conversationId = "",
+    evidenceDescription = "",
+    source = "AI_CHAT",
   } = {},
   state,
   db,
@@ -805,6 +809,10 @@ export async function aiToolCreateSupportTicket(
       : "MEDIUM",
     status: "OPEN",
     assignee: "Customer Care Queue",
+    category: String(category || "").toUpperCase().replace(/[^A-Z_]/g, "").slice(0, 40) || "GENERAL",
+    aiConversationId: asSafeId(conversationId, 64) || null,
+    evidenceDescription: String(evidenceDescription || "").replace(/[<>]/g, "").trim().slice(0, 600),
+    source: String(source || "AI_CHAT").slice(0, 24),
     slaDueAt: new Date(Date.now() + slaHours * 3600 * 1000).toISOString(),
     messages: [
       {
@@ -896,6 +904,7 @@ export async function handleAiShoppingChat({
   state,
   db,
   caller,
+  forceNoLlm = false,
 }) {
   ensureKnowledgeBaseHydrated(state);
   const cleanMsg = String(message || "")
@@ -928,7 +937,7 @@ export async function handleAiShoppingChat({
   // 1. Check Cost Cap / Simulated Outage Fallback Mode
   const dailyCap = Number(aiSettings.dailyTokenCap || 50000);
   const usedToday = Number(aiSettings.tokensUsedToday || 0);
-  if (aiSettings.simulateAiOutage || usedToday >= dailyCap) {
+  if (aiSettings.simulateAiOutage || usedToday >= dailyCap || forceNoLlm) {
     mode = "FALLBACK_FAQ_MODE";
   }
 

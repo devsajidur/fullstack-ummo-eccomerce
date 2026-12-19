@@ -98,7 +98,6 @@ export {
   fetchMyNotificationsFromServer,
   fetchAdminWaitlistDemandFromServer,
   dispatchNotificationOutboxOnServer,
-  sendAiAssistantChatMessage,
   fetchAdminAiCenterSnapshot,
   saveAdminKnowledgeDocument,
   runAdminAiEvaluationSuite,
@@ -123,3 +122,21 @@ export {
   triggerAdminEmergencyAiDisable,
   exportAdminEncryptedVaultBackup,
 } from "./api/v3EnterpriseApi";
+
+export {
+  sendAiAssistantChatMessage,
+  reportAiClientActionResults,
+  syncAiConversation,
+  rateAiConversation,
+  exportMyAiMemory,
+  deleteMyAiMemory,
+  optOutOfAiFollowUps,
+  fetchAiAgentOverview,
+  fetchAiAgentConfig,
+  saveAiAgentConfig,
+  fetchAiAgentConversations,
+  fetchAiAgentConversation,
+  actOnAiAgentConversation,
+  fetchAiAgentFeedback,
+  fetchAiAgentFollowUps,
+} from "./api/aiAgentApi";

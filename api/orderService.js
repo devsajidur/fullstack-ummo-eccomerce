@@ -5,7 +5,7 @@ import {
   resolveAuthoritativeVariantInventory,
 } from "./_services/v3DomainModel.js";
 
-const SHIPPING_RATES = {
+export const SHIPPING_RATES = {
   flat: 8,
   pickup: 0,
   free: 0,
@@ -230,7 +230,7 @@ export function validateCouponEligibility({
   };
 }
 
-const DEFAULT_CART_RULES = {
+export const DEFAULT_CART_RULES = {
   freeShippingEnabled: true,
   freeShippingThreshold: 150,
   tieredDiscountEnabled: true,

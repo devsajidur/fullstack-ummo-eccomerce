@@ -1119,7 +1119,7 @@ export function sendJson(req, res, statusCode, payload) {
   );
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Content-Type, Authorization, Idempotency-Key, X-User-Uid, X-User-Email, X-Admin-Key, X-Admin-Token, X-CSRF-Token, X-Fresh-Auth-Token"
+    "Content-Type, Authorization, Idempotency-Key, X-User-Uid, X-User-Email, X-Admin-Key, X-Admin-Token, X-CSRF-Token, X-Fresh-Auth-Token, X-Firebase-Id-Token"
   );
   res.end(JSON.stringify(payload));
 }

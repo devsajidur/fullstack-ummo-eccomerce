@@ -73,11 +73,6 @@ export async function dispatchNotificationOutboxOnServer(payload = {}) {
 }
 
 // Gate 28, 29 & 30 — Bilingual AI Shopping Assistant & AI Admin Center API
-export async function sendAiAssistantChatMessage(payload) {
-  const { data } = await apiClient.post("/ai/chat", payload);
-  return data;
-}
-
 export async function fetchAdminAiCenterSnapshot() {
   const { data } = await apiClient.get("/admin/ai-center");
   return data;

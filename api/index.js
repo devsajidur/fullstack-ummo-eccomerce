@@ -18,8 +18,10 @@ import { handleV3CatalogWaitlistAndNotificationRoutes } from "./_routes/v3Catalo
 import { handleV3AiSupportAndAnalyticsRoutes } from "./_routes/v3AiSupportAndAnalyticsRoutes.js";
 import { handleV4EnterpriseRbacAndOpsRoutes } from "./_routes/v4EnterpriseRbacAndOpsRoutes.js";
 import { handleV5AdminIntegrationsRoutes } from "./_routes/v5AdminIntegrationsRoutes.js";
+import { handleV6AiAgentRoutes } from "./_routes/v6AiAgentRoutes.js";
 
 const ROUTE_DISPATCHERS = [
+  handleV6AiAgentRoutes,
   handleV5AdminIntegrationsRoutes,
   handleV4EnterpriseRbacAndOpsRoutes,
   handleAdminAndMediaRoutes,

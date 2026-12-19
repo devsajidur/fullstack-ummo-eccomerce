@@ -1,0 +1,100 @@
+{
+  "executedAt": "2026-12-19T03:08:36.250Z",
+  "llm": "SCRIPTED TEST DOUBLE (not a real model)",
+  "passed": 23,
+  "failed": 0,
+  "checks": [
+    {
+      "label": "Panel discloses that this is an AI assistant",
+      "pass": true
+    },
+    {
+      "label": "Browser actually added 2 × Marni Suit (M, Black) to the bag",
+      "pass": true
+    },
+    {
+      "label": "Bag line carries the server-authoritative price",
+      "pass": true
+    },
+    {
+      "label": "Real browser outcome (ADD_TO_CART ok) was reported back and stored",
+      "pass": true
+    },
+    {
+      "label": "Bag drawer does NOT cover the chat after an agent add-to-cart",
+      "pass": true
+    },
+    {
+      "label": "Chat shows the browser-confirmed result inline",
+      "pass": true
+    },
+    {
+      "label": "Shows 1–3 grounded product cards (got 2)",
+      "pass": true
+    },
+    {
+      "label": "Customer rating saved on the conversation",
+      "pass": true
+    },
+    {
+      "label": "Privacy panel tells guests nothing is remembered",
+      "pass": true
+    },
+    {
+      "label": "Handoff created a real HUMAN_HANDOFF support ticket in MongoDB",
+      "pass": true
+    },
+    {
+      "label": "Widget shows 'human requested' state",
+      "pass": true
+    },
+    {
+      "label": "Owner signs in with verified Google token",
+      "pass": true
+    },
+    {
+      "label": "Overview shows live-AI status from the real runtime gate",
+      "pass": true
+    },
+    {
+      "label": "Channels are honestly reported as not connected",
+      "pass": true
+    },
+    {
+      "label": "Transcript shows the tool call the agent made",
+      "pass": true
+    },
+    {
+      "label": "Customer widget received the human agent's reply live (polling, no reload)",
+      "pass": true
+    },
+    {
+      "label": "Widget shows 'human has joined' banner",
+      "pass": true
+    },
+    {
+      "label": "AI stays silent (no LLM call) while a human is active",
+      "pass": true
+    },
+    {
+      "label": "Owner sees the configuration editor with Save",
+      "pass": true
+    },
+    {
+      "label": "Automated follow-ups are OFF by default",
+      "pass": true
+    },
+    {
+      "label": "Kill switch persisted in MongoDB",
+      "pass": true
+    },
+    {
+      "label": "Kill switch: zero provider calls and an honest 'limited lookup' notice",
+      "pass": true
+    },
+    {
+      "label": "No uncaught JS errors on the storefront",
+      "pass": true
+    }
+  ]
+}

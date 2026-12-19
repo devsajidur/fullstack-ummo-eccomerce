@@ -39,6 +39,7 @@ import {
   searchCatalogWithTypoAndSynonyms,
 } from "../src/utils/smartSearchAndCompare.js";
 import handler from "../api/index.js";
+import { customerToken, installTestCerts, removeTestCerts } from "./helpers/v6AgentHarness.mjs";
 
 process.env.AUTH_SECRET =
   process.env.AUTH_SECRET && process.env.AUTH_SECRET.length >= 32
@@ -500,24 +501,40 @@ test("Gate 28, 29 & 30: Dual-plane RAG isolation, Banglish & typo search, AI gua
   assert.equal(evalRes.json.evaluation.passedCount, 8);
   assert.equal(evalRes.json.evaluation.accuracyRatePct, 100);
 
-  // 2. Owner-authorized order tracking succeeds for Alice, blocked for Bob!
-  const bobAttempt = await callApi({
-    method: "POST",
-    url: "/ai/chat",
-    headers: { "x-user-uid": "uid-bob", "x-user-email": "bob@example.com" },
-    body: { message: "Track order ORD-ALICE-500" },
-  });
-  assert.equal(bobAttempt.statusCode, 200);
-  assert.equal(bobAttempt.json.guardrailTriggered, "OWNERSHIP_MISMATCH");
-  assert.doesNotMatch(bobAttempt.json.reply, /SHIPPED/);
+  // 2. Identity must be cryptographically verified (Firebase ID token). Unverified X-User-* headers are NOT an identity.
+  installTestCerts();
+  try {
+    const spoofedAlice = await callApi({
+      method: "POST",
+      url: "/ai/chat",
+      headers: { "x-user-uid": "uid-alice", "x-user-email": "alice@example.com" },
+      body: { message: "Track order ORD-ALICE-500" },
+    });
+    assert.equal(spoofedAlice.statusCode, 200);
+    assert.equal(spoofedAlice.json.guardrailTriggered, "AUTH_REQUIRED");
+    assert.doesNotMatch(spoofedAlice.json.reply, /SHIPPED/);
 
-  const aliceTrack = await callApi({
-    method: "POST",
-    url: "/ai/chat",
-    headers: { "x-user-uid": "uid-alice", "x-user-email": "alice@example.com" },
-    body: { message: "Track order ORD-ALICE-500" },
-  });
-  assert.match(aliceTrack.json.reply, /SHIPPED/);
+    const bobAttempt = await callApi({
+      method: "POST",
+      url: "/ai/chat",
+      headers: { "x-firebase-id-token": customerToken({ uid: "uid-bob", email: "bob@example.com" }) },
+      body: { message: "Track order ORD-ALICE-500" },
+    });
+    assert.equal(bobAttempt.statusCode, 200);
+    assert.equal(bobAttempt.json.guardrailTriggered, "OWNERSHIP_MISMATCH");
+    assert.doesNotMatch(bobAttempt.json.reply, /SHIPPED/);
+
+    const aliceTrack = await callApi({
+      method: "POST",
+      url: "/ai/chat",
+      headers: { "x-firebase-id-token": customerToken({ uid: "uid-alice", email: "alice@example.com" }) },
+      body: { message: "Track order ORD-ALICE-500" },
+    });
+    assert.match(aliceTrack.json.reply, /SHIPPED/);
+    assert.equal(aliceTrack.json.aiGenerated, false);
+  } finally {
+    removeTestCerts();
+  }
 
   // 3. Admin publishes new policy revision -> immediately cited by public RAG!
   const pubKb = await callApi({
@@ -555,7 +572,8 @@ test("Gate 28, 29 & 30: Dual-plane RAG isolation, Banglish & typo search, AI gua
     body: { message: "What is your return policy?" },
   });
   assert.equal(outageChat.statusCode, 200);
-  assert.equal(outageChat.json.mode, "FALLBACK_FAQ_MODE");
+  assert.equal(outageChat.json.mode, "FALLBACK_KEYWORD_LOOKUP");
+  assert.equal(outageChat.json.aiGenerated, false);
 
   // 5. Support ticket requires explicit consentGranted === true
   const noConsentTicket = await callApi({

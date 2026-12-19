@@ -13,6 +13,7 @@ import {
 const AiShoppingAssistantWidget = lazy(() =>
   import("../ai/AiShoppingAssistantWidget")
 );
+const ProactiveNudge = lazy(() => import("../ai/ProactiveNudge"));
 const ProductCompareDrawer = lazy(() =>
   import("../shop/ProductCompareDrawer")
 );
@@ -136,6 +137,11 @@ const Rootlayout = () => {
             <span>Ask AI (EN / বাংলা)</span>
           </button>
         ))}
+      {!isAdminRoute && !aiOpened && (
+        <Suspense fallback={null}>
+          <ProactiveNudge onOpenChat={() => setAiOpened(true)} />
+        </Suspense>
+      )}
       {!isAdminRoute && <MobileBottomNav />}
     </main>
   );
