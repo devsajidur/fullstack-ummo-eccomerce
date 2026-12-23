@@ -1032,6 +1032,30 @@ test("S25 OpenAI Responses API JSON-schema compliance & owner VALIDATE_AND_ACTIV
     });
     const chatAfterDisable = await chatClient().say("hello");
     assert.equal(chatAfterDisable.json.mode, "FALLBACK_KEYWORD_LOOKUP");
+
+    // Simulate legacy production DB state: old routing doc (paidAiEnabled:false, no explicitlyDisabledPaidAi)
+    // + newly validated ACTIVE key v1 (enabled:false, no explicitlyDisabled) -> goes live cleanly!
+    const oldTs = new Date(Date.now() - 60000).toISOString();
+    const newTs = new Date().toISOString();
+    const pDoc = await w.mockDb.collection("integration_credentials").findOne({ _id: "provider:openai" });
+    delete pDoc.explicitlyDisabled;
+    pDoc.enabled = false;
+    pDoc.updatedAt = newTs;
+    pDoc.versions = pDoc.versions.map((v) => (v.version === pDoc.activeVersion ? { ...v, activatedAt: newTs, validationStatus: "VALID" } : v));
+    await w.mockDb.collection("integration_credentials").deleteOne({ _id: "provider:openai" });
+    await w.mockDb.collection("integration_credentials").insertOne(pDoc);
+    await w.mockDb.collection("integration_credentials").deleteOne({ _id: "ai_global_routing" });
+    await w.mockDb.collection("integration_credentials").insertOne({
+      _id: "ai_global_routing",
+      defaultProviderId: "openai",
+      paidAiEnabled: false,
+      emergencyDisabled: true,
+      updatedAt: oldTs,
+      updatedBy: "sajidur.dev@gmail.com",
+    });
+
+    const chatLegacyProd = await chatClient().say("hello");
+    assert.equal(chatLegacyProd.json.mode, "LIVE_LLM_AGENT");
   } finally {
     w.teardown();
   }

@@ -308,15 +308,20 @@ export function computeEffectiveBudgetCaps(budgets = {}) {
   };
 }
 
-export function hasValidatedActiveCredential(providerDoc) {
-  if (!providerDoc || !providerDoc.activeVersion) return false;
+export function getValidatedActiveCredentialEntry(providerDoc) {
+  if (!providerDoc || !providerDoc.activeVersion) return null;
   const activeVerObj = (providerDoc.versions || []).find(
     (v) =>
       Number(v.version) === Number(providerDoc.activeVersion) &&
       v.status === "ACTIVE" &&
       v.encryptedEnvelope
   );
-  return Boolean(activeVerObj && activeVerObj.validationStatus === "VALID");
+  if (!activeVerObj || activeVerObj.validationStatus !== "VALID") return null;
+  return activeVerObj;
+}
+
+export function hasValidatedActiveCredential(providerDoc) {
+  return Boolean(getValidatedActiveCredentialEntry(providerDoc));
 }
 
 export function isProviderEffectivelyEnabled(providerDoc, catalogEntry) {
@@ -327,19 +332,35 @@ export function isProviderEffectivelyEnabled(providerDoc, catalogEntry) {
   return hasValidatedActiveCredential(providerDoc);
 }
 
+export function isEmergencyDisableCurrentlyActive(routingDoc, defaultProviderDoc) {
+  if (!routingDoc?.emergencyDisabled) return false;
+  const activeVer = getValidatedActiveCredentialEntry(defaultProviderDoc);
+  if (!activeVer) return true;
+  const keyActivatedMs = Date.parse(activeVer.activatedAt || activeVer.createdAt || "");
+  const routingUpdatedMs = Date.parse(routingDoc.updatedAt || "");
+  if (
+    Number.isFinite(keyActivatedMs) &&
+    Number.isFinite(routingUpdatedMs) &&
+    keyActivatedMs > routingUpdatedMs
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export function isPaidAiEffectivelyAuthorized(
   routingDoc,
   defaultProviderDoc,
   defaultCatalogEntry
 ) {
-  if (routingDoc?.emergencyDisabled) return false;
-  const hasExplicitRoutingDecision = Boolean(
-    routingDoc &&
-      routingDoc.updatedBy &&
-      routingDoc.updatedBy !== "system_default"
-  );
-  if (hasExplicitRoutingDecision) {
-    return Boolean(routingDoc.paidAiEnabled);
+  if (isEmergencyDisableCurrentlyActive(routingDoc, defaultProviderDoc)) {
+    return false;
+  }
+  if (routingDoc?.explicitlyDisabledPaidAi === true) {
+    return false;
+  }
+  if (routingDoc?.paidAiEnabled === true) {
+    return true;
   }
   // Paid AI stays OFF ($0.00 spend) by default unless an authorized owner has explicitly
   // validated & activated a live API credential for the default provider.
@@ -529,6 +550,10 @@ export async function getAdminIntegrationsSnapshot(
   const defaultProviderId = routing.defaultProviderId || "openai";
   const defaultEntry = getProviderCatalogEntry(defaultProviderId);
   const defaultProviderDoc = docMap.get(defaultProviderId) || null;
+  const effectiveEmergency = isEmergencyDisableCurrentlyActive(
+    routingDoc,
+    defaultProviderDoc
+  );
   const effectivePaidAi = isPaidAiEffectivelyAuthorized(
     routingDoc,
     defaultProviderDoc,
@@ -547,7 +572,7 @@ export async function getAdminIntegrationsSnapshot(
     routing: {
       defaultProviderId,
       paidAiEnabled: effectivePaidAi,
-      emergencyDisabled: Boolean(routing.emergencyDisabled),
+      emergencyDisabled: effectiveEmergency,
       emergencyReason: routing.emergencyReason || "",
       fallbackMode:
         routing.fallbackMode || FALLBACK_MODES.GROUNDED_CATALOG_AND_FAQ,
@@ -826,8 +851,8 @@ export async function saveOrReplaceProviderCredential(
 
   const nextDoc = {
     ...existing,
-    ...(shouldActivate && existing.explicitlyDisabled !== true
-      ? { enabled: true }
+    ...(shouldActivate
+      ? { enabled: true, explicitlyDisabled: false }
       : {}),
     activeVersion: shouldActivate ? nextVersionNum : existing.activeVersion,
     stagedVersion: shouldActivate
@@ -842,6 +867,32 @@ export async function saveOrReplaceProviderCredential(
   };
 
   const saved = await saveProviderDocOptimistic(db, nextDoc, expectedRevision);
+
+  if (
+    shouldActivate &&
+    validationStatus === "VALID" &&
+    (caller?.isSuperOwner || caller?.permissions?.["integrations.activate_paid"])
+  ) {
+    const existingRouting = await col.findOne({ _id: GLOBAL_ROUTING_DOC_ID });
+    await col.updateOne(
+      { _id: GLOBAL_ROUTING_DOC_ID },
+      {
+        $set: {
+          defaultProviderId: existingRouting?.defaultProviderId || entry.providerId,
+          paidAiEnabled: true,
+          explicitlyDisabledPaidAi: false,
+          emergencyDisabled: false,
+          emergencyReason: "",
+          fallbackMode:
+            existingRouting?.fallbackMode || FALLBACK_MODES.GROUNDED_CATALOG_AND_FAQ,
+          configRevision: Number(existingRouting?.configRevision || 1) + 1,
+          updatedAt: nowIso,
+          updatedBy: caller?.email || "owner",
+        },
+      },
+      { upsert: true }
+    );
+  }
 
   await recordIntegrationAuditLog(db, {
     caller,
@@ -1318,9 +1369,16 @@ export async function updateGlobalAiRoutingConfig(
 
   const nowIso = new Date().toISOString();
   const nextRev = Number(existing.configRevision || 1) + 1;
+  const nextExplicitDisable =
+    nextEmergency || paidAiEnabled === false
+      ? true
+      : paidAiEnabled === true
+        ? false
+        : Boolean(existing.explicitlyDisabledPaidAi);
   const nextRouting = {
     defaultProviderId: nextDefault,
     paidAiEnabled: nextPaid,
+    explicitlyDisabledPaidAi: nextExplicitDisable,
     emergencyDisabled: nextEmergency,
     emergencyReason: nextEmergency
       ? String(emergencyReason || "Emergency disable triggered by owner")
@@ -1560,7 +1618,12 @@ export async function attemptDynamicProviderGroundedInference({
   const fallbackMode =
     routing.fallbackMode || FALLBACK_MODES.GROUNDED_CATALOG_AND_FAQ;
 
-  if (routing.emergencyDisabled) {
+  const activeProviderId = routing.defaultProviderId || "openai";
+  const catalogEntry = getProviderCatalogEntry(activeProviderId);
+  const providerDoc = await col.findOne({
+    _id: providerDocId(activeProviderId),
+  });
+  if (isEmergencyDisableCurrentlyActive(routingDoc, providerDoc)) {
     return {
       executed: false,
       reason: "EMERGENCY_DISABLED",
@@ -1568,12 +1631,6 @@ export async function attemptDynamicProviderGroundedInference({
       externalCostUsd: 0,
     };
   }
-
-  const activeProviderId = routing.defaultProviderId || "openai";
-  const catalogEntry = getProviderCatalogEntry(activeProviderId);
-  const providerDoc = await col.findOne({
-    _id: providerDocId(activeProviderId),
-  });
   if (!isPaidAiEffectivelyAuthorized(routingDoc, providerDoc, catalogEntry)) {
     return {
       executed: false,
@@ -1797,12 +1854,12 @@ export async function acquireProviderRuntime({ db, env = process.env } = {}) {
   const fallbackMode =
     routing.fallbackMode || FALLBACK_MODES.GROUNDED_CATALOG_AND_FAQ;
 
-  if (routing.emergencyDisabled) {
-    return { ok: false, reason: "EMERGENCY_DISABLED", fallbackMode };
-  }
   const providerId = routing.defaultProviderId || "openai";
   const catalogEntry = getProviderCatalogEntry(providerId);
   const providerDoc = await col.findOne({ _id: providerDocId(providerId) });
+  if (isEmergencyDisableCurrentlyActive(routingDoc, providerDoc)) {
+    return { ok: false, reason: "EMERGENCY_DISABLED", fallbackMode };
+  }
   if (!isPaidAiEffectivelyAuthorized(routingDoc, providerDoc, catalogEntry)) {
     return { ok: false, reason: "PAID_AI_DISABLED_BY_DEFAULT", fallbackMode };
   }
