@@ -780,6 +780,23 @@ export async function saveOrReplaceProviderCredential(
     },
     env
   );
+  // Self-verify round-trip decryption before persisting to MongoDB
+  const roundTripCheck = decryptIntegrationSecret(
+    encryptedEnvelope,
+    {
+      providerId: entry.providerId,
+      category: entry.category,
+      credentialId,
+      version: nextVersionNum,
+    },
+    env
+  );
+  if (roundTripCheck !== cleanKey) {
+    const err = new Error("Encryption self-check failed before database save.");
+    err.statusCode = 500;
+    err.code = "VAULT_SELF_CHECK_FAILED";
+    throw err;
+  }
   const { maskedHint, fingerprint } = buildMaskedCredentialMetadata(cleanKey, env);
   const nowIso = new Date().toISOString();
 
@@ -1002,16 +1019,31 @@ export async function testStoredProviderCredential(
     throw err;
   }
 
-  const decryptedKey = decryptIntegrationSecret(
-    verObj.encryptedEnvelope,
-    {
-      providerId: entry.providerId,
-      category: entry.category,
-      credentialId: verObj.credentialId,
-      version: verObj.version,
-    },
-    env
-  );
+  let decryptedKey = "";
+  try {
+    decryptedKey = decryptIntegrationSecret(
+      verObj.encryptedEnvelope,
+      {
+        providerId: entry.providerId,
+        category: existing.category || entry.category || "AI_PROVIDERS",
+        credentialId: verObj.credentialId,
+        version: verObj.version,
+      },
+      env
+    );
+  } catch (decErr) {
+    const usage = await loadProviderUsageSummary(db, entry.providerId);
+    return {
+      testResult: {
+        ok: false,
+        httpStatus: 400,
+        errorCode: decErr?.code || "KEY_REQUIRES_RESAVE",
+        message:
+          "This older saved key can no longer be read by the server. Paste your OpenAI API key once in the box below and tap 'Encrypt & Save Credential'.",
+      },
+      provider: projectProviderForAdminResponse(existing, entry, usage, env),
+    };
+  }
 
   const testRes = await testOpenAiConnection({
     apiKey: decryptedKey,

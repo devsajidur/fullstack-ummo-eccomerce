@@ -557,14 +557,12 @@ export default function AdminAiProvidersTab({ authUser }) {
           >
             <strong>
               {isBn
-                ? "মাস্টার এনক্রিপশন কী পরিবর্তিত হয়েছে — আবার একবার OpenAI কী সেভ করুন:"
-                : "Master Key Mismatch Detected (CREDENTIAL_DECRYPT_FAILED):"}
+                ? "শুধু একবার নতুন করে API Key পেস্ট করে সেভ করুন:"
+                : "Action Needed — Paste & Save Your OpenAI Key Once Below:"}
             </strong>{" "}
             {isBn
-              ? `আপনার সংরক্ষিত কী v${openAiProvider.activeCredential.version} এনক্রিপ্ট করার পর সার্ভারের INTEGRATIONS_MASTER_KEY পরিবর্তিত হয়েছে, তাই সার্ভার আগের কী ডিক্রিপ্ট করতে পারছে না। নিচে 'Replace / Rotate OpenAI API Key' ঘরে আপনার OpenAI API কী একবার পেস্ট করে 'Encrypt & Save Credential' চাপুন—সাথে সাথে নতুন মাস্টার কী দিয়ে v${
-                  Number(openAiProvider.activeCredential.version) + 1
-                } চালু হয়ে যাবে!`
-              : `Saved key v${openAiProvider.activeCredential.version} was encrypted with an older INTEGRATIONS_MASTER_KEY that no longer matches this server's current INTEGRATIONS_MASTER_KEY. Paste your OpenAI API key once into 'Replace / Rotate OpenAI API Key' below and click 'Encrypt & Save Credential (Zero Redeploy)' — it will re-encrypt with the active master key and go live immediately!`}
+              ? `পুরোনো v${openAiProvider.activeCredential.version} কী-টি আগের মাস্টার কী দিয়ে সেভ হওয়ায় সার্ভার পড়তে পারছে না। নিচের 'Replace / Rotate OpenAI API Key' খালি বক্সে আপনার আসল OpenAI API Key পেস্ট করে সবুজ 'ENCRYPT & SAVE CREDENTIAL' বাটনে চাপুন—সাথে সাথে এআই চালু হয়ে যাবে!`
+              : `Older key v${openAiProvider.activeCredential.version} cannot be read after a server key change. Paste your real OpenAI API key into the empty 'Replace / Rotate OpenAI API Key' box below and tap the green 'ENCRYPT & SAVE CREDENTIAL' button — live AI will start immediately!`}
           </div>
         )}
 
@@ -901,7 +899,11 @@ export default function AdminAiProvidersTab({ authUser }) {
                     spellCheck={false}
                     value={apiKeyInput}
                     onChange={(e) => setApiKeyInput(e.target.value)}
-                    placeholder="sk-proj-••••••••••••••••••••••••"
+                    placeholder={
+                      isBn
+                        ? "এখানে আপনার আসল OpenAI API Key পেস্ট করুন (sk-proj-...)"
+                        : "Paste your OpenAI API key here (sk-proj-...)"
+                    }
                     aria-label="New OpenAI API Key"
                     data-testid="openai-api-key-input"
                     className="w-full min-h-[44px] border border-[#cfd9cf] bg-white pl-3 pr-10 font-mono text-sm text-[#131d18] focus:outline-none focus:border-[#153a2c]"
