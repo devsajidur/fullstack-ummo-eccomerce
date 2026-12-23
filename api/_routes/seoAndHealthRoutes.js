@@ -25,6 +25,7 @@ import {
   buildDynamicSitemapXml,
   buildProductBotSeoHtml,
 } from "../_services/seoService.js";
+import { getSafeAiProviderHealthSummary } from "../_services/integrationCredentialsService.js";
 
 export async function handleSeoAndHealthRoutes({
   req,
@@ -99,6 +100,9 @@ export async function handleSeoAndHealthRoutes({
     }
     const effectiveDbName = getEffectiveDbName();
     const ownerSummary = getOwnerAuthSecuritySummary();
+    const aiProviderHealth = db
+      ? await getSafeAiProviderHealthSummary(db, process.env)
+      : { liveReady: false, gateCategory: "DB_UNAVAILABLE", lastErrorCategory: "NONE" };
     sendJson(req, res, 200, {
       status: db ? "ok" : "degraded",
       ready: Boolean(db),
@@ -145,6 +149,7 @@ export async function handleSeoAndHealthRoutes({
           }
         : null,
       paidServicesDisabled: true,
+      aiProviderHealth,
       cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
       firebaseAuthProject: "ummo-eccomerce",
     });

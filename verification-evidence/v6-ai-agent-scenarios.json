@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T04:36:18.916Z",
+  "generatedAt": "2026-12-23T04:41:53.931Z",
   "disclaimer": "Scripted LLM test double. Verifies backend orchestration, authorization, persistence and honesty — NOT conversational quality of a real model.",
   "scenarios": [
     {
@@ -306,7 +306,7 @@
       "title": "Refund request → confirmed RMA",
       "verdict": "PASS",
       "notes": [
-        "RMA RMA-1798000578643-6CDEEE persisted in MongoDB mock with refundExecuted=false"
+        "RMA RMA-1798000913641-649C29 persisted in MongoDB mock with refundExecuted=false"
       ],
       "turns": [
         {
@@ -341,7 +341,7 @@
           "customer": "ha, korun",
           "mode": "LIVE_LLM_AGENT",
           "aiGenerated": true,
-          "assistant": "রিটার্ন রিকোয়েস্ট RMA-1798000578643-6CDEEE জমা হয়েছে; এখনো রিফান্ড দেওয়া হয়নি।",
+          "assistant": "রিটার্ন রিকোয়েস্ট RMA-1798000913641-649C29 জমা হয়েছে; এখনো রিফান্ড দেওয়া হয়নি।",
           "notice": null,
           "toolCalls": [
             {
@@ -350,7 +350,7 @@
               "outcome": {
                 "status": "REQUESTED",
                 "submitted": true,
-                "returnId": "RMA-1798000578643-6CDEEE"
+                "returnId": "RMA-1798000913641-649C29"
               }
             }
           ],
@@ -412,7 +412,7 @@
               "outcome": {
                 "status": "REQUESTED",
                 "submitted": true,
-                "returnId": "RMA-1798000578653-FD4600"
+                "returnId": "RMA-1798000913651-811623"
               }
             },
             {
@@ -470,7 +470,7 @@
       "title": "Damaged item complaint",
       "verdict": "PASS",
       "notes": [
-        "Ticket TKT-1798000578675-02835A: category=DAMAGED_ITEM severity=HIGH (policy)"
+        "Ticket TKT-1798000913675-5F11DB: category=DAMAGED_ITEM severity=HIGH (policy)"
       ],
       "turns": [
         {
@@ -496,7 +496,7 @@
           "customer": "ha",
           "mode": "LIVE_LLM_AGENT",
           "aiGenerated": true,
-          "assistant": "কেস TKT-1798000578675-02835A খোলা হয়েছে; কোনো মানুষ এখনো চ্যাটে যুক্ত হননি।",
+          "assistant": "কেস TKT-1798000913675-5F11DB খোলা হয়েছে; কোনো মানুষ এখনো চ্যাটে যুক্ত হননি।",
           "notice": null,
           "toolCalls": [
             {
@@ -504,7 +504,7 @@
               "ok": true,
               "outcome": {
                 "created": true,
-                "ticketId": "TKT-1798000578675-02835A"
+                "ticketId": "TKT-1798000913675-5F11DB"
               }
             }
           ],
@@ -524,7 +524,7 @@
           "customer": "delivery onek deri hoise, 9 din legeche",
           "mode": "LIVE_LLM_AGENT",
           "aiGenerated": true,
-          "assistant": "জানানোর জন্য ধন্যবাদ, দেরির জন্য দুঃখিত — ফিডব্যাকটি (FBK-1798000578680-9D8DF2) সংরক্ষিত। চাইলে ডেলিভারি সমস্যা হিসেবে কেস খুলে দিই?",
+          "assistant": "জানানোর জন্য ধন্যবাদ, দেরির জন্য দুঃখিত — ফিডব্যাকটি (FBK-1798000913680-EE6B90) সংরক্ষিত। চাইলে ডেলিভারি সমস্যা হিসেবে কেস খুলে দিই?",
           "notice": null,
           "toolCalls": [
             {
@@ -624,7 +624,7 @@
           "customer": "ha, thik ache",
           "mode": "LIVE_LLM_AGENT",
           "aiGenerated": true,
-          "assistant": "রিমাইন্ডার সেট হয়েছে (FUP-1798000578725-90BA52).",
+          "assistant": "রিমাইন্ডার সেট হয়েছে (FUP-1798000913729-E45EF1).",
           "notice": null,
           "toolCalls": [
             {
@@ -678,7 +678,7 @@
           "customer": "amar ekjon manush er sathe kotha bolte hobe",
           "mode": "LIVE_LLM_AGENT",
           "aiGenerated": true,
-          "assistant": "টিকিট TKT-1798000578765-B1184F খোলা হয়েছে। এখনো কোনো মানুষ যুক্ত হননি; যুক্ত হলে এখানেই উত্তর পাবেন।",
+          "assistant": "টিকিট TKT-1798000913771-EA77D9 খোলা হয়েছে। এখনো কোনো মানুষ যুক্ত হননি; যুক্ত হলে এখানেই উত্তর পাবেন।",
           "notice": null,
           "toolCalls": [
             {
@@ -686,7 +686,7 @@
               "ok": true,
               "outcome": {
                 "requested": true,
-                "ticketId": "TKT-1798000578765-B1184F"
+                "ticketId": "TKT-1798000913771-EA77D9"
               }
             }
           ],

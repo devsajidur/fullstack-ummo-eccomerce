@@ -1938,3 +1938,55 @@ export async function acquireProviderRuntime({ db, env = process.env } = {}) {
     fallbackMode,
   };
 }
+
+/**
+ * Zero-secret, strictly allowlisted runtime health summary for operational diagnostics.
+ * Never returns error strings, hints, fingerprints, or secret material.
+ */
+export async function getSafeAiProviderHealthSummary(db, env = process.env) {
+  const rt = await acquireProviderRuntime({ db, env });
+  let lastErrorCategory = "NONE";
+  if (db) {
+    try {
+      const pDoc = await db
+        .collection(V3_COLLECTIONS.INTEGRATION_CREDENTIALS)
+        .findOne({ _id: providerDocId("openai") });
+      const latest = Array.isArray(pDoc?.recentErrors) ? pDoc.recentErrors[0] : null;
+      if (latest) {
+        const code = String(latest.code || "").toLowerCase();
+        const msg = String(latest.message || "").toLowerCase();
+        const status = Number(latest.httpStatus || 0);
+        if (code.includes("insufficient_quota") || msg.includes("current quota") || msg.includes("billing")) {
+          lastErrorCategory = "OPENAI_INSUFFICIENT_QUOTA";
+        } else if (status === 429 || code.includes("rate_limit")) {
+          lastErrorCategory = "OPENAI_RATE_LIMITED";
+        } else if ((status === 401 || status === 403) && (msg.includes("scope") || msg.includes("permission"))) {
+          lastErrorCategory = "OPENAI_MISSING_SCOPE";
+        } else if (status === 401 || code.includes("invalid_api_key")) {
+          lastErrorCategory = "OPENAI_INVALID_API_KEY";
+        } else if (status === 400 || code.includes("invalid_")) {
+          lastErrorCategory = "OPENAI_SCHEMA_OR_PARAM_ERROR";
+        } else if (status === 404 || code.includes("model_not_found")) {
+          lastErrorCategory = "OPENAI_MODEL_NOT_AVAILABLE";
+        } else if (code.includes("timeout")) {
+          lastErrorCategory = "OPENAI_TIMEOUT";
+        } else if (status >= 500) {
+          lastErrorCategory = "OPENAI_UPSTREAM_5XX";
+        } else {
+          lastErrorCategory = "OPENAI_OTHER_ERROR";
+        }
+      }
+    } catch {
+      lastErrorCategory = "UNKNOWN";
+    }
+  }
+  if (rt.ok) {
+    // Discard decrypted key immediately
+    rt.apiKey = "";
+  }
+  return {
+    liveReady: Boolean(rt.ok),
+    gateCategory: rt.ok ? "READY" : String(rt.reason || "NOT_READY"),
+    lastErrorCategory,
+  };
+}
