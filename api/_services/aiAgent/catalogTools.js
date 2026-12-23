@@ -162,6 +162,30 @@ function scoreTokens(p, tokens) {
   return score;
 }
 
+const PRIMARY_COLOR_WORDS = [
+  "black", "white", "blue", "red", "green", "yellow", "pink", "purple",
+  "orange", "brown", "grey", "gray", "navy", "ivory", "beige", "tan",
+  "olive", "burgundy", "gold", "silver",
+];
+
+function colorTitleAffinity(p, requestedColor) {
+  if (!requestedColor) return 0;
+  const want = String(requestedColor).trim().toLowerCase();
+  if (!want) return 0;
+  const title = String(p.title || "").toLowerCase();
+  if (title.includes(want)) return 12;
+  // If options are only category defaults and the product title explicitly names a DIFFERENT color
+  // (e.g. "Blue Women's Handbag" when customer asked for "Black"), deprioritize it behind matching/neutral items.
+  const spec = variantSpec(p);
+  if (spec.source === "STORE_CATEGORY_DEFAULTS") {
+    const mentionsOtherColor = PRIMARY_COLOR_WORDS.some(
+      (c) => c !== want && new RegExp(`\\b${c}\\b`, "i").test(title)
+    );
+    if (mentionsOtherColor) return -8;
+  }
+  return 0;
+}
+
 function productHasColor(p, color) {
   if (!color) return true;
   return variantSpec(p).colors.some((c) => c.toLowerCase().includes(String(color).toLowerCase()));
@@ -196,9 +220,9 @@ export function toolSearchProducts(args, ctx) {
     if (minPriceUsd !== null && minPriceUsd !== undefined && price < Number(minPriceUsd)) continue;
     if (inStockOnly && Number(p.stock ?? 20) <= 0) continue;
     if (!productHasColor(p, color) || !productHasSize(p, size)) continue;
-    const score = scoreTokens(p, tokens);
+    const score = scoreTokens(p, tokens) + colorTitleAffinity(p, color);
     if (category || department) structuralPool.push({ p, score });
-    if (tokens.length > 0 && score === 0) continue;
+    if (tokens.length > 0 && scoreTokens(p, tokens) === 0) continue;
     pool.push({ p, score });
   }
   if (pool.length === 0 && structuralPool.length > 0 && category) {
@@ -437,6 +461,9 @@ export function toolRecommendProducts(args, ctx) {
   }
   if (mode === "needs" || mode === "gift") {
     pool.sort((a, b) => {
+      const ca = colorList.reduce((acc, c) => acc + colorTitleAffinity(a, c), 0);
+      const cb = colorList.reduce((acc, c) => acc + colorTitleAffinity(b, c), 0);
+      if (cb !== ca) return cb - ca;
       const ra = matchReasonsFor(a, { budgetMax: budgetMaxUsd, colors: colorList, department }).length;
       const rb = matchReasonsFor(b, { budgetMax: budgetMaxUsd, colors: colorList, department }).length;
       return rb - ra || b.effectivePrice - a.effectivePrice;

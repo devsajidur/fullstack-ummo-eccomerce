@@ -113,6 +113,18 @@ export function detectUnsupportedActionClaim(reply, toolLog) {
   return null;
 }
 
+function cleanCustomerFacingReply(raw) {
+  return String(raw || "")
+    // Remove generic link-only markdown bullets like "- [দেখুন](https://...)" or "[View](...)"
+    .replace(/^\s*[-*•]?\s*\[(?:দেখুন|view|see|open|link|বিস্তারিত)\]\([^)\n]+\)\s*$/gim, "")
+    // Replace remaining markdown links [Label](url) with plain Label
+    .replace(/\[([^\]\n]+)\]\((?:https?:\/\/|\/)[^)\n]+\)/g, "$1")
+    // Strip any hallucinated example.com URLs
+    .replace(/https?:\/\/(?:www\.)?example\.com[^\s)]*/gi, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 function dropSentencesWithAmounts(text, badAmounts) {
   const parts = String(text).split(/(?<=[.!?।])\s+/);
   const kept = parts.filter((s) => !badAmounts.some((a) => s.includes(String(a)) || s.includes(String(a).replace(/\.0+$/, ""))));
@@ -500,7 +512,7 @@ export async function runAgentTurn({
         continue;
       }
 
-      finalText = out.text;
+      finalText = cleanCustomerFacingReply(out.text);
       // ---- verification safety net (one corrective retry max) ----
       if (finalText && !verificationRetried) {
         const badAmounts = findUngroundedAmounts(finalText, grounded);
