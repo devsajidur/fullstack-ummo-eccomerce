@@ -308,6 +308,47 @@ export function computeEffectiveBudgetCaps(budgets = {}) {
   };
 }
 
+export function hasValidatedActiveCredential(providerDoc) {
+  if (!providerDoc || !providerDoc.activeVersion) return false;
+  const activeVerObj = (providerDoc.versions || []).find(
+    (v) =>
+      Number(v.version) === Number(providerDoc.activeVersion) &&
+      v.status === "ACTIVE" &&
+      v.encryptedEnvelope
+  );
+  return Boolean(activeVerObj && activeVerObj.validationStatus === "VALID");
+}
+
+export function isProviderEffectivelyEnabled(providerDoc, catalogEntry) {
+  if (!providerDoc) return false;
+  if (catalogEntry && !catalogEntry.implemented) return false;
+  if (providerDoc.explicitlyDisabled === true) return false;
+  if (providerDoc.enabled === true) return true;
+  return hasValidatedActiveCredential(providerDoc);
+}
+
+export function isPaidAiEffectivelyAuthorized(
+  routingDoc,
+  defaultProviderDoc,
+  defaultCatalogEntry
+) {
+  if (routingDoc?.emergencyDisabled) return false;
+  const hasExplicitRoutingDecision = Boolean(
+    routingDoc &&
+      routingDoc.updatedBy &&
+      routingDoc.updatedBy !== "system_default"
+  );
+  if (hasExplicitRoutingDecision) {
+    return Boolean(routingDoc.paidAiEnabled);
+  }
+  // Paid AI stays OFF ($0.00 spend) by default unless an authorized owner has explicitly
+  // validated & activated a live API credential for the default provider.
+  return (
+    hasValidatedActiveCredential(defaultProviderDoc) &&
+    isProviderEffectivelyEnabled(defaultProviderDoc, defaultCatalogEntry)
+  );
+}
+
 export function projectProviderForAdminResponse(providerDoc, catalogEntry, usageSummary) {
   const doc = providerDoc || createDefaultProviderDoc(catalogEntry.providerId);
   const safeVersions = Array.isArray(doc.versions)
@@ -335,7 +376,7 @@ export function projectProviderForAdminResponse(providerDoc, catalogEntry, usage
     supportedModels: catalogEntry.supportedModels || [],
     defaultModel: catalogEntry.defaultModel,
     billingConsoleUrl: catalogEntry.billingConsoleUrl || null,
-    enabled: Boolean(doc.enabled && catalogEntry.implemented),
+    enabled: isProviderEffectivelyEnabled(doc, catalogEntry),
     selectedModel: doc.selectedModel || catalogEntry.defaultModel,
     maxOutputTokens: Number(doc.maxOutputTokens || 360),
     configRevision: Number(doc.configRevision || 1),
@@ -485,6 +526,15 @@ export async function getAdminIntegrationsSnapshot(
     )
   );
 
+  const defaultProviderId = routing.defaultProviderId || "openai";
+  const defaultEntry = getProviderCatalogEntry(defaultProviderId);
+  const defaultProviderDoc = docMap.get(defaultProviderId) || null;
+  const effectivePaidAi = isPaidAiEffectivelyAuthorized(
+    routingDoc,
+    defaultProviderDoc,
+    defaultEntry
+  );
+
   return {
     masterKeyStatus: {
       configured: ring.configured,
@@ -495,8 +545,8 @@ export async function getAdminIntegrationsSnapshot(
     },
     freshAuthStatus: freshStatus,
     routing: {
-      defaultProviderId: routing.defaultProviderId || "openai",
-      paidAiEnabled: Boolean(routing.paidAiEnabled && !routing.emergencyDisabled),
+      defaultProviderId,
+      paidAiEnabled: effectivePaidAi,
       emergencyDisabled: Boolean(routing.emergencyDisabled),
       emergencyReason: routing.emergencyReason || "",
       fallbackMode:
@@ -776,6 +826,9 @@ export async function saveOrReplaceProviderCredential(
 
   const nextDoc = {
     ...existing,
+    ...(shouldActivate && existing.explicitlyDisabled !== true
+      ? { enabled: true }
+      : {}),
     activeVersion: shouldActivate ? nextVersionNum : existing.activeVersion,
     stagedVersion: shouldActivate
       ? existing.stagedVersion === existing.activeVersion
@@ -1078,6 +1131,7 @@ export async function mutateCredentialVersionLifecycle(
             ? null
             : existing.stagedVersion,
         enabled: wasActive ? false : existing.enabled,
+        ...(wasActive ? { explicitlyDisabled: true } : {}),
         versions: nextVersions,
         updatedAt: nowIso,
         updatedBy: caller?.email || "owner",
@@ -1179,7 +1233,11 @@ export async function updateProviderSettingsAndBudgets(
   const nowIso = new Date().toISOString();
   const nextDoc = {
     ...existing,
-    enabled: enabled !== undefined ? Boolean(enabled) : Boolean(existing.enabled),
+    enabled:
+      enabled !== undefined
+        ? Boolean(enabled)
+        : isProviderEffectivelyEnabled(existing, entry),
+    ...(enabled !== undefined ? { explicitlyDisabled: !enabled } : {}),
     selectedModel: nextModel,
     maxOutputTokens:
       maxOutputTokens !== undefined
@@ -1284,12 +1342,13 @@ export async function updateGlobalAiRoutingConfig(
   if (nextEmergency) {
     // Immediately disable active AI providers in DB so all serverless instances halt outbound calls
     const openAiDoc = await col.findOne({ _id: providerDocId("openai") });
-    if (openAiDoc && openAiDoc.enabled) {
+    if (openAiDoc) {
       await col.updateOne(
         { _id: providerDocId("openai") },
         {
           $set: {
             enabled: false,
+            explicitlyDisabled: true,
             updatedAt: nowIso,
             updatedBy: caller?.email || "owner",
           },
@@ -1495,9 +1554,8 @@ export async function attemptDynamicProviderGroundedInference({
   }
 
   const col = db.collection(V3_COLLECTIONS.INTEGRATION_CREDENTIALS);
-  const routing =
-    (await col.findOne({ _id: GLOBAL_ROUTING_DOC_ID })) ||
-    createDefaultGlobalRoutingDoc();
+  const routingDoc = await col.findOne({ _id: GLOBAL_ROUTING_DOC_ID });
+  const routing = routingDoc || createDefaultGlobalRoutingDoc();
 
   const fallbackMode =
     routing.fallbackMode || FALLBACK_MODES.GROUNDED_CATALOG_AND_FAQ;
@@ -1511,7 +1569,12 @@ export async function attemptDynamicProviderGroundedInference({
     };
   }
 
-  if (!routing.paidAiEnabled) {
+  const activeProviderId = routing.defaultProviderId || "openai";
+  const catalogEntry = getProviderCatalogEntry(activeProviderId);
+  const providerDoc = await col.findOne({
+    _id: providerDocId(activeProviderId),
+  });
+  if (!isPaidAiEffectivelyAuthorized(routingDoc, providerDoc, catalogEntry)) {
     return {
       executed: false,
       reason: "PAID_AI_DISABLED_BY_DEFAULT",
@@ -1519,12 +1582,11 @@ export async function attemptDynamicProviderGroundedInference({
       externalCostUsd: 0,
     };
   }
-
-  const activeProviderId = routing.defaultProviderId || "openai";
-  const providerDoc = await col.findOne({
-    _id: providerDocId(activeProviderId),
-  });
-  if (!providerDoc || !providerDoc.enabled || !providerDoc.activeVersion) {
+  if (
+    !providerDoc ||
+    !isProviderEffectivelyEnabled(providerDoc, catalogEntry) ||
+    !providerDoc.activeVersion
+  ) {
     return {
       executed: false,
       reason: "PROVIDER_NOT_ENABLED_OR_NO_ACTIVE_KEY",
@@ -1730,21 +1792,25 @@ export async function acquireProviderRuntime({ db, env = process.env } = {}) {
     };
   }
   const col = db.collection(V3_COLLECTIONS.INTEGRATION_CREDENTIALS);
-  const routing =
-    (await col.findOne({ _id: GLOBAL_ROUTING_DOC_ID })) ||
-    createDefaultGlobalRoutingDoc();
+  const routingDoc = await col.findOne({ _id: GLOBAL_ROUTING_DOC_ID });
+  const routing = routingDoc || createDefaultGlobalRoutingDoc();
   const fallbackMode =
     routing.fallbackMode || FALLBACK_MODES.GROUNDED_CATALOG_AND_FAQ;
 
   if (routing.emergencyDisabled) {
     return { ok: false, reason: "EMERGENCY_DISABLED", fallbackMode };
   }
-  if (!routing.paidAiEnabled) {
+  const providerId = routing.defaultProviderId || "openai";
+  const catalogEntry = getProviderCatalogEntry(providerId);
+  const providerDoc = await col.findOne({ _id: providerDocId(providerId) });
+  if (!isPaidAiEffectivelyAuthorized(routingDoc, providerDoc, catalogEntry)) {
     return { ok: false, reason: "PAID_AI_DISABLED_BY_DEFAULT", fallbackMode };
   }
-  const providerId = routing.defaultProviderId || "openai";
-  const providerDoc = await col.findOne({ _id: providerDocId(providerId) });
-  if (!providerDoc || !providerDoc.enabled || !providerDoc.activeVersion) {
+  if (
+    !providerDoc ||
+    !isProviderEffectivelyEnabled(providerDoc, catalogEntry) ||
+    !providerDoc.activeVersion
+  ) {
     return {
       ok: false,
       reason: "PROVIDER_NOT_ENABLED_OR_NO_ACTIVE_KEY",

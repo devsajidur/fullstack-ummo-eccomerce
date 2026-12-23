@@ -298,6 +298,31 @@ export default function AdminAiProvidersTab({ authUser }) {
     }
   };
 
+  const handleOneClickGoLive = async () => {
+    setBusyAction("go-live");
+    try {
+      await updateAdminProviderSettingsAndBudgets("openai", {
+        enabled: true,
+        expectedRevision: openAiProvider?.configRevision ?? null,
+      });
+      await updateAdminGlobalAiRouting({
+        defaultProviderId: "openai",
+        paidAiEnabled: true,
+        emergencyDisabled: false,
+      });
+      toast.success(
+        isBn
+          ? "লাইভ OpenAI এজেন্ট এখন গ্রাহকদের জন্য চালু হয়েছে!"
+          : "Live OpenAI Sales & Care Agent is now ACTIVE for customers!"
+      );
+      await loadIntegrations();
+    } catch (err) {
+      handleApiError(err, "Could not activate live OpenAI agent.");
+    } finally {
+      setBusyAction("");
+    }
+  };
+
   const handleEmergencyDisable = async () => {
     setBusyAction("emergency-disable");
     try {
@@ -519,6 +544,41 @@ export default function AdminAiProvidersTab({ authUser }) {
             backups alone can never decrypt API keys.
           </div>
         )}
+
+        {masterKeyStatus.configured &&
+          openAiProvider?.activeCredential &&
+          !paidLive &&
+          canActivatePaid && (
+            <div
+              role="status"
+              data-testid="one-click-go-live-banner"
+              className="mt-4 p-4 bg-amber-50 text-amber-950 border border-amber-300 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div>
+                <strong>
+                  {isBn
+                    ? "অ্যাক্টিভ কী সংরক্ষিত আছে, কিন্তু লাইভ এআই বন্ধ করা আছে:"
+                    : "Active API key is stored, while Live AI inference is currently paused/disabled:"}
+                </strong>{" "}
+                {isBn
+                  ? "গ্রাহক চ্যাটে আসল OpenAI এজেন্ট চালু করতে পাশের বাটনে ক্লিক করুন।"
+                  : "Click once to enable both the OpenAI provider and live customer agent replies under your configured spend caps."}
+              </div>
+              <button
+                type="button"
+                disabled={Boolean(busyAction)}
+                data-testid="one-click-go-live-btn"
+                onClick={handleOneClickGoLive}
+                className="min-h-[40px] px-4 rounded-full bg-[#153a2c] text-[#d8fb77] text-xs font-extrabold uppercase tracking-[0.08em] shrink-0 cursor-pointer"
+              >
+                {busyAction === "go-live"
+                  ? "Activating..."
+                  : isBn
+                    ? "লাইভ এআই চালু করুন"
+                    : "Enable Live OpenAI Agent Now"}
+              </button>
+            </div>
+          )}
       </section>
 
       {/* 2. 4-Card Budget vs. Credit Distinction Strip (Section 6) */}

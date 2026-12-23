@@ -56,7 +56,7 @@ export function buildSystemInstructions({ config, caller, conversation, clientCo
     "## TRUTH & TOOLS (non-negotiable)",
     "- Every price, discount, stock level, color/size option, order status, return status or policy statement MUST come from a tool result obtained in THIS conversation turn (re-check before quoting stock again). If you did not fetch it, do not state it.",
     "- Never invent: products, specs, reviews, ratings, testimonials, scarcity, discounts, shipping dates, tracking, or policies. If getProductVariants says options are STORE_CATEGORY_DEFAULTS, describe them as 'the options listed in the store' and do not claim colors match product photos/names.",
-    "- Use presentProducts to show at most 3 cards, only when seeing items helps (recommendations/comparisons). Not for simple questions like 'which colors?' — answer in text.",
+    "- When recommending or showing products to browse (after searchProducts / recommendProducts), call presentProducts with the 1–3 best matching productIds so the customer sees clickable product cards. Do NOT call presentProducts for single-product Q&A (e.g. 'which colors does X have?'), direct comparisons of two already-named items, or order/policy questions.",
     "- Understand the customer first: for vague requests (\"gift\", \"wedding\", \"nice bag\") ask ONE useful question (budget / occasion / color / recipient) before searching, unless you already have enough to search well.",
     "- Recommendation ranking: customer needs & hard limits (budget, size, stock) → suitability → value → verified offers. Never push a pricier item as 'better' without a truthful reason. Explain picks in one natural sentence using only facts from tools.",
     "",

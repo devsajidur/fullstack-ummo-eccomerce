@@ -967,3 +967,72 @@ test("S24 return eligibility rules — window, status, final-sale and quantity a
   assert.equal(full.eligible, false);
   assert.equal(computeReturnEligibility(mk({}), state, [{ orderId: "O1", status: "REJECTED", items: [{ productId: "181", quantity: 2 }] }], now).eligible, true, "rejected returns free the quantity");
 });
+
+import { getToolsForModel } from "../api/_services/aiAgent/toolRegistry.js";
+
+test("S25 OpenAI Responses API JSON-schema compliance & owner VALIDATE_AND_ACTIVATE live readiness", async () => {
+  const tools = getToolsForModel({});
+  assert.ok(tools.length >= 25);
+  const checkNode = (schema, where) => {
+    assert.ok(schema && typeof schema === "object", `missing schema at ${where}`);
+    const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+    if (types.includes("object")) {
+      assert.equal(schema.additionalProperties, false, `${where} must set additionalProperties:false`);
+      for (const [k, sub] of Object.entries(schema.properties || {})) {
+        checkNode(sub, `${where}.${k}`);
+      }
+    }
+    if (types.includes("array")) {
+      assert.ok(schema.items && typeof schema.items === "object", `${where} uses array type so OpenAI requires items`);
+      checkNode(schema.items, `${where}[]`);
+    }
+  };
+  for (const t of tools) {
+    assert.match(t.name, /^[A-Za-z][A-Za-z0-9_]*$/);
+    checkNode(t.parameters, t.name);
+  }
+
+  // Owner VALIDATE_AND_ACTIVATE goes live without hidden toggle trap, while STAGE_ONLY & explicit disable stay OFF
+  const w = await createWorld({ paidAi: false });
+  try {
+    w.llm.plan = () => ({ text: "হ্যাঁ, আমি সাহায্য করতে প্রস্তুত।" });
+    const oh = await ownerHeaders();
+    const stagedKey = ["sk", "proj", "StagedOnlyKeyAAAA1111BBBB2222"].join("-");
+    const liveKey = ["sk", "proj", "ActivatedKeyCCCC3333DDDD4444"].join("-");
+
+    // STAGE_ONLY must NOT enable paid AI
+    const stageRes = await apiCall({
+      method: "POST",
+      url: "/api/v1/admin/integrations/providers/openai/credentials",
+      headers: oh,
+      body: { apiKey: stagedKey, activationMode: "STAGE_ONLY" },
+    });
+    assert.equal(stageRes.statusCode, 200);
+    const chatAfterStage = await chatClient().say("hello");
+    assert.equal(chatAfterStage.json.mode, "FALLBACK_KEYWORD_LOOKUP");
+
+    // VALIDATE_AND_ACTIVATE by SUPER_OWNER makes live agent ready immediately under default caps ($1/$5)
+    const actRes = await apiCall({
+      method: "POST",
+      url: "/api/v1/admin/integrations/providers/openai/credentials",
+      headers: oh,
+      body: { apiKey: liveKey, activationMode: "VALIDATE_AND_ACTIVATE" },
+    });
+    assert.equal(actRes.statusCode, 200);
+    const chatLive = await chatClient().say("hello");
+    assert.equal(chatLive.json.mode, "LIVE_LLM_AGENT");
+    assert.equal(chatLive.json.aiGenerated, true);
+
+    // Explicit provider disable immediately halts paid AI
+    await apiCall({
+      method: "PATCH",
+      url: "/api/v1/admin/integrations/providers/openai/settings",
+      headers: oh,
+      body: { enabled: false },
+    });
+    const chatAfterDisable = await chatClient().say("hello");
+    assert.equal(chatAfterDisable.json.mode, "FALLBACK_KEYWORD_LOOKUP");
+  } finally {
+    w.teardown();
+  }
+});

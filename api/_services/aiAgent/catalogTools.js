@@ -12,7 +12,62 @@ import { maskPii } from "./agentUtils.js";
 const STOPWORDS = new Set([
   "show", "find", "search", "me", "for", "the", "a", "an", "in", "under", "below", "with",
   "and", "or", "of", "to", "i", "want", "need", "looking", "please", "something", "any",
+  "gift", "wedding", "party", "occasion", "wife", "husband", "friend", "good", "nice",
+  "best", "beautiful", "pretty", "stylish", "elegant", "affordable", "cheap", "budget",
+  "recommend", "suggestion", "option", "options", "available",
 ]);
+
+const CATEGORY_ALIAS_FRAGMENTS = {
+  handbag: "bags",
+  handbags: "bags",
+  purse: "bags",
+  purses: "bags",
+  bag: "bags",
+  tote: "bags",
+  sneaker: "shoes",
+  sneakers: "shoes",
+  footwear: "shoes",
+  shoe: "shoes",
+  heel: "shoes",
+  heels: "shoes",
+  sandal: "shoes",
+  sandals: "shoes",
+  jewelry: "jewellery",
+  jewelery: "jewellery",
+  necklace: "jewellery",
+  earring: "jewellery",
+  earrings: "jewellery",
+  ring: "jewellery",
+  dress: "dresses",
+  gown: "dresses",
+  suit: "dresses",
+  shirt: "shirts",
+  watch: "watches",
+  perfume: "fragrances",
+  cologne: "fragrances",
+  scent: "fragrances",
+  skincare: "skin-care",
+  sunglass: "sunglasses",
+  eyewear: "sunglasses",
+  phone: "smartphones",
+  laptop: "laptops",
+  tablet: "tablets",
+};
+
+function matchesCategoryFilter(productCategory, requestedCategory) {
+  if (!requestedCategory) return true;
+  const pCat = String(productCategory || "").toLowerCase();
+  const req = String(requestedCategory || "").trim().toLowerCase();
+  if (!req) return true;
+  if (pCat.includes(req) || req.includes(pCat)) return true;
+  const mapped = CATEGORY_ALIAS_FRAGMENTS[req];
+  if (mapped && pCat.includes(mapped)) return true;
+  for (const part of req.split(/[\s,/_-]+/)) {
+    const alias = CATEGORY_ALIAS_FRAGMENTS[part];
+    if (alias && pCat.includes(alias)) return true;
+  }
+  return false;
+}
 
 const COMPLEMENT_MAP = {
   "womens-dresses": ["womens-bags", "womens-shoes", "womens-jewellery", "womens-watches", "sunglasses"],
@@ -132,17 +187,22 @@ export function toolSearchProducts(args, ctx) {
   const tokens = tokenizeWithSynonyms(query).filter((t) => !STOPWORDS.has(t));
   const lim = Math.min(10, Math.max(1, Number(limit) || 6));
   const pool = [];
+  const structuralPool = [];
   for (const p of catalogOf(ctx.state)) {
     if (department && String(p.department || "").toLowerCase() !== String(department).toLowerCase()) continue;
-    if (category && !String(p.category || "").toLowerCase().includes(String(category).toLowerCase())) continue;
+    if (category && !matchesCategoryFilter(p.category, category)) continue;
     const price = Number(p.effectivePrice ?? p.price ?? 0);
     if (maxPriceUsd !== null && maxPriceUsd !== undefined && price > Number(maxPriceUsd)) continue;
     if (minPriceUsd !== null && minPriceUsd !== undefined && price < Number(minPriceUsd)) continue;
     if (inStockOnly && Number(p.stock ?? 20) <= 0) continue;
     if (!productHasColor(p, color) || !productHasSize(p, size)) continue;
     const score = scoreTokens(p, tokens);
+    if (category || department) structuralPool.push({ p, score });
     if (tokens.length > 0 && score === 0) continue;
     pool.push({ p, score });
+  }
+  if (pool.length === 0 && structuralPool.length > 0 && category) {
+    pool.push(...structuralPool);
   }
   pool.sort((a, b) => {
     if (sort === "price_asc") return a.p.effectivePrice - b.p.effectivePrice;
@@ -353,12 +413,18 @@ export function toolRecommendProducts(args, ctx) {
     relation = `different category in the same department as "${base.title}" (styling suggestion, not a fact about fit)`;
   } else {
     const tokens = tokenizeWithSynonyms(keywords).filter((t) => !STOPWORDS.has(t));
-    pool = all.filter((p) => {
+    const deptOrCatFiltered = all.filter((p) => {
       if (department && String(p.department || "").toLowerCase() !== String(department).toLowerCase()) return false;
-      if (category && !String(p.category || "").toLowerCase().includes(String(category).toLowerCase())) return false;
-      if (tokens.length && scoreTokens(p, tokens) === 0) return false;
+      if (category && !matchesCategoryFilter(p.category, category)) return false;
       return true;
     });
+    const tokenFiltered = tokens.length
+      ? deptOrCatFiltered.filter((p) => scoreTokens(p, tokens) > 0)
+      : deptOrCatFiltered;
+    pool =
+      tokenFiltered.length > 0 || (!category && !department)
+        ? tokenFiltered
+        : deptOrCatFiltered;
   }
 
   if (budgetMaxUsd !== null && budgetMaxUsd !== undefined) {

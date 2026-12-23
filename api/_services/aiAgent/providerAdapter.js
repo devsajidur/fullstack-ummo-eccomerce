@@ -58,7 +58,7 @@ const openAiResponsesAdapter = {
         strict: false,
       }));
       body.tool_choice = "auto";
-      body.parallel_tool_calls = false;
+      body.parallel_tool_calls = true;
     }
 
     const startedAt = Date.now();

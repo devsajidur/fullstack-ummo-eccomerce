@@ -18,10 +18,11 @@ import {
 import { getProviderAdapter } from "./providerAdapter.js";
 import { buildSystemInstructions } from "./systemPrompt.js";
 import { executeTool, getToolsForModel } from "./toolRegistry.js";
+import { DEFAULT_CART_RULES } from "../../orderService.js";
 import { compactProduct, findProduct } from "./catalogTools.js";
 import { cleanUserText, nowIso, sentenceCount } from "./agentUtils.js";
 
-const DEFAULT_DEADLINE_MS = 22000;
+const DEFAULT_DEADLINE_MS = 28000;
 
 // Deterministic SECURITY screen — not a conversational decision-maker. It only refuses unmistakable
 // exploit phrases so they never cost money; everything else is handled by the model + tool authorization.
@@ -421,6 +422,15 @@ export async function runAgentTurn({
   const grounded = new Set();
   collectNumbers(text, grounded);
   for (const m of buildModelHistory(conversation)) if (m.role === "assistant") collectNumbers(m.content, grounded);
+  const activeCartRules = { ...DEFAULT_CART_RULES, ...(state?.storeConfig?.cartRules || {}) };
+  collectNumbers(activeCartRules.freeShippingThreshold, grounded);
+  if (ctx.clientContext?.productId) {
+    const viewedProd = findProduct(state, ctx.clientContext.productId);
+    if (viewedProd) {
+      const vc = compactProduct(viewedProd);
+      collectNumbers([vc.priceUsd, vc.regularPriceUsd, vc.activeDiscountPercent], grounded);
+    }
+  }
 
   try {
     while (steps < maxSteps) {
@@ -472,6 +482,9 @@ export async function runAgentTurn({
       });
 
       if (out.toolCalls.length > 0) {
+        if (out.text) {
+          input.push({ role: "assistant", content: out.text });
+        }
         for (const item of out.outputItems) {
           if (item?.type === "function_call") {
             input.push({ type: "function_call", call_id: String(item.call_id || item.id), name: item.name, arguments: String(item.arguments || "{}") });
