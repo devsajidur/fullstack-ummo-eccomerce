@@ -8,6 +8,7 @@ const GATE_TEXT = {
   EMERGENCY_DISABLED: "Emergency AI disable is ON. Customers get the limited keyword lookup only.",
   PROVIDER_NOT_ENABLED_OR_NO_ACTIVE_KEY: "The AI provider is not enabled or has no active key.",
   MASTER_KEY_NOT_CONFIGURED: "INTEGRATIONS_MASTER_KEY is not configured on the server, so API keys cannot be decrypted.",
+  CREDENTIAL_DECRYPT_FAILED: "Saved API key cannot be decrypted with the current INTEGRATIONS_MASTER_KEY (master key was changed after saving v1). Go to 'AI Providers & API Keys' and paste & save your OpenAI API key once to re-encrypt it with the active master key.",
   ACTIVE_CREDENTIAL_MISSING_OR_REVOKED: "The active API key is missing or revoked.",
   BUDGET_SAFETY_CAP_REACHED: "The daily/monthly spend safety cap was reached. AI is paused until it resets or you raise it.",
   DB_UNAVAILABLE_FOR_VAULT: "The database is unavailable — AI is paused (no writes are made without storage).",

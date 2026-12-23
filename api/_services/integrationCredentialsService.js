@@ -370,7 +370,12 @@ export function isPaidAiEffectivelyAuthorized(
   );
 }
 
-export function projectProviderForAdminResponse(providerDoc, catalogEntry, usageSummary) {
+export function projectProviderForAdminResponse(
+  providerDoc,
+  catalogEntry,
+  usageSummary,
+  env = process.env
+) {
   const doc = providerDoc || createDefaultProviderDoc(catalogEntry.providerId);
   const safeVersions = Array.isArray(doc.versions)
     ? doc.versions.map(sanitizeVersionForAdmin).filter(Boolean)
@@ -383,6 +388,37 @@ export function projectProviderForAdminResponse(providerDoc, catalogEntry, usage
     doc.stagedVersion !== null && doc.stagedVersion !== undefined
       ? safeVersions.find((v) => v.version === Number(doc.stagedVersion)) || null
       : null;
+
+  let activeCredentialDecryptable = null;
+  let decryptFailureCode = null;
+  const rawActiveObj =
+    doc.activeVersion !== null && doc.activeVersion !== undefined
+      ? (doc.versions || []).find(
+          (v) =>
+            Number(v.version) === Number(doc.activeVersion) &&
+            v.status === "ACTIVE" &&
+            v.encryptedEnvelope
+        )
+      : null;
+  if (rawActiveObj && isIntegrationsMasterKeyConfigured(env)) {
+    try {
+      let probe = decryptIntegrationSecret(
+        rawActiveObj.encryptedEnvelope,
+        {
+          providerId: catalogEntry.providerId,
+          category: doc.category || catalogEntry.category || "AI_PROVIDERS",
+          credentialId: rawActiveObj.credentialId,
+          version: rawActiveObj.version,
+        },
+        env
+      );
+      activeCredentialDecryptable = Boolean(probe);
+      probe = "";
+    } catch (err) {
+      activeCredentialDecryptable = false;
+      decryptFailureCode = err?.code || "CREDENTIAL_AUTH_DECRYPT_FAILED";
+    }
+  }
 
   return {
     providerId: catalogEntry.providerId,
@@ -439,6 +475,8 @@ export function projectProviderForAdminResponse(providerDoc, catalogEntry, usage
     activeVersion: doc.activeVersion ?? null,
     stagedVersion: doc.stagedVersion ?? null,
     activeCredential: activeCred,
+    activeCredentialDecryptable,
+    decryptFailureCode,
     stagedCredential: stagedCred,
     versions: safeVersions,
     recentErrors: Array.isArray(doc.recentErrors)
@@ -1987,6 +2025,7 @@ export async function getSafeAiProviderHealthSummary(db, env = process.env) {
   return {
     liveReady: Boolean(rt.ok),
     gateCategory: rt.ok ? "READY" : String(rt.reason || "NOT_READY"),
+    decryptSubCode: !rt.ok && rt.errorCode ? String(rt.errorCode) : null,
     lastErrorCategory,
   };
 }

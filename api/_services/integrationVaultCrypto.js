@@ -93,6 +93,9 @@ export function resolveIntegrationsMasterKeyRing(env = process.env) {
     getKeyMaterial(version) {
       return keys.get(version) || null;
     },
+    getAllKeyMaterials() {
+      return Array.from(keys.values());
+    },
   };
 }
 
@@ -271,8 +274,13 @@ export function decryptIntegrationSecret(
     throw err;
   }
 
-  const masterMaterial = ring.getKeyMaterial(envelope.keyVersion);
-  if (!masterMaterial) {
+  const exactMaterial = ring.getKeyMaterial(envelope.keyVersion);
+  const candidateMaterials = exactMaterial
+    ? [exactMaterial]
+    : typeof ring.getAllKeyMaterials === "function"
+      ? ring.getAllKeyMaterials()
+      : [];
+  if (candidateMaterials.length === 0) {
     const err = new Error(
       `Master encryption key version "${envelope.keyVersion}" is not loaded in the server key ring.`
     );
@@ -282,43 +290,68 @@ export function decryptIntegrationSecret(
     throw err;
   }
 
+  let salt;
+  let iv;
+  let authTag;
+  let ciphertext;
   try {
-    const salt = Buffer.from(envelope.salt, "base64");
-    const iv = Buffer.from(envelope.iv, "base64");
-    const authTag = Buffer.from(envelope.authTag, "base64");
-    const ciphertext = Buffer.from(envelope.ciphertext, "base64");
+    salt = Buffer.from(envelope.salt, "base64");
+    iv = Buffer.from(envelope.iv, "base64");
+    authTag = Buffer.from(envelope.authTag, "base64");
+    ciphertext = Buffer.from(envelope.ciphertext, "base64");
     if (iv.length !== 12 || authTag.length !== 16 || salt.length < 16) {
       throw new Error("Invalid nonce or authentication tag length");
     }
-
-    const aad = buildCanonicalAad({
-      providerId,
-      category,
-      credentialId,
-      version,
-    });
-    const derivedKey = deriveSubkey(masterMaterial, salt, envelope.keyVersion);
-    const decipher = crypto.createDecipheriv(
-      VAULT_CIPHER_ALGORITHM,
-      derivedKey,
-      iv,
-      { authTagLength: 16 }
-    );
-    decipher.setAAD(aad);
-    decipher.setAuthTag(authTag);
-    const plainBuf = Buffer.concat([
-      decipher.update(ciphertext),
-      decipher.final(),
-    ]);
-    return plainBuf.toString("utf8");
   } catch {
-    const err = new Error(
-      "Authenticated decryption failed for integration credential (tampered ciphertext, AAD mismatch, or wrong master key)."
-    );
+    const err = new Error("Stored credential ciphertext envelope is malformed.");
     err.statusCode = 500;
-    err.code = "CREDENTIAL_AUTH_DECRYPT_FAILED";
+    err.code = "CREDENTIAL_ENVELOPE_CORRUPTED";
     throw err;
   }
+
+  const aad = buildCanonicalAad({
+    providerId,
+    category,
+    credentialId,
+    version,
+  });
+
+  for (const masterMaterial of candidateMaterials) {
+    try {
+      const derivedKey = deriveSubkey(masterMaterial, salt, envelope.keyVersion);
+      const decipher = crypto.createDecipheriv(
+        VAULT_CIPHER_ALGORITHM,
+        derivedKey,
+        iv,
+        { authTagLength: 16 }
+      );
+      decipher.setAAD(aad);
+      decipher.setAuthTag(authTag);
+      const plainBuf = Buffer.concat([
+        decipher.update(ciphertext),
+        decipher.final(),
+      ]);
+      return plainBuf.toString("utf8");
+    } catch {
+      // Try next candidate in ring (if any); AES-256-GCM authTag enforces exact cryptographic match
+    }
+  }
+
+  if (!exactMaterial) {
+    const err = new Error(
+      `Master encryption key version "${envelope.keyVersion}" is not loaded in the server key ring.`
+    );
+    err.statusCode = 503;
+    err.code = "MASTER_KEY_VERSION_UNAVAILABLE";
+    err.exposeMessage = true;
+    throw err;
+  }
+  const err = new Error(
+    "Authenticated decryption failed for integration credential (tampered ciphertext, AAD mismatch, or INTEGRATIONS_MASTER_KEY changed since key was saved)."
+  );
+  err.statusCode = 500;
+  err.code = "CREDENTIAL_AUTH_DECRYPT_FAILED";
+  throw err;
 }
 
 /**

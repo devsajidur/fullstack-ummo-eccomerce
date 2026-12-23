@@ -416,11 +416,15 @@ export default function AdminAiProvidersTab({ authUser }) {
     );
   }
 
+  const decryptFailed =
+    openAiProvider?.activeCredential &&
+    openAiProvider?.activeCredentialDecryptable === false;
   const paidLive = Boolean(
     routing.paidAiEnabled &&
       !routing.emergencyDisabled &&
       openAiProvider?.enabled &&
-      openAiProvider?.activeCredential
+      openAiProvider?.activeCredential &&
+      !decryptFailed
   );
 
   return (
@@ -545,8 +549,28 @@ export default function AdminAiProvidersTab({ authUser }) {
           </div>
         )}
 
+        {decryptFailed && (
+          <div
+            role="alert"
+            data-testid="decrypt-mismatch-alert"
+            className="mt-4 p-4 bg-red-50 text-red-950 border border-red-300 text-sm leading-relaxed"
+          >
+            <strong>
+              {isBn
+                ? "মাস্টার এনক্রিপশন কী পরিবর্তিত হয়েছে — আবার একবার OpenAI কী সেভ করুন:"
+                : "Master Key Mismatch Detected (CREDENTIAL_DECRYPT_FAILED):"}
+            </strong>{" "}
+            {isBn
+              ? `আপনার সংরক্ষিত কী v${openAiProvider.activeCredential.version} এনক্রিপ্ট করার পর সার্ভারের INTEGRATIONS_MASTER_KEY পরিবর্তিত হয়েছে, তাই সার্ভার আগের কী ডিক্রিপ্ট করতে পারছে না। নিচে 'Replace / Rotate OpenAI API Key' ঘরে আপনার OpenAI API কী একবার পেস্ট করে 'Encrypt & Save Credential' চাপুন—সাথে সাথে নতুন মাস্টার কী দিয়ে v${
+                  Number(openAiProvider.activeCredential.version) + 1
+                } চালু হয়ে যাবে!`
+              : `Saved key v${openAiProvider.activeCredential.version} was encrypted with an older INTEGRATIONS_MASTER_KEY that no longer matches this server's current INTEGRATIONS_MASTER_KEY. Paste your OpenAI API key once into 'Replace / Rotate OpenAI API Key' below and click 'Encrypt & Save Credential (Zero Redeploy)' — it will re-encrypt with the active master key and go live immediately!`}
+          </div>
+        )}
+
         {masterKeyStatus.configured &&
           openAiProvider?.activeCredential &&
+          !decryptFailed &&
           !paidLive &&
           canActivatePaid && (
             <div
